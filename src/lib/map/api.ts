@@ -31,9 +31,11 @@ export interface MapViewport {
   project: (lon: number, lat: number) => { x: number; y: number };
 }
 
-export interface FlyToOptions {
-  center: [number, number];
+export interface CameraOptions {
+  center?: [number, number];
   zoom?: number;
+  bearing?: number;
+  pitch?: number;
   duration?: number;
 }
 
@@ -107,11 +109,11 @@ export function fitBounds(
   getRawMap()?.fitBounds(bounds, options);
 }
 
-export function flyTo(options: FlyToOptions): void {
+export function flyTo(options: CameraOptions): void {
   getRawMap()?.flyTo(options);
 }
 
-export function easeTo(options: FlyToOptions): void {
+export function easeTo(options: CameraOptions): void {
   getRawMap()?.easeTo(options);
 }
 

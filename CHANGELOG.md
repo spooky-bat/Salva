@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.27.2
+Aktualna wersja: 0.27.3
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.27.3] — 2026-12-18 (gałąź `refactor/map-contract`)
+
+### Dodano
+- **Kliknięcie w kompas ustawia północ u góry ekranu** — kompas jest teraz przyciskiem (`aria-label` „Ustaw północ u góry ekranu”) z polem 48 px i delikatnym tłem hover; kliknięcie płynnie obraca mapę do `bearing = 0` (`easeTo({ bearing: 0, duration: 450 })` przez fasadę `lib/map/api`), a igła kompasu obraca się razem z mapą. Przechył (pitch) i zoom nie są zmieniane.
 
 ## [0.27.2] — 2026-12-18 (gałąź `refactor/map-contract`)
 

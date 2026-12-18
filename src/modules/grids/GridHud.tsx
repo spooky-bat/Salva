@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useI18n } from '@/lib/i18n';
 import { formatMgrs, formatUtm, formatWgs84 } from '@/lib/geo/coords';
+import { easeTo } from '@/lib/map/api';
 import { useMapRuntime } from '@/lib/map/runtime';
 import { useGridPrefsStore } from '@/lib/contracts/grids';
 
@@ -61,17 +62,23 @@ function MapCompass() {
   const { t } = useI18n();
   const bearing = useMapRuntime((s) => s.bearing);
 
+  const handleResetNorth = () => {
+    easeTo({ bearing: 0, duration: 450 });
+  };
+
   return (
-    <div
-      role="img"
-      aria-label={t('grids.compass')}
-      title={t('grids.compass')}
+    <button
+      type="button"
+      onClick={handleResetNorth}
+      aria-label={t('grids.compassReset')}
+      title={t('grids.compassReset')}
       data-map-compass
       data-bearing={Math.round(bearing)}
-      className="pointer-events-none flex h-12 w-12 shrink-0 items-center justify-center"
+      className="pointer-events-auto flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-[6px] border-0 bg-transparent p-0 transition-colors hover:bg-[var(--surface-hover)]/60 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)]"
     >
       <svg
         viewBox="0 0 32 32"
+        aria-hidden="true"
         className="h-11 w-11 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
         style={{
           transform: `rotate(${-bearing}deg)`,
@@ -91,7 +98,7 @@ function MapCompass() {
         <polygon points="16,4.5 21,22 16,18.5 11,22" fill="var(--text-primary)" />
         <circle cx="16" cy="16" r="1.4" fill="var(--surface-primary)" />
       </svg>
-    </div>
+    </button>
   );
 }
 
