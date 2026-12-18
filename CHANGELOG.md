@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.11.2
+Aktualna wersja: 0.11.3
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.11.3] — 2026-12-18
+
+### Zmieniono
+- Celownik wskazywania środkiem widoku (`CenterPickCrosshair`): usunięto pierścień (kółko) i środkową kropkę; w środku jest teraz sam krzyżyk 32 × 32 px (wielkości dotychczasowego koła), a linie wiodące do krawędzi mapy są włosowe — czarne, 1 px. Kolor celownika można w przyszłości uczynić konfigurowalnym.
 
 ## [0.11.2] — 2026-12-18
 
