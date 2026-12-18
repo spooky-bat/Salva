@@ -79,4 +79,35 @@ Każdy moduł: `index.ts` z manifestem `SalvaModule` (`id`, `titleKey`, `icon`, 
 - [x] Narzędzia pomiarowe + minimalny GeoJSON
 - [x] Obszar celu (koło) + losowanie punktu + linia + geometria + „Ostrzał” + mock uplink
 - [ ] Adapter GET pod właściwy serwer (po ustaleniu protokołu)
-- [ ] Później: PMTiles/offline, elipsa rozrzutu, salwy, trajektoria
+- [ ] Później: PMTiles/offline, elipsa rozrzutu, salwy, trajektoria (szczegóły dot. 3D — sekcja 6)
+
+## 6. Pomysł na przyszłość — symulacja trajektorii 3D (odłożone)
+
+Status: **pomysł zapisany, na razie nieimplementowany** (decyzja użytkownika). Obecnie animacja toru pocisku jest wizualna: długa kreska + przerywany ślad po linii geodezyjnej na ziemi, bez fizyki.
+
+### Cel
+Symulacja toru pocisku (balistyka) widoczna w rzucie 3D / izometrycznym na mapie z terenem: łuk od stanowiska do wylosowanego punktu trafienia, czas lotu, szczyt toru i odliczanie do uderzenia wynikające z modelu, a nie z prostego `odległość / prędkość` z klamrą 1,5–6 s.
+
+### Co trzeba dołożyć
+1. **Model balistyczny w czystym TS** (moduł `ballistic`, domena bez DOM):
+   - prędkość początkowa, kąt podniesienia, grawitacja, opcjonalnie opór powietrza;
+   - rozwiązanie strzału (firing solution): dla wybranego środka, pozycji i celu (z wysokościami z DEM) wyliczyć kąt podniesienia (niski/wysoki łuk), czas lotu, maksymalną wysokość i punkty toru `(lat, lon, wysokość)`;
+   - parametry środków (np. prędkość) są już w `src/modules/ballistic/fireSupport.ts` — profil można rozszerzyć o dane balistyczne (prędkość, kąt, opór).
+2. **Spójność z grą:** nadal losujemy punkt trafienia w kole celu, a tor liczymy właśnie do niego. Czas lotu i odliczanie pochodzą z fizyki. Wysokości: DEM (`queryTerrainElevation`) vs wysokość GPS/mocka — trzeba jawnie ustalić spójność.
+3. **Rysowanie toru w 3D** — główny problem techniczny: MapLibre GL nie ma natywnej warstwy „linia w powietrzu” z wysokością; linie GeoJSON są układane po terenie. Opcje:
+   - **deck.gl** (`MapboxOverlay` + `PathLayer`/`ArcLayer`) — najszybsze do efektu, ale duża zależność i trzeba sprawdzić wydajność na telefonie/WebView;
+   - **własna warstwa WebGL / custom layer** w MapLibre — lżejsza, ale więcej pracy i ryzyka (teren, kamera, przesłanianie);
+   - **obejście 2D**: animacja po ziemi jak teraz + boczny profil wysokości (przekrój toru) w panelu — bez prawdziwego 3D na mapie;
+   - pseudo-3D przez rzutowanie punktów z wysokością na ekran — kruche przy pochyłej kamerze i terenie.
+
+### Rekomendowana kolejność prac
+1. **Fizyka + rozwiązanie strzału i próbkowanie toru 3D** (czysty TS, testy): kąt, czas lotu, wysokość szczytu, punkty toru; integracja z odliczaniem i animacją na ziemi (natychmiastowa wartość, niezależnie od renderera 3D).
+2. **Krótki spike 3D**: jeden tor na MapLibre w widoku 3D (najpierw sprawdzić custom layer vs deck.gl), pomiar FPS na telefonie/tablecie, test z terenem i pochyleniem kamery; ocena czy tor nie wychodzi poza ekran przy dużych zasięgach (kamera/zoom).
+3. **Decyzja**: czy 3D wchodzi do głównego widoku (tylko w trybie 3D czy zawsze), ewentualny przełącznik w Ustawieniach → Ogólne.
+
+### Ryzyka
+- waga PWA i wydajność na słabszych telefonach (szczególnie deck.gl / three.js),
+- kompatybilność z MapLibre v6 i terenem 3D,
+- spójność wysokości DEM vs GPS/mock,
+- tor wychodzący poza ekran przy dużych zasięgach,
+- to nadal symulacja, nie fizyka wojskowa — parametry należy oznaczyć jako robocze.
