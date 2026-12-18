@@ -6,6 +6,7 @@ import {
   useAppearanceStore,
   type CrosshairColorId,
 } from '@/lib/contracts/appearance';
+import { ToggleRow } from './Controls';
 
 const COLOR_KEYS: Record<CrosshairColorId, MessageKey> = {
   black: 'appearance.colors.black',
@@ -23,10 +24,19 @@ export function AppearanceSettingsCategory() {
   const { t } = useI18n();
   const crosshairColor = useAppearanceStore((s) => s.crosshairColor);
   const setCrosshairColor = useAppearanceStore((s) => s.setCrosshairColor);
+  const rangeRingDimOutside = useAppearanceStore(
+    (s) => s.rangeRingDimOutside
+  );
+  const setRangeRingDimOutside = useAppearanceStore(
+    (s) => s.setRangeRingDimOutside
+  );
   const color = CROSSHAIR_COLOR_HEX[crosshairColor] ?? '#000000';
 
   return (
-    <div data-settings-category="appearance">
+    <div
+      data-settings-category="appearance"
+      className="divide-y divide-[var(--border-subtle)]"
+    >
       <div className="space-y-2.5 pb-3">
         <div className="text-xs font-medium text-[var(--text-primary)]">
           {t('appearance.crosshair.title')}
@@ -113,6 +123,13 @@ export function AppearanceSettingsCategory() {
       <p className="pt-3 text-[10px] leading-relaxed text-[var(--text-muted)]">
         {t('appearance.crosshair.hint')}
       </p>
+
+      <ToggleRow
+        label={t('appearance.rangeDimOutside')}
+        hint={t('appearance.rangeDimOutsideHint')}
+        checked={rangeRingDimOutside}
+        onChange={setRangeRingDimOutside}
+      />
     </div>
   );
 }

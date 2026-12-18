@@ -34,6 +34,7 @@ interface StoredAppearance {
   rangeRingAlwaysVisible?: unknown;
   projectileAnimation?: unknown;
   dispersionConeVisible?: unknown;
+  rangeRingDimOutside?: unknown;
 }
 
 function loadInitial(): {
@@ -41,6 +42,7 @@ function loadInitial(): {
   rangeRingAlwaysVisible: boolean;
   projectileAnimation: boolean;
   dispersionConeVisible: boolean;
+  rangeRingDimOutside: boolean;
 } {
   const stored = loadStored<StoredAppearance>(STORAGE_KEY, {});
   return {
@@ -59,6 +61,10 @@ function loadInitial(): {
       typeof stored?.dispersionConeVisible === 'boolean'
         ? stored.dispersionConeVisible
         : true,
+    rangeRingDimOutside:
+      typeof stored?.rangeRingDimOutside === 'boolean'
+        ? stored.rangeRingDimOutside
+        : false,
   };
 }
 
@@ -70,10 +76,13 @@ interface AppearanceState {
   projectileAnimation: boolean;
   /** Widoczność linii stożka rozrzutu (domyślnie włączona). */
   dispersionConeVisible: boolean;
+  /** Zaciemnienie mapy poza pierścieniem zasięgu (domyślnie wyłączone). */
+  rangeRingDimOutside: boolean;
   setCrosshairColor: (color: CrosshairColorId) => void;
   setRangeRingAlwaysVisible: (visible: boolean) => void;
   setProjectileAnimation: (enabled: boolean) => void;
   setDispersionConeVisible: (visible: boolean) => void;
+  setRangeRingDimOutside: (enabled: boolean) => void;
 }
 
 /**
@@ -91,6 +100,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       rangeRingAlwaysVisible: get().rangeRingAlwaysVisible,
       projectileAnimation: get().projectileAnimation,
       dispersionConeVisible: get().dispersionConeVisible,
+      rangeRingDimOutside: get().rangeRingDimOutside,
     });
   },
 
@@ -101,6 +111,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       rangeRingAlwaysVisible: get().rangeRingAlwaysVisible,
       projectileAnimation: get().projectileAnimation,
       dispersionConeVisible: get().dispersionConeVisible,
+      rangeRingDimOutside: get().rangeRingDimOutside,
     });
   },
 
@@ -111,6 +122,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       rangeRingAlwaysVisible: get().rangeRingAlwaysVisible,
       projectileAnimation: get().projectileAnimation,
       dispersionConeVisible: get().dispersionConeVisible,
+      rangeRingDimOutside: get().rangeRingDimOutside,
     });
   },
 
@@ -121,6 +133,18 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       rangeRingAlwaysVisible: get().rangeRingAlwaysVisible,
       projectileAnimation: get().projectileAnimation,
       dispersionConeVisible: get().dispersionConeVisible,
+      rangeRingDimOutside: get().rangeRingDimOutside,
+    });
+  },
+
+  setRangeRingDimOutside: (rangeRingDimOutside) => {
+    set({ rangeRingDimOutside: Boolean(rangeRingDimOutside) });
+    saveStored(STORAGE_KEY, {
+      crosshairColor: get().crosshairColor,
+      rangeRingAlwaysVisible: get().rangeRingAlwaysVisible,
+      projectileAnimation: get().projectileAnimation,
+      dispersionConeVisible: get().dispersionConeVisible,
+      rangeRingDimOutside: get().rangeRingDimOutside,
     });
   },
 }));

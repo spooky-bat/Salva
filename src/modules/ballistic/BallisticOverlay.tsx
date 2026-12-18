@@ -44,6 +44,16 @@ const RANGE_OUTER_STEPS = 128;
 const RANGE_INNER_STEPS = 96;
 /** Długość wiodącej długiej kreski jako ułamek całego toru. */
 const FLIGHT_LEAD_FRACTION = 0.08;
+/** Krycie zaciemnienia mapy poza pierścieniem zasięgu (5%). */
+const RANGE_DIM_OUTSIDE_OPACITY = 0.05;
+/** Zewnętrzny pierścień świata (hak dla zaciemnienia poza okręgiem zasięgu). */
+const WORLD_RING: [number, number][] = [
+  [-180, -85],
+  [180, -85],
+  [180, 85],
+  [-180, 85],
+  [-180, -85],
+];
 
 /**
  * Czy środek widoku (kandydat na cel) leży w zasięgu aktywnego środka
@@ -60,6 +70,17 @@ function isCenterInRange(lat: number, lon: number): boolean {
 }
 
 const LAYERS: LayerSpecification[] = [
+  {
+    // Zaciemnienie mapy poza pierścieniem zasięgu (Ustawienia → Wygląd).
+    id: 'salva-ballistic-range-dim',
+    type: 'fill',
+    source: SOURCE_ID,
+    filter: ['==', ['get', 'kind'], 'range-dim'],
+    paint: {
+      'fill-color': '#000000',
+      'fill-opacity': RANGE_DIM_OUTSIDE_OPACITY,
+    },
+  },
   {
     id: 'salva-ballistic-range-fill',
     type: 'fill',
@@ -208,6 +229,9 @@ export function BallisticOverlay() {
   const dispersionConeVisible = useAppearanceStore(
     (s) => s.dispersionConeVisible
   );
+  const rangeRingDimOutside = useAppearanceStore(
+    (s) => s.rangeRingDimOutside
+  );
 
   // Tryb Ostrzał = trwałe wskazywanie środkiem widoku (celownik od razu).
   // Wyjście z trybu usuwa handler i rysunek ostatniej salwy.
@@ -325,6 +349,27 @@ export function BallisticOverlay() {
         properties: { kind: 'range-inner' },
         geometry: { type: 'LineString', coordinates: inner },
       });
+
+      // Zaciemnienie mapy poza pierścieniem (na zewnątrz okręgu maxRange
+      // i wewnątrz okręgu minRange), żeby podświetlić sam pierścień.
+      if (rangeRingDimOutside) {
+        features.push({
+          type: 'Feature',
+          properties: { kind: 'range-dim' },
+          geometry: {
+            type: 'Polygon',
+            coordinates: [WORLD_RING, [...outer].reverse()],
+          },
+        });
+        features.push({
+          type: 'Feature',
+          properties: { kind: 'range-dim' },
+          geometry: {
+            type: 'Polygon',
+            coordinates: [inner],
+          },
+        });
+      }
     }
 
     // Obszar celu (rozrzut zależny od odległości) i rysunek ostatniej salwy
@@ -420,6 +465,7 @@ export function BallisticOverlay() {
     fireSupport,
     rangeRingAlwaysVisible,
     dispersionConeVisible,
+    rangeRingDimOutside,
   ]);
 
   // Wyłączenie animacji w trakcie lotu kończy go natychmiast (trafienie + wynik).

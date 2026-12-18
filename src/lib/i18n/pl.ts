@@ -172,6 +172,9 @@ export const pl = {
   'settings.projectileAnimation': 'Animacja toru pocisku',
   'settings.projectileAnimationHint':
     'Animuje lot pocisku i odlicza czas do uderzenia.',
+  'appearance.rangeDimOutside': 'Zaciemnienie poza pierścieniem',
+  'appearance.rangeDimOutsideHint':
+    'Przygasza mapę poza pierścieniem zasięgu o 5%.',
   'settings.dispersionConeVisible': 'Linia stożka rozrzutu',
   'settings.dispersionConeVisibleHint':
     'Pokazuje linie stożka rozrzutu od stanowiska do obszaru celu.',

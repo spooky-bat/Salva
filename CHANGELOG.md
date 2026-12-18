@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.21.1
+Aktualna wersja: 0.22.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.22.0] — 2026-12-18 (gałąź `feature/dispersion-cone`)
+
+### Dodano
+- Przełącznik **„Zaciemnienie poza pierścieniem”** w Ustawieniach → Wygląd (domyślnie wyłączony, zapis w `salva.appearance.v1` jako `rangeRingDimOutside`): przygasza mapę o **5%** poza pierścieniem zasięgu (na zewnątrz okręgu maksymalnego zasięgu i wewnątrz okręgu minimalnego zasięgu), podświetlając sam pierścień. Działa tylko wtedy, gdy pierścień zasięgu jest rysowany; wysokość jest stałą `RANGE_DIM_OUTSIDE_OPACITY` w `BallisticOverlay.tsx`.
 
 ## [0.21.1] — 2026-12-18 (gałąź `feature/dispersion-cone`)
 
