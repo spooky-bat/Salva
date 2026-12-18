@@ -52,21 +52,22 @@ export function CenterPickCrosshair() {
   const [size, setSize] = useState({ w: 0, h: 0 });
 
   // Celowanie 3D: mapa zakotwiczona i obracana w punkcie lokalizacji.
+  // Bez cleanupu przy zmianie pozycji — setMapAnchor aktualizuje tylko punkt
+  // kotwicy, zachowując offset z LPM i nie przerywając przeciągania.
   useEffect(() => {
-    const shouldAnchor = Boolean(
-      mapReady && active && anchorAimToLocation && position
-    );
-    setMapAnchor(
-      shouldAnchor && position
-        ? {
-            lat: position.lat,
-            lon: position.lon,
-            offsetYRatio: AIM_ANCHOR_BELOW_CENTER_RATIO,
-          }
-        : null
-    );
-    return () => setMapAnchor(null);
+    if (!mapReady || !active || !anchorAimToLocation || !position) {
+      setMapAnchor(null);
+      return;
+    }
+    setMapAnchor({
+      lat: position.lat,
+      lon: position.lon,
+      offsetYRatio: AIM_ANCHOR_BELOW_CENTER_RATIO,
+    });
   }, [mapReady, active, anchorAimToLocation, position]);
+
+  // Zdjęcie kotwicy przy demontażu komponentu.
+  useEffect(() => () => setMapAnchor(null), []);
 
   useEffect(() => {
     if (!active) return;

@@ -203,6 +203,7 @@ export interface MapAnchor {
 
 let anchorTarget: MapAnchor | null = null;
 let anchorCleanup: (() => void) | null = null;
+let anchorEnforce: (() => void) | null = null;
 let anchorEnforcing = false;
 /** Ostatni środek ustawiony przez korektę kotwicy (do ignorowania własnych zdarzeń `move`). */
 let anchorAppliedCenter: { lat: number; lng: number } | null = null;
@@ -220,6 +221,19 @@ const ANCHOR_OFFSET_MAX = 0.45;
  */
 export function setMapAnchor(anchor: MapAnchor | null): void {
   const map = getRawMap();
+
+  // Kotwica już aktywna, a zmienia się tylko pozycja (np. kolejny fix GPS):
+  // aktualizujemy punkt w miejscu — bez resetu offsetu i bez przerywania
+  // przeciągania LPM / nasłuchów.
+  if (anchor && map && anchorTarget && anchorCleanup) {
+    if (anchorTarget.lat !== anchor.lat || anchorTarget.lon !== anchor.lon) {
+      anchorTarget.lat = anchor.lat;
+      anchorTarget.lon = anchor.lon;
+      anchorEnforce?.();
+    }
+    return;
+  }
+
   const wasActive = anchorTarget !== null;
   if (anchorCleanup) {
     try {
@@ -229,6 +243,7 @@ export function setMapAnchor(anchor: MapAnchor | null): void {
     }
   }
   anchorCleanup = null;
+  anchorEnforce = null;
   anchorAppliedCenter = null;
   if (anchor) {
     // Offset w pionie inicjujemy przy włączeniu kotwicy; przy zmianie pozycji
@@ -299,6 +314,7 @@ export function setMapAnchor(anchor: MapAnchor | null): void {
       anchorEnforcing = false;
     }
   };
+  anchorEnforce = enforce;
 
   // Nasłuch obrotu/przechyłu/zoomu/zmiany rozmiaru oraz `move` dla prób panu.
   // Własne `jumpTo` zmienia tylko środek (nie emituje rotate/pitch/zoom), a jego
@@ -391,8 +407,21 @@ export function setMapAnchor(anchor: MapAnchor | null): void {
     ev.stopPropagation();
     ev.preventDefault();
   };
+  // Zoom kółkiem myszy w trybie kotwicy: skalujemy widok wokół kotwicy
+  // (nie przesuwamy środka pod kursor — korekta utrzymuje lokalizację na osi).
+  const scrollZoomWasEnabled = map.scrollZoom?.isEnabled?.() ?? false;
+  map.scrollZoom?.disable();
+  const onWheel = (ev: WheelEvent) => {
+    ev.preventDefault();
+    const rawDelta = ev.deltaMode === 1 ? ev.deltaY * 16 : ev.deltaY;
+    const deltaZoom = Math.max(-1.5, Math.min(1.5, -rawDelta * 0.002));
+    if (deltaZoom === 0) return;
+    map.jumpTo({ zoom: map.getZoom() + deltaZoom });
+  };
+
   container.addEventListener('mousedown', onMouseDown);
   container.addEventListener('click', onClickCapture, true);
+  container.addEventListener('wheel', onWheel, { passive: false });
   window.addEventListener('mousemove', onMouseMove);
   window.addEventListener('mouseup', onMouseUp);
 
@@ -404,8 +433,10 @@ export function setMapAnchor(anchor: MapAnchor | null): void {
     map.off('resize', onCameraChange);
     container.removeEventListener('mousedown', onMouseDown);
     container.removeEventListener('click', onClickCapture, true);
+    container.removeEventListener('wheel', onWheel);
     window.removeEventListener('mousemove', onMouseMove);
     window.removeEventListener('mouseup', onMouseUp);
+    if (scrollZoomWasEnabled) map.scrollZoom?.enable();
   };
 }
 

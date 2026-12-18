@@ -1,9 +1,15 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.28.3
+Aktualna wersja: 0.28.4
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.28.4] — 2026-12-18 (gałąź `feature/3d-anchored-aim`)
+
+### Poprawiono
+- **Płynne przeciąganie LPM w trybie celowania 3D**: aktualizacja pozycji (np. kolejny fix GPS/mock) nie resetuje już kotwicy — `setMapAnchor` przy aktywnej kotwicy zmienia tylko współrzędne punktu, zachowując offset ustawiony LPM i nie przerywając przeciągania (wcześniej cleanup efektu przy zmianie pozycji zdejmował kotwicę i wracał do domyślnych 20% pod środkiem, co powodowało przeskoki).
+- **Zoom kółkiem w trybie kotwicy**: natywny `scrollZoom` (zoom pod kursorem) jest na czas kotwicy wyłączony; kółko skaluje widok wokół kotwicy bez przesuwania środka pod kursor i bez przeskoków — lokalizacja zostaje na dolnej części pionowej osi celownika, a zoom płynnie przybliża/oddala mapę (pitch bez zmian).
 
 ## [0.28.3] — 2026-12-18 (gałąź `feature/3d-anchored-aim`)
 
