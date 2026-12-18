@@ -7,5 +7,6 @@ export const settingsModule: SalvaModule = {
   titleKey: 'settings.title',
   icon: Settings,
   order: 90,
+  drawerLayout: 'two-column',
   Panel: SettingsPanel,
 };

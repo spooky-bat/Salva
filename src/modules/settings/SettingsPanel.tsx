@@ -1,28 +1,71 @@
-import { useI18n } from '@/lib/i18n';
-import { ReadoutRow, SectionCard } from '@/components/ui';
+import { useState } from 'react';
+import { Grid3X3, Settings2, type LucideIcon } from 'lucide-react';
+import { useI18n, type MessageKey } from '@/lib/i18n';
+import { cn } from '@/lib/cn';
+import { GridSettingsCategory } from './GridSettingsCategory';
+import { GeneralSettingsCategory } from './GeneralSettingsCategory';
+
+type CategoryId = 'grids' | 'general';
+
+const CATEGORIES: Array<{
+  id: CategoryId;
+  labelKey: MessageKey;
+  Icon: LucideIcon;
+}> = [
+  { id: 'grids', labelKey: 'settings.category.grids', Icon: Grid3X3 },
+  { id: 'general', labelKey: 'settings.category.general', Icon: Settings2 },
+];
 
 export function SettingsPanel() {
   const { t } = useI18n();
-  const version = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '0.0.0';
+  const [category, setCategory] = useState<CategoryId>('grids');
 
   return (
-    <div className="space-y-3">
-      <SectionCard title={t('settings.title')}>
-        <div className="space-y-1.5">
-          <ReadoutRow label={t('settings.version')} value={version} />
-          <ReadoutRow label={t('settings.language')} value="Polski" />
-          <ReadoutRow label={t('settings.theme')} value={t('settings.themeValue')} />
-        </div>
-      </SectionCard>
+    <>
+      <nav
+        aria-label={t('settings.categoriesLabel')}
+        data-settings-nav
+        className="flex w-[122px] shrink-0 flex-col gap-1 overflow-y-auto border-r border-[var(--border-subtle)] bg-[var(--canvas-bg)] p-1.5 sm:w-[144px]"
+        style={{
+          paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 6px)',
+        }}
+      >
+        {CATEGORIES.map(({ id, labelKey, Icon }) => {
+          const active = category === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setCategory(id)}
+              aria-current={active ? 'page' : undefined}
+              data-category-id={id}
+              className={cn(
+                'flex min-h-[44px] w-full cursor-pointer items-center gap-2 rounded-[6px] px-2 py-2 text-left text-[11px] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)]',
+                active
+                  ? 'bg-[var(--accent-primary)] font-semibold text-[var(--accent-primary-fg)]'
+                  : 'font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]'
+              )}
+            >
+              <Icon className="h-4 w-4 shrink-0" />
+              <span className="truncate">{t(labelKey)}</span>
+            </button>
+          );
+        })}
+      </nav>
 
-      <SectionCard title={t('settings.about')}>
-        <p className="text-[12px] leading-relaxed text-[var(--text-muted)]">
-          {t('settings.aboutText')}
-        </p>
-        <p className="font-mono text-[10px] leading-relaxed text-[var(--text-subtle)]">
-          {t('settings.languageValue')}
-        </p>
-      </SectionCard>
-    </div>
+      <div
+        data-settings-content
+        className="min-w-0 flex-1 overflow-y-auto bg-[var(--surface-primary)] p-2.5 sm:p-3"
+        style={{
+          paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 12px)',
+        }}
+      >
+        {category === 'grids' ? (
+          <GridSettingsCategory />
+        ) : (
+          <GeneralSettingsCategory />
+        )}
+      </div>
+    </>
   );
 }

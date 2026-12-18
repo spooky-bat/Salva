@@ -18,6 +18,12 @@ export interface SalvaModule {
   Stage?: ComponentType;
   /** Panel w szufladzie modułu. */
   Panel?: ComponentType;
+  /**
+   * Układ szuflady: domyślnie wąska jednokolumnowa; `two-column` daje szeroką
+   * szufladę z nawigacją kategorii po lewej i treścią po prawej (panel
+   * samodzielnie renderuje obie kolumny).
+   */
+  drawerLayout?: 'default' | 'two-column';
   /** Nakładka na mapę (rysuje warstwy GeoJSON; zwraca null lub HUD). */
   MapOverlay?: ComponentType;
   /** Komponent HUD przypięty do ekranu nad mapą. */

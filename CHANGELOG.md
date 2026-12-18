@@ -1,9 +1,20 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.2.0
+Aktualna wersja: 0.3.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.3.0] — 2026-12-18
+
+### Dodano
+- Dwukolumnowy układ szuflady Ustawień (nawigacja kategorii po lewej, treść kategorii po prawej) wzorowany na menu „Opcje aplikacji” Horyzontu; nowe pole manifestu `drawerLayout: 'two-column'`.
+- Wspólny kontrakt preferencji siatek (`src/lib/contracts/grids.ts`) ze store'em i zapisem lokalnym.
+- Kategoria Ustawień „Siatki”: niezależne włączanie/wyłączanie siatek MGRS, UTM i WGS84, automatyczny kontrast, kolor podświetlenia (neutralny, jasny teal, jasna zieleń, pomarańcz) oraz jasność (25/50/75/100%).
+- Kategoria Ustawień „Ogólne”: wersja aplikacji, język, motyw i informacje o aplikacji.
+
+### Zmieniono
+- Nakładka siatek i HUD współdzielą preferencje z kontraktu: ukrywają wyłączone siatki, stosują wybrany kolor i jasność (z automatycznym kontrastem dla ciemnej mapy) oraz zapisują ustawienia między sesjami.
 
 ## [0.2.0] — 2026-12-18
 
