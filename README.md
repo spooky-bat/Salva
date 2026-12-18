@@ -58,7 +58,7 @@ src/
 └─ styles/        # tokeny ciemnego motywu
 ```
 
-Zasady pracy i wersjonowania: `AGENTS.md`. Plan i specyfikacja: `PLAN.md`. Wersja i historia zmian: `CHANGELOG.md` (jedyne źródło prawdy).
+Zasady pracy i wersjonowania: `AGENTS.md`. Zasady rozwoju i schemat budowy (granice modułów, fasada mapy, checklisty): `ARCHITECTURE.md`. Plan i specyfikacja: `PLAN.md`. Wersja i historia zmian: `CHANGELOG.md` (jedyne źródło prawdy).
 
 ## Wysyłka — co dalej
 
