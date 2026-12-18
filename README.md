@@ -54,6 +54,7 @@ src/
 │  ├─ ballistic/  # obszar celu, ostrzał, geometria, historia salw
 │  ├─ settings/   # siatki, ogólne, wysyłka, deweloperskie (wersja, język, motyw)
 │  └─ (menu kontekstowe: src/components/RadialContextMenu.tsx + src/lib/contracts/contextMenu.ts)
+├─ salva-hit-relay/ # osobny serwer trafień (Node.js + ws, Docker Compose, strona testowa)
 ├─ lib/           # platforma, i18n, fasada mapy (api.ts) + runtime, kontrakty, geometria
 ├─ components/    # shell (rail, szuflada, pasek wskazywania) i UI
 └─ styles/        # tokeny ciemnego motywu

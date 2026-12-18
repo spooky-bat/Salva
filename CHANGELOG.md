@@ -1,9 +1,20 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.29.0
+Aktualna wersja: 0.30.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.30.0] — 2026-12-18 (gałąź `feature/3d-anchored-aim`)
+
+### Dodano
+- **Salva Hit Relay** (`salva-hit-relay/`) — nowy, osobny serwer trafień na bazie `Node_GPS_Relay` (Node.js + `ws`, jeden port HTTP+WS):
+  - `GET /salva-hit?opID=...&id=...&lat=...&lon=...&hit_radius=...&time=...` — walidacja parametrów (`opID` 1–64 `[A-Za-z0-9._:-]`, `id` lowercase, `lat`/`lon` dziesiętne, `hit_radius` w metrach 0…`MAX_HIT_RADIUS_M`, `time` epoch s/ms), CORS + `OPTIONS 204`, odpowiedzi `ok`/`ignored`/błędy, limit zgłoszeń;
+  - WebSocket odbiornika: `register`/`heartbeat` po `opID`, rozsyłanie `hit` tylko do odbiorników danego `opID`, TTL operacji 120 s (odświeżany heartbeatem lub trafieniem), `operation_expired`, ping/pong;
+  - strona testowa `test-client/index.html` (połączenie WS, rejestracja `opID`, symulacja trafienia GET, tabela odebranych trafień);
+  - testy integracyjne (`npm test` — 6 testów: przekazanie, izolacja `opID`, `ignored`, walidacja 400, CORS/404/405, heartbeat);
+  - Docker: `Dockerfile`, `docker-compose.yml` (hit-relay + Caddy HTTPS/WSS), `docker-compose.mikrus.yml` (host network, IPv6, port np. 40258), `deploy/Caddyfile`, `.env.example`, `README.md`.
+- `UPLINK.md` zaktualizowany o informację o nowym serwerze.
 
 ## [0.29.0] — 2026-12-18 (gałąź `feature/3d-anchored-aim`)
 

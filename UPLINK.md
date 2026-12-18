@@ -2,6 +2,8 @@
 
 Dokument roboczy: co już działa, co wysyłamy, czego brakuje i co trzeba ustalić przed rozwojem integracji. Stan kodu: **Salva 0.29.0** (commit `4d86cca`).
 
+> **Aktualizacja (0.30.0):** powstał nowy serwer **Salva Hit Relay** w `salva-hit-relay/` (własny protokół: `GET /salva-hit?opID=...&id=...&lat=...&lon=...&hit_radius=...&time=...`, WebSocket per `opID`, CORS, strona testowa, Docker Compose). Szczegóły w `salva-hit-relay/README.md`. Klient w Salva (0.29.0) wysyła jeszcze stary protokół `/osmand` — przełączenie na `/salva-hit` i dodanie `opID`/`hit_radius` to kolejny krok.
+
 ## 1. Cel
 
 Po zakończeniu animacji pocisku (wizualne uderzenie w wylosowany punkt) Salva ma wysłać do serwera relay zapytanie HTTP, a serwer ma przekazać informację do aplikacji mobilnej. Dziś przesyłany jest tylko **punkt trafienia**; docelowo chcemy też przekazywać **promień uderzenia / rażenia**, żeby aplikacja mobilna mogła zaznaczyć obszar bez przeliczania typu amunicji po swojej stronie.

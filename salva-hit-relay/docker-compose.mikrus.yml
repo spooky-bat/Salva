@@ -1,0 +1,45 @@
+# =============================================================================
+# Salva Hit Relay — wariant dla VPS na Mikrusie (bez Caddy)
+#
+# Mikrus robi HTTPS/WSS na swoim reverse proxy: subdomena -> [IPv6 VPS]:PORT.
+# Kontener działa z network_mode: host i nasłuchuje na HOST=:: (IPv6),
+# na porcie PORT (domyślnie 40258 — wybierz wolny port na VPS).
+#
+# Portainer (Stacks -> Add stack -> Repository):
+#   Compose path:         salva-hit-relay/docker-compose.mikrus.yml
+#   Environment variable: PORT=40258
+# Panel Mikrusa:
+#   subdomena np. salvahit.bieda.it -> port 40258
+#   checkbox "Port źródłowy podaje dane szyfrowane w HTTPS" = ODZNACZONY
+# =============================================================================
+
+services:
+  hit-relay:
+    build: .
+    image: salva-hit-relay:latest
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      HOST: "::"
+      PORT: "${PORT:-40258}"
+      LOG_LEVEL: ${LOG_LEVEL:-}
+      HIT_PATH: ${HIT_PATH:-}
+      MAX_HIT_RADIUS_M: ${MAX_HIT_RADIUS_M:-}
+      MAX_URL_LENGTH: ${MAX_URL_LENGTH:-}
+      MAX_HIT_AGE_MS: ${MAX_HIT_AGE_MS:-}
+      MAX_FUTURE_SKEW_MS: ${MAX_FUTURE_SKEW_MS:-}
+      OPERATION_TTL_MS: ${OPERATION_TTL_MS:-}
+      REGISTRY_SWEEP_MS: ${REGISTRY_SWEEP_MS:-}
+      MAX_OPERATIONS: ${MAX_OPERATIONS:-}
+      WS_HEARTBEAT_INTERVAL_MS: ${WS_HEARTBEAT_INTERVAL_MS:-}
+      MAX_WS_MESSAGE_BYTES: ${MAX_WS_MESSAGE_BYTES:-}
+      MAX_SOCKETS: ${MAX_SOCKETS:-}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-}
+      RATE_LIMIT_MAX: ${RATE_LIMIT_MAX:-}
+      RATE_LIMIT_WINDOW_MS: ${RATE_LIMIT_WINDOW_MS:-}
+    mem_limit: 256m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

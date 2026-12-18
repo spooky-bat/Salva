@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Salva Hit Relay — strona testowa</title>
+<!--
+  Strona testowa odbiornika (jeden plik, bez instalacji).
+  Otwórz w przeglądarce, wpisz adres WebSocket serwera i opID, połącz się,
+  a następnie wyślij testowe trafienie (albo zrób strzał w Salva).
+-->
+<style>
+  :root {
+    --tlo: #0f1620;
+    --panel: #17202c;
+    --panel-2: #1e2937;
+    --ramka: #2b3a4d;
+    --tekst: #e6edf5;
+    --tekst-slaby: #9fb0c4;
+    --akcent: #3ea6ff;
+    --ok: #35c48d;
+    --blad: #ff6b6b;
+    --ostrzezenie: #f0b429;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 24px; background: var(--tlo); color: var(--tekst);
+    font: 15px/1.5 "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  header, main { max-width: 1000px; margin: 0 auto; }
+  header { margin-bottom: 20px; }
+  h1 { margin: 0 0 4px; font-size: 22px; font-weight: 600; }
+  header p { margin: 0; color: var(--tekst-slaby); font-size: 14px; }
+  main { display: grid; gap: 16px; }
+  .panel { background: var(--panel); border: 1px solid var(--ramka); border-radius: 10px; padding: 16px; }
+  .panel h2 {
+    margin: 0 0 12px; font-size: 15px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.04em; color: var(--tekst-slaby);
+  }
+  .siatka { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  label { display: block; font-size: 13px; color: var(--tekst-slaby); margin-bottom: 4px; }
+  input {
+    width: 100%; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--ramka);
+    background: var(--panel-2); color: var(--tekst); font: inherit;
+  }
+  input:focus { outline: 2px solid var(--akcent); outline-offset: 0; border-color: var(--akcent); }
+  .rzad { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+  button {
+    padding: 9px 14px; border-radius: 6px; border: 1px solid var(--ramka);
+    background: var(--panel-2); color: var(--tekst); font: inherit; cursor: pointer;
+  }
+  button:hover:not(:disabled) { border-color: var(--akcent); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.glowny { background: var(--akcent); border-color: var(--akcent); color: #06121f; font-weight: 600; }
+  .status { margin: 12px 0 0; font-size: 14px; color: var(--tekst-slaby); }
+  .status.ok { color: var(--ok); }
+  .status.blad { color: var(--blad); }
+  .hint { margin: 10px 0 0; font-size: 13px; color: var(--tekst-slaby); }
+  .kod {
+    font-family: ui-monospace, Consolas, monospace; color: var(--akcent);
+    background: #0b1119; border: 1px dashed var(--ramka); border-radius: 6px;
+    padding: 8px 10px; font-size: 12px; word-break: break-all; margin-top: 10px;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--ramka); }
+  th {
+    color: var(--tekst-slaby); font-weight: 600; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.03em;
+  }
+  td.num { font-variant-numeric: tabular-nums; }
+  tbody tr:first-child td { background: rgba(62, 166, 255, 0.08); }
+  .pusta { color: var(--tekst-slaby); padding: 14px 8px; }
+  #log {
+    max-height: 220px; overflow-y: auto; font-family: ui-monospace, Consolas, monospace;
+    font-size: 12px; line-height: 1.6; background: #0b1119; border-radius: 6px; padding: 8px 10px;
+  }
+  .wpis { padding: 2px 0; border-bottom: 1px solid rgba(43, 58, 77, 0.5); }
+  .wpis:last-child { border-bottom: 0; }
+  .wpis.ok { color: var(--ok); }
+  .wpis.blad { color: var(--blad); }
+  .wpis.ostrzezenie { color: var(--ostrzezenie); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Salva Hit Relay — strona testowa</h1>
+  <p>Odbiornik trafień po WebSocket (filtr po <code>opID</code>). Prototyp — bez zapisu historii.</p>
+</header>
+
+<main>
+  <section class="panel">
+    <h2>Połączenie odbiornika (WebSocket)</h2>
+    <div class="siatka">
+      <div>
+        <label for="wsUrl">Adres serwera (ws:// lub wss://)</label>
+        <input id="wsUrl" type="url" value="ws://127.0.0.1:3000" spellcheck="false" autocomplete="off">
+      </div>
+      <div>
+        <label for="opId">Operation ID (opID)</label>
+        <input id="opId" type="text" value="salva-demo" spellcheck="false" autocomplete="off">
+      </div>
+    </div>
+    <div class="rzad">
+      <button id="connectBtn" class="glowny" type="button">Połącz i zarejestruj</button>
+      <button id="disconnectBtn" type="button" disabled>Rozłącz</button>
+    </div>
+    <p id="status" class="status">Rozłączono.</p>
+    <p class="hint">Serwer wysyła trafienia tylko do odbiorników zarejestrowanych na dany <code>opID</code>. Heartbeat co 25 s utrzymuje operację przy życiu (TTL 120 s).</p>
+  </section>
+
+  <section class="panel">
+    <h2>Symuluj trafienie (GET /salva-hit)</h2>
+    <div class="siatka">
+      <div><label for="hitId">id (tracker)</label><input id="hitId" type="text" value="salva-trafienie" spellcheck="false"></div>
+      <div><label for="hitLat">lat</label><input id="hitLat" type="number" step="0.000001" value="52.2297"></div>
+      <div><label for="hitLon">lon</label><input id="hitLon" type="number" step="0.000001" value="21.0122"></div>
+      <div><label for="hitRadius">hit_radius (m)</label><input id="hitRadius" type="number" step="0.1" value="120"></div>
+    </div>
+    <div class="rzad">
+      <button id="sendHitBtn" class="glowny" type="button">Wyślij testowe trafienie</button>
+    </div>
+    <p id="hitStatus" class="status">—</p>
+    <div id="hitUrl" class="kod"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Odebrane trafienia</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Odebrano</th>
+          <th>opID</th>
+          <th>id</th>
+          <th>lat</th>
+          <th>lon</th>
+          <th>hit_radius</th>
+          <th>timestamp</th>
+        </tr>
+      </thead>
+      <tbody id="hitsBody">
+        <tr><td colspan="7" class="pusta">Brak trafień — połącz się i wyślij testowe trafienie.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel">
+    <h2>Dziennik</h2>
+    <div id="log"><div class="wpis">Gotowe.</div></div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const wsUrlInput = $('wsUrl');
+  const opIdInput = $('opId');
+  const statusEl = $('status');
+  const connectBtn = $('connectBtn');
+  const disconnectBtn = $('disconnectBtn');
+  const logEl = $('log');
+  const hitsBody = $('hitsBody');
+  const hitStatus = $('hitStatus');
+  const hitUrlEl = $('hitUrl');
+
+  let socket = null;
+  let heartbeatTimer = null;
+  let reconnectTimer = null;
+  let registeredOpID = null;
+  let hitsCount = 0;
+
+  function log(message, kind = '') {
+    const row = document.createElement('div');
+    row.className = 'wpis' + (kind ? ' ' + kind : '');
+    const time = new Date().toLocaleTimeString('pl-PL');
+    row.textContent = `[${time}] ${message}`;
+    logEl.prepend(row);
+  }
+
+  function setStatus(text, kind = '') {
+    statusEl.textContent = text;
+    statusEl.className = 'status' + (kind ? ' ' + kind : '');
+  }
+
+  function wsToHttpBase(wsUrl) {
+    const u = new URL(wsUrl);
+    u.protocol = u.protocol === 'wss:' ? 'https:' : 'http:';
+    u.pathname = '';
+    u.search = '';
+    u.hash = '';
+    return u.toString().replace(/\/$/, '');
+  }
+
+  function buildHitUrl() {
+    const base = wsToHttpBase(wsUrlInput.value.trim());
+    const opID = opIdInput.value.trim();
+    const url = new URL(base + '/salva-hit');
+    url.searchParams.set('opID', opID);
+    url.searchParams.set('id', $('hitId').value.trim());
+    url.searchParams.set('lat', $('hitLat').value.trim());
+    url.searchParams.set('lon', $('hitLon').value.trim());
+    url.searchParams.set('hit_radius', $('hitRadius').value.trim());
+    url.searchParams.set('time', String(Math.floor(Date.now() / 1000)));
+    return url.toString();
+  }
+
+  function refreshHitUrl() {
+    try {
+      hitUrlEl.textContent = buildHitUrl();
+    } catch {
+      hitUrlEl.textContent = 'Nieprawidłowy adres serwera.';
+    }
+  }
+
+  function clearHeartbeat() {
+    if (heartbeatTimer) {
+      clearInterval(heartbeatTimer);
+      heartbeatTimer = null;
+    }
+  }
+
+  function clearReconnect() {
+    if (reconnectTimer) {
+      clearTimeout(reconnectTimer);
+      reconnectTimer = null;
+    }
+  }
+
+  function send(obj) {
+    if (socket && socket.readyState === WebSocket.OPEN) {
+      socket.send(JSON.stringify(obj));
+    }
+  }
+
+  function addHit(hit) {
+    if (hitsCount === 0) hitsBody.innerHTML = '';
+    hitsCount += 1;
+    const tr = document.createElement('tr');
+    const cells = [
+      new Date().toLocaleTimeString('pl-PL'),
+      hit.opID,
+      hit.id,
+      Number(hit.lat).toFixed(6),
+      Number(hit.lon).toFixed(6),
+      String(hit.hit_radius),
+      hit.timestamp,
+    ];
+    cells.forEach((value, index) => {
+      const td = document.createElement('td');
+      if (index >= 3) td.className = 'num';
+      td.textContent = value;
+      tr.appendChild(td);
+    });
+    hitsBody.prepend(tr);
+  }
+
+  function disconnect() {
+    clearHeartbeat();
+    clearReconnect();
+    if (socket) {
+      const old = socket;
+      socket = null;
+      try { old.close(); } catch {}
+    }
+    connectBtn.disabled = false;
+    disconnectBtn.disabled = true;
+    setStatus('Rozłączono.');
+  }
+
+  function scheduleReconnect() {
+    clearReconnect();
+    reconnectTimer = setTimeout(() => {
+      if (!socket) connect();
+    }, 3000);
+  }
+
+  function connect() {
+    const url = wsUrlInput.value.trim();
+    const opID = opIdInput.value.trim();
+    if (!url || !opID) {
+      setStatus('Podaj adres serwera i opID.', 'blad');
+      return;
+    }
+    disconnect();
+    setStatus('Łączenie…');
+    let ws;
+    try {
+      ws = new WebSocket(url);
+    } catch (error) {
+      setStatus('Nieprawidłowy adres WebSocket: ' + error.message, 'blad');
+      return;
+    }
+    socket = ws;
+    connectBtn.disabled = true;
+    disconnectBtn.disabled = false;
+    registeredOpID = null;
+
+    ws.onopen = () => {
+      setStatus('Połączono — rejestruję opID ' + opID + '…');
+      ws.send(JSON.stringify({ type: 'register', opID }));
+    };
+
+    ws.onmessage = (event) => {
+      let msg;
+      try { msg = JSON.parse(event.data); } catch { log('Niepoprawny JSON z serwera', 'blad'); return; }
+      if (msg.type === 'registered') {
+        registeredOpID = msg.opID;
+        setStatus('Zarejestrowano opID: ' + msg.opID + ' — czekam na trafienia.', 'ok');
+        log('Zarejestrowano opID ' + msg.opID, 'ok');
+        clearHeartbeat();
+        heartbeatTimer = setInterval(() => send({ type: 'heartbeat', opID: registeredOpID }), 25000);
+      } else if (msg.type === 'hit') {
+        addHit(msg);
+        log('Trafienie: id=' + msg.id + ' lat=' + msg.lat + ' lon=' + msg.lon + ' r=' + msg.hit_radius + ' m', 'ok');
+      } else if (msg.type === 'pong') {
+        log('Heartbeat OK (refreshed=' + msg.refreshed + ')');
+      } else if (msg.type === 'operation_expired') {
+        log('Operacja wygasła — ponowna rejestracja…', 'ostrzezenie');
+        if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'register', opID }));
+      } else if (msg.type === 'error') {
+        log('Błąd serwera: ' + msg.code + ' — ' + msg.reason, 'blad');
+        setStatus('Błąd: ' + msg.reason, 'blad');
+      }
+    };
+
+    ws.onclose = () => {
+      clearHeartbeat();
+      if (socket === ws) {
+        socket = null;
+        connectBtn.disabled = false;
+        disconnectBtn.disabled = true;
+        setStatus('Połączenie zamknięte — ponowna próba za 3 s…', 'blad');
+        log('Połączenie zamknięte', 'ostrzezenie');
+        scheduleReconnect();
+      }
+    };
+
+    ws.onerror = () => {
+      log('Błąd połączenia WebSocket', 'blad');
+    };
+  }
+
+  async function sendTestHit() {
+    refreshHitUrl();
+    const url = hitUrlEl.textContent;
+    hitStatus.textContent = 'Wysyłam…';
+    hitStatus.className = 'status';
+    try {
+      const response = await fetch(url, { cache: 'no-store' });
+      const body = await response.json();
+      hitStatus.textContent = 'HTTP ' + response.status + ' — ' + JSON.stringify(body);
+      hitStatus.className = 'status ' + (body.status === 'ok' ? 'ok' : body.status === 'ignored' ? 'ostrzezenie' : 'blad');
+      log('GET /salva-hit → ' + JSON.stringify(body));
+    } catch (error) {
+      hitStatus.textContent = 'Błąd wysyłki: ' + error.message;
+      hitStatus.className = 'status blad';
+    }
+  }
+
+  connectBtn.addEventListener('click', connect);
+  disconnectBtn.addEventListener('click', () => { clearReconnect(); disconnect(); });
+  $('sendHitBtn').addEventListener('click', sendTestHit);
+  for (const el of [wsUrlInput, opIdInput, $('hitId'), $('hitLat'), $('hitLon'), $('hitRadius')]) {
+    el.addEventListener('input', refreshHitUrl);
+  }
+  refreshHitUrl();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+# =============================================================================
+# Salva Hit Relay — stack z Caddy (HTTPS/WSS na 80/443)
+#
+#   hit-relay — serwer Node.js (port 3000 tylko w sieci Dockera),
+#   caddy     — reverse proxy: HTTPS/WSS dla domeny HIT_DOMAIN.
+#
+# Uruchomienie na VPS:
+#   cp .env.example .env   # ustaw HIT_DOMAIN
+#   docker compose up -d --build
+#
+# UWAGA: jeśli na VPS działa już inny stack z Caddy (np. Node_GPS_Relay)
+# i zajmuje porty 80/443, użyj wariantu docker-compose.mikrus.yml (własny
+# port + reverse proxy Mikrusa) albo dodaj usługę hit-relay do istniejącego
+# stacka i przekieruj w jego Caddy osobną subdomenę na hit-relay:3000.
+# =============================================================================
+
+services:
+  hit-relay:
+    build: .
+    image: salva-hit-relay:latest
+    restart: unless-stopped
+    environment:
+      HOST: 0.0.0.0
+      PORT: "3000"
+      LOG_LEVEL: ${LOG_LEVEL:-}
+      HIT_PATH: ${HIT_PATH:-}
+      MAX_HIT_RADIUS_M: ${MAX_HIT_RADIUS_M:-}
+      MAX_URL_LENGTH: ${MAX_URL_LENGTH:-}
+      MAX_HIT_AGE_MS: ${MAX_HIT_AGE_MS:-}
+      MAX_FUTURE_SKEW_MS: ${MAX_FUTURE_SKEW_MS:-}
+      OPERATION_TTL_MS: ${OPERATION_TTL_MS:-}
+      REGISTRY_SWEEP_MS: ${REGISTRY_SWEEP_MS:-}
+      MAX_OPERATIONS: ${MAX_OPERATIONS:-}
+      WS_HEARTBEAT_INTERVAL_MS: ${WS_HEARTBEAT_INTERVAL_MS:-}
+      MAX_WS_MESSAGE_BYTES: ${MAX_WS_MESSAGE_BYTES:-}
+      MAX_SOCKETS: ${MAX_SOCKETS:-}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-}
+      RATE_LIMIT_MAX: ${RATE_LIMIT_MAX:-}
+      RATE_LIMIT_WINDOW_MS: ${RATE_LIMIT_WINDOW_MS:-}
+    expose:
+      - "3000"
+    mem_limit: 256m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - hit-relay
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      HIT_DOMAIN: ${HIT_DOMAIN:-salvahit.example.com}
+      HIT_UPSTREAM: hit-relay:3000
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  caddy_data:
+  caddy_config:
