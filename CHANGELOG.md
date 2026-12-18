@@ -1,9 +1,18 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.15.0
+Aktualna wersja: 0.16.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.16.0] — 2026-12-18
+
+### Dodano
+- Sygnalizacja wyjścia poza obszar zasięgu w trybie celowania (`center`):
+  - kontrakt mapy `PickMeta.validateCenter` + stan `activePickValid` / `activePickRejectTick`; walidacja liczona na bieżąco względem pozycji własnej (GPS lub mock) i profilu aktywnego środka ogniowego,
+  - poza pierścieniem zasięgu (za blisko lub za daleko) cały celownik zmienia kolor na czerwony (`#f87171`), a obok krzyżyka pojawia się czerwony trójkąt z wykrzyknikiem „!”,
+  - próba zatwierdzenia celu poza zasięgiem jest odrzucana: cel pozostaje niezmieniony, tryb celowania trwa, a celownik krótko mignie (animacja `salva-crosshair-reject`); po powrocie w zasięg wraca wybrany kolor i zatwierdzenie działa,
+  - bez pozycji własnej walidacja nie blokuje wskazania (nie da się wtedy oddać strzału).
 
 ## [0.15.0] — 2026-12-18
 

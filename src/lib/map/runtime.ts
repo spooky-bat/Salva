@@ -19,9 +19,19 @@ export interface PickMeta {
    * a wybór zatwierdza się przyciskiem (handler dostaje środek mapy).
    */
   mode?: PickMode;
+  /**
+   * Tylko tryb `center`: sprawdza, czy środek mapy (lat, lon) jest dozwolony.
+   * Gdy zwróci `false`, celownik sygnalizuje wyjście poza obszar, a zatwierdzenie
+   * jest odrzucane bez wywołania handlera.
+   */
+  validateCenter?: (lat: number, lon: number) => boolean;
 }
 
-type PickHandler = (lat: number, lon: number, elevM: number | null) => void;
+type PickHandler = (
+  lat: number,
+  lon: number,
+  elevM: number | null
+) => boolean | void;
 
 interface PickRegistration extends PickMeta {
   handler: PickHandler;
@@ -35,6 +45,10 @@ interface MapRuntimeState {
   activePickId: string | null;
   activePickHint: string | null;
   activePickMode: PickMode | null;
+  /** Czy środek widoku jest dozwolony w aktywnym trybie `center` (walidacja modułu). */
+  activePickValid: boolean;
+  /** Licznik odrzuconych prób zatwierdzenia (do animacji celownika). */
+  activePickRejectTick: number;
 }
 
 export const useMapRuntime = create<MapRuntimeState>(() => ({
@@ -45,9 +59,30 @@ export const useMapRuntime = create<MapRuntimeState>(() => ({
   activePickId: null,
   activePickHint: null,
   activePickMode: null,
+  activePickValid: true,
+  activePickRejectTick: 0,
 }));
 
 const pickHandlers = new Map<string, PickRegistration>();
+
+function evaluateCenterValidity(
+  registration: PickRegistration | undefined,
+  lat: number,
+  lon: number
+): boolean {
+  if (
+    !registration ||
+    registration.mode !== 'center' ||
+    !registration.validateCenter
+  ) {
+    return true;
+  }
+  try {
+    return registration.validateCenter(lat, lon);
+  } catch {
+    return true;
+  }
+}
 
 export function setMapInstance(map: MapLibreMap | null): void {
   useMapRuntime.setState({ map, ready: false });
@@ -63,6 +98,17 @@ export function setMapCenter(
   elevM: number | null
 ): void {
   useMapRuntime.setState({ center: { lat, lon }, centerElevM: elevM });
+  const { activePickId, activePickMode, activePickValid } =
+    useMapRuntime.getState();
+  if (!activePickId || activePickMode !== 'center') return;
+  const valid = evaluateCenterValidity(
+    pickHandlers.get(activePickId),
+    lat,
+    lon
+  );
+  if (valid !== activePickValid) {
+    useMapRuntime.setState({ activePickValid: valid });
+  }
 }
 
 export function setPickHandler(
@@ -70,16 +116,29 @@ export function setPickHandler(
   handler: PickHandler,
   meta: PickMeta = {}
 ): void {
-  pickHandlers.set(id, {
+  const mode = meta.mode ?? 'tap';
+  const registration: PickRegistration = {
     handler,
     hint: meta.hint,
     onCancel: meta.onCancel,
-    mode: meta.mode ?? 'tap',
-  });
+    mode,
+    validateCenter: meta.validateCenter,
+  };
+  pickHandlers.set(id, registration);
+  const map = useMapRuntime.getState().map;
+  const center = map
+    ? { lat: map.getCenter().lat, lon: map.getCenter().lng }
+    : useMapRuntime.getState().center;
+  const valid =
+    mode === 'center' && center
+      ? evaluateCenterValidity(registration, center.lat, center.lon)
+      : true;
   useMapRuntime.setState({
     activePickId: id,
     activePickHint: meta.hint ?? null,
-    activePickMode: meta.mode ?? 'tap',
+    activePickMode: mode,
+    activePickValid: valid,
+    activePickRejectTick: 0,
   });
 }
 
@@ -91,6 +150,8 @@ export function clearPickHandler(id: string): void {
       activePickId: null,
       activePickHint: null,
       activePickMode: null,
+      activePickValid: true,
+      activePickRejectTick: 0,
     });
   }
 }
@@ -111,14 +172,36 @@ export function confirmActivePick(): void {
   const center = map.getCenter();
   const lat = center.lat;
   const lon = center.lng;
+
+  // Poza dozwolonym obszarem: nie wybieraj, zostaw tryb i zamigocz celownikiem.
+  if (
+    registration.mode === 'center' &&
+    !evaluateCenterValidity(registration, lat, lon)
+  ) {
+    useMapRuntime.setState((s) => ({
+      activePickValid: false,
+      activePickRejectTick: s.activePickRejectTick + 1,
+    }));
+    return;
+  }
+
   const elevM = queryElevation(map, lat, lon);
+  const result = registration.handler(lat, lon, elevM);
+  if (result === false) {
+    useMapRuntime.setState((s) => ({
+      activePickValid: false,
+      activePickRejectTick: s.activePickRejectTick + 1,
+    }));
+    return;
+  }
   pickHandlers.delete(activePickId);
   useMapRuntime.setState({
     activePickId: null,
     activePickHint: null,
     activePickMode: null,
+    activePickValid: true,
+    activePickRejectTick: 0,
   });
-  registration.handler(lat, lon, elevM);
 }
 
 /** Anuluje aktywne wskazywanie (przycisk „Anuluj” nad mapą). */
@@ -131,6 +214,8 @@ export function cancelActivePick(): void {
     activePickId: null,
     activePickHint: null,
     activePickMode: null,
+    activePickValid: true,
+    activePickRejectTick: 0,
   });
   registration?.onCancel?.();
 }

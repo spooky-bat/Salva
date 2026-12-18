@@ -126,3 +126,24 @@ body {
 .salva-fade-in {
   animation: salva-fade-in 140ms ease-out;
 }
+
+@keyframes salva-crosshair-reject {
+  0% {
+    opacity: 1;
+  }
+  25% {
+    opacity: 0.25;
+  }
+  55% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 0.35;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+.salva-crosshair-reject {
+  animation: salva-crosshair-reject 280ms ease-out;
+}

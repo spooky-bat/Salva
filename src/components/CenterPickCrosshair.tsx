@@ -17,6 +17,8 @@ const CROSS_STROKE_PX = 5;
 const CROSS_SIZE_PX = 45;
 /** Długość jednego ramienia krzyżyka (px). */
 const CROSS_ARM_PX = (CROSS_SIZE_PX - CENTER_GAP_PX) / 2;
+/** Kolor celownika poza obszarem zasięgu aktywnego środka ogniowego. */
+const OUT_OF_RANGE_COLOR = '#f87171';
 
 function useViewportSize() {
   const [size, setSize] = useState(() => ({
@@ -39,14 +41,21 @@ function useViewportSize() {
  * kwadracik. Krzyżyk ma 45 × 45 px, ramiona 5 px i pusty kwadracik 5 × 5 px.
  * Wszystkie pozycje są liczone w pełnych pikselach (bez połówek) na podstawie
  * rozmiaru okna. Kolor pochodzi z kontraktu wyglądu (Ustawienia → Wygląd).
+ * Gdy środek widoku wypada poza obszar zasięgu (walidacja modułu), cały
+ * celownik zmienia kolor na czerwony, a obok krzyżyka pojawia się czerwony
+ * trójkąt z wykrzyknikiem.
  */
 export function CenterPickCrosshair() {
   const active = useMapRuntime((s) => s.activePickMode === 'center');
+  const valid = useMapRuntime((s) => s.activePickValid);
+  const rejectTick = useMapRuntime((s) => s.activePickRejectTick);
   const crosshairColor = useAppearanceStore((s) => s.crosshairColor);
-  const color = CROSSHAIR_COLOR_HEX[crosshairColor] ?? '#000000';
   const { w, h } = useViewportSize();
 
   if (!active) return null;
+
+  const normalColor = CROSSHAIR_COLOR_HEX[crosshairColor] ?? '#000000';
+  const color = valid ? normalColor : OUT_OF_RANGE_COLOR;
 
   // Lewy/górny piksel włosowej linii (1 px) dokładnie w środku okna.
   const cx = Math.floor((w - 1) / 2);
@@ -67,10 +76,14 @@ export function CenterPickCrosshair() {
 
   return (
     <div
+      key={rejectTick}
       aria-hidden="true"
       data-shell="center-pick-crosshair"
       data-crosshair-color={crosshairColor}
-      className="pointer-events-none fixed inset-0 z-[15] overflow-hidden"
+      data-crosshair-valid={valid ? 'true' : 'false'}
+      className={`pointer-events-none fixed inset-0 z-[15] overflow-hidden${
+        !valid && rejectTick > 0 ? ' salva-crosshair-reject' : ''
+      }`}
     >
       {/* Włosowe linie wiodące do krawędzi mapy (1 px), z przerwą na środkowy kwadracik */}
       <div
@@ -142,6 +155,31 @@ export function CenterPickCrosshair() {
           }}
         />
       </div>
+
+      {/* Poza zasięgiem: czerwony trójkąt z wykrzyknikiem obok krzyżyka */}
+      {!valid && (
+        <svg
+          data-crosshair-warning
+          viewBox="0 0 24 22"
+          style={{
+            position: 'absolute',
+            left: boxLeft + CROSS_SIZE_PX + 8,
+            top: cy - 11,
+            width: 24,
+            height: 22,
+          }}
+        >
+          <path
+            d="M12 1.6 L22.6 20.2 H1.4 Z"
+            fill={OUT_OF_RANGE_COLOR}
+            stroke="#0a0a0a"
+            strokeWidth={1.5}
+            strokeLinejoin="round"
+          />
+          <rect x={11} y={7.4} width={2} height={6.4} rx={1} fill="#0a0a0a" />
+          <circle cx={12} cy={16.8} r={1.2} fill="#0a0a0a" />
+        </svg>
+      )}
     </div>
   );
 }

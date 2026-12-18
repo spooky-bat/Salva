@@ -8,7 +8,11 @@ import type {
 } from 'geojson';
 import type { LayerSpecification } from 'maplibre-gl';
 import { useLocationStore } from '@/lib/contracts/location';
-import { circleBounds, circlePolygonRing } from '@/lib/geo/geometry';
+import {
+  circleBounds,
+  circlePolygonRing,
+  distanceM,
+} from '@/lib/geo/geometry';
 import { t } from '@/lib/i18n';
 import {
   EMPTY_FC,
@@ -22,11 +26,25 @@ import {
   useMapRuntime,
 } from '@/lib/map/runtime';
 import { useBallisticStore } from './store';
-import { getFireSupportProfile } from './fireSupport';
+import { getFireSupportProfile, isInRange } from './fireSupport';
 
 const SOURCE_ID = 'salva-ballistic';
 const RANGE_OUTER_STEPS = 128;
 const RANGE_INNER_STEPS = 96;
+
+/**
+ * Czy środek widoku (kandydat na cel) leży w zasięgu aktywnego środka
+ * ogniowego względem pozycji własnej (GPS lub mock). Bez pozycji — brak
+ * ograniczenia (nie da się wtedy i tak oddać strzału).
+ */
+function isCenterInRange(lat: number, lon: number): boolean {
+  const shooter = useLocationStore.getState().position;
+  if (!shooter) return true;
+  const profile = getFireSupportProfile(
+    useBallisticStore.getState().fireSupport
+  );
+  return isInRange(profile, distanceM(shooter, { lat, lon }));
+}
 
 const LAYERS: LayerSpecification[] = [
   {
@@ -135,6 +153,9 @@ export function BallisticOverlay() {
     setPickHandler(
       'ballistic',
       (lat, lon) => {
+        // Poza zasięgiem: nie zaznaczaj celu.
+        if (!isCenterInRange(lat, lon)) return false;
+
         useBallisticStore.getState().setTarget({ lat, lon });
         useBallisticStore.getState().setPickMode(false);
 
@@ -162,10 +183,12 @@ export function BallisticOverlay() {
             }
           );
         }
+        return true;
       },
       {
         hint: t('ballistic.targetPickActive'),
         mode: 'center',
+        validateCenter: isCenterInRange,
         onCancel: () => useBallisticStore.getState().setPickMode(false),
       }
     );
