@@ -40,27 +40,23 @@ export default function App() {
 
   const handleSelectModule = (id: string) => {
     if (id === 'ballistic') {
-      const fireOn = useFireModeStore.getState().active;
-      const drawer = useShellStore.getState().drawerModuleId;
-      if (fireOn && drawer === 'ballistic') {
-        // Ponowne kliknięcie aktywnej ikony Ostrzał = wyjście z trybu.
-        useFireModeStore.getState().exit();
-        closeDrawer();
+      // Ikona Ostrzał w pasku nigdy nie wychodzi z trybu — tylko otwiera/zwija
+      // jego panel. Gdy tryb jest wyłączony (X na mapie), kliknięcie włącza go.
+      if (useFireModeStore.getState().active) {
+        toggleDrawer('ballistic');
       } else {
-        if (!fireOn) useFireModeStore.getState().enter();
+        useFireModeStore.getState().enter();
         openDrawer('ballistic');
       }
       return;
     }
-    // Inne moduły otwierają swoją szufladę; tryb Ostrzał trwa do ręcznego wyłączenia.
+    // Inne moduły otwierają swoją szufladę; tryb Ostrzał trwa do wyjścia X-em.
     toggleDrawer(id);
   };
 
   const handleCloseAll = () => {
+    // Przycisk S zwija tylko szufladę — nie wychodzi z trybu Ostrzał.
     closeDrawer();
-    if (useFireModeStore.getState().active) {
-      useFireModeStore.getState().exit();
-    }
   };
 
   return (

@@ -6,6 +6,7 @@ import { useLocationStore } from '@/lib/contracts/location';
 import { distanceM } from '@/lib/geo/geometry';
 import { confirmActivePick, useMapRuntime } from '@/lib/map/runtime';
 import { useBallisticStore } from './store';
+import { useFlightRemainingMs } from './useFlightRemaining';
 import {
   classifyRange,
   getFireSupportProfile,
@@ -25,7 +26,9 @@ export function BallisticMapControls() {
   );
   const target = useBallisticStore((s) => s.target);
   const fireSupport = useBallisticStore((s) => s.fireSupport);
+  const flight = useBallisticStore((s) => s.flight);
   const position = useLocationStore((s) => s.position);
+  const remainingMs = useFlightRemainingMs();
 
   if (!active) return null;
 
@@ -37,7 +40,7 @@ export function BallisticMapControls() {
       ? classifyRange(profile, targetDistanceM)
       : null;
   const canFire = Boolean(
-    target && position && rangeStatus === 'in-range'
+    target && position && rangeStatus === 'in-range' && !flight
   );
 
   const handleExit = () => {
@@ -98,6 +101,17 @@ export function BallisticMapControls() {
           <Bomb className="h-[18px] w-[18px] shrink-0" />
         </button>
       </div>
+
+      {flight && remainingMs !== null && (
+        <div
+          data-flight-countdown
+          className="rounded-[6px] border border-[var(--border-subtle)] bg-[var(--surface-elevated)]/95 px-2 py-1 font-mono text-[10px] tabular-nums text-[var(--text-primary)] shadow-[var(--shadow-popover)] backdrop-blur"
+        >
+          {t('ballistic.flightCountdown', {
+            seconds: (remainingMs / 1000).toFixed(1),
+          })}
+        </div>
+      )}
     </div>
   );
 }

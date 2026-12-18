@@ -32,11 +32,13 @@ function isCrosshairColor(value: unknown): value is CrosshairColorId {
 interface StoredAppearance {
   crosshairColor?: unknown;
   rangeRingAlwaysVisible?: unknown;
+  projectileAnimation?: unknown;
 }
 
 function loadInitial(): {
   crosshairColor: CrosshairColorId;
   rangeRingAlwaysVisible: boolean;
+  projectileAnimation: boolean;
 } {
   const stored = loadStored<StoredAppearance>(STORAGE_KEY, {});
   return {
@@ -47,6 +49,10 @@ function loadInitial(): {
       typeof stored?.rangeRingAlwaysVisible === 'boolean'
         ? stored.rangeRingAlwaysVisible
         : true,
+    projectileAnimation:
+      typeof stored?.projectileAnimation === 'boolean'
+        ? stored.projectileAnimation
+        : true,
   };
 }
 
@@ -54,8 +60,11 @@ interface AppearanceState {
   crosshairColor: CrosshairColorId;
   /** Stała widoczność pierścienia zasięgu na mapie (domyślnie włączona). */
   rangeRingAlwaysVisible: boolean;
+  /** Animacja toru pocisku z odliczaniem do uderzenia (domyślnie włączona). */
+  projectileAnimation: boolean;
   setCrosshairColor: (color: CrosshairColorId) => void;
   setRangeRingAlwaysVisible: (visible: boolean) => void;
+  setProjectileAnimation: (enabled: boolean) => void;
 }
 
 /**
@@ -71,6 +80,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
     saveStored(STORAGE_KEY, {
       crosshairColor: get().crosshairColor,
       rangeRingAlwaysVisible: get().rangeRingAlwaysVisible,
+      projectileAnimation: get().projectileAnimation,
     });
   },
 
@@ -79,6 +89,16 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
     saveStored(STORAGE_KEY, {
       crosshairColor: get().crosshairColor,
       rangeRingAlwaysVisible: get().rangeRingAlwaysVisible,
+      projectileAnimation: get().projectileAnimation,
+    });
+  },
+
+  setProjectileAnimation: (projectileAnimation) => {
+    set({ projectileAnimation: Boolean(projectileAnimation) });
+    saveStored(STORAGE_KEY, {
+      crosshairColor: get().crosshairColor,
+      rangeRingAlwaysVisible: get().rangeRingAlwaysVisible,
+      projectileAnimation: get().projectileAnimation,
     });
   },
 }));

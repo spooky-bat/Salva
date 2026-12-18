@@ -18,6 +18,11 @@ export interface FireSupportProfile {
   optimalRangeM: number;
   /** Maksymalny zasięg (m). */
   maxRangeM: number;
+  /**
+   * Robocza prędkość pocisku (m/s) do animacji toru — symulacyjna, nie
+   * odwzorowuje rzeczywistej balistyki; wpływa tylko na czas lotu.
+   */
+  projectileSpeedMps: number;
 }
 
 export const FIRE_SUPPORT_ORDER: FireSupportId[] = [
@@ -33,6 +38,7 @@ export const FIRE_SUPPORT_PROFILES: Record<FireSupportId, FireSupportProfile> = 
     minRangeM: 100,
     optimalRangeM: 2000,
     maxRangeM: 7000,
+    projectileSpeedMps: 180,
   },
   artillery: {
     id: 'artillery',
@@ -40,6 +46,7 @@ export const FIRE_SUPPORT_PROFILES: Record<FireSupportId, FireSupportProfile> = 
     minRangeM: 1000,
     optimalRangeM: 15000,
     maxRangeM: 24000,
+    projectileSpeedMps: 600,
   },
   rocket: {
     id: 'rocket',
@@ -47,8 +54,20 @@ export const FIRE_SUPPORT_PROFILES: Record<FireSupportId, FireSupportProfile> = 
     minRangeM: 3000,
     optimalRangeM: 20000,
     maxRangeM: 40000,
+    projectileSpeedMps: 1000,
   },
 };
+
+/** Czas animacji lotu (ms) na podstawie prędkości profilu, ograniczony 1,5–6 s. */
+export function computeFlightDurationMs(
+  profile: FireSupportProfile,
+  distanceMeters: number
+): number {
+  const rawMs =
+    (Math.max(0, distanceMeters) / Math.max(1, profile.projectileSpeedMps)) *
+    1000;
+  return Math.round(Math.min(6000, Math.max(1500, rawMs)));
+}
 
 export const DEFAULT_FIRE_SUPPORT: FireSupportId = 'mortar';
 

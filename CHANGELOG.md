@@ -1,9 +1,26 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.18.2
+Aktualna wersja: 0.19.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.19.0] — 2026-12-18
+
+### Dodano
+- **Animacja toru pocisku** z przełącznikiem w Ustawieniach → Ogólne („Animacja toru pocisku”, domyślnie włączony, zapis w `salva.appearance.v1`):
+  - punkt trafienia jest losowany od razu, ale **ukryty do uderzenia** — przed pociskiem nic nie jest rysowane, linia do celu jest wirtualna,
+  - po wirtualnym torze porusza się **jedna długa kreska** (wiodący pocisk) zostawiająca za sobą **ślad z przerywanej linii** (przebyty fragment),
+  - odliczanie „Pocisk w locie… Uderzenie za X s” w panelu i przy przyciskach mapy,
+  - po uderzeniu pojawia się punkt trafienia i pełna przerywana linia, a wynik „Ostatni ostrzał”, historia i wpis wysyłki powstają z chwilą uderzenia,
+  - w trakcie lotu kolejny strzał jest zablokowany; wyjście z trybu Ostrzał przerywa lot bez zapisu salwy i bez wysyłki; wyłączenie animacji w trakcie lotu kończy go natychmiast,
+  - przy wyłączonej animacji zachowanie dotychczasowe: od razu linia i punkt trafienia.
+- Czas lotu wyliczany z profilu środka (`projectileSpeedMps`: moździerz 180 m/s, artyleria 600 m/s, rakiety 1000 m/s) i odległości, ograniczony 1,5–6 s (`computeFlightDurationMs` w `fireSupport.ts`).
+
+### Zmieniono
+- **Tryb Ostrzał jest trybem domyślnym po uruchomieniu aplikacji** (aktywny od startu: celownik i przyciski mapy widoczne od razu). Wyjście z trybu możliwe **wyłącznie** przyciskiem X „Wyjdź z trybu ostrzału” na mapie.
+- Ikona Ostrzał w lewym pasku nigdy nie wychodzi z trybu — tylko otwiera/zwija panel Ostrzału (a gdy tryb wyłączono X-em, kliknięcie włącza go z powrotem). Ikona S, strzałka „Zwiń”, inne moduły także nie wyłączają trybu.
+- `BallisticOverlay`: nowy source/layers lotu (`salva-ballistic-flight`: ślad przerywany + wiodąca kreska), animacja przez `requestAnimationFrame` po interpolacji geodezyjnej; `store`: `flight`, `completeFlight`, `cancelFlight`, blokada `fire()` w trakcie lotu.
 
 ## [0.18.2] — 2026-12-18
 

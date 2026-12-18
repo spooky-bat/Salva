@@ -12,7 +12,8 @@ interface FireModeState {
 }
 
 export const useFireModeStore = create<FireModeState>((set) => ({
-  active: false,
+  // Tryb Ostrzał jest trybem domyślnym po uruchomieniu aplikacji.
+  active: true,
   enter: () => set({ active: true }),
   exit: () => set({ active: false }),
 }));

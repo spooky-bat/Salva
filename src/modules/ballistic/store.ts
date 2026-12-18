@@ -9,10 +9,12 @@ import {
 } from '@/lib/geo/geometry';
 import { makeId } from '@/lib/id';
 import { platform } from '@/lib/platform';
+import { useAppearanceStore } from '@/lib/contracts/appearance';
 import { queryElevation, useMapRuntime } from '@/lib/map/runtime';
 import { loadStored, saveStored } from '@/lib/persist';
 import {
   DEFAULT_FIRE_SUPPORT,
+  computeFlightDurationMs,
   getFireSupportProfile,
   isFireSupportId,
   isInRange,
@@ -58,15 +60,28 @@ const persisted = loadStored<PersistedBallistic>(STORAGE_KEY, {
   salvos: [],
 });
 
+export interface ActiveFlight {
+  /** Wylosowany od razu pocisk (punkt trafienia ukryty do uderzenia). */
+  salvo: SalvoResult;
+  startedAt: number;
+  durationMs: number;
+}
+
 interface BallisticState extends PersistedBallistic {
   fireSupport: FireSupportId;
   /** Czy rysować linię i punkt ostatniej salwy (czyści się przy wyjściu z trybu). */
   showSalvo: boolean;
+  /** Trwający lot pocisku (animacja); null gdy brak. */
+  flight: ActiveFlight | null;
   setFireSupport: (fireSupport: FireSupportId) => void;
   dismissSalvo: () => void;
   setRadiusM: (radiusM: number) => void;
   setTarget: (target: TargetCenter | null) => void;
   fire: () => SalvoResult | null;
+  /** Kończy lot: zapisuje salwę, wysyła uplink i pokazuje trafienie. */
+  completeFlight: () => SalvoResult | null;
+  /** Przerywa lot bez zapisu (wyjście z trybu). */
+  cancelFlight: () => void;
 }
 
 function snapshot(state: BallisticState): {
@@ -96,6 +111,7 @@ export const useBallisticStore = create<BallisticState>((set, get) => ({
     ? persisted.fireSupport
     : DEFAULT_FIRE_SUPPORT,
   showSalvo: false,
+  flight: null,
 
   setFireSupport: (fireSupport) => {
     if (!isFireSupportId(fireSupport)) return;
@@ -104,6 +120,8 @@ export const useBallisticStore = create<BallisticState>((set, get) => ({
   },
 
   dismissSalvo: () => set({ showSalvo: false }),
+
+  cancelFlight: () => set({ flight: null }),
 
   setRadiusM: (radiusM) => {
     const next = clampRadius(radiusM);
@@ -120,17 +138,19 @@ export const useBallisticStore = create<BallisticState>((set, get) => ({
     const state = get();
     const target = state.target;
     const position = useLocationStore.getState().position;
-    if (!target || !position) return null;
+    if (!target || !position || state.flight) return null;
 
     const map = useMapRuntime.getState().map;
     const shooter = { lat: position.lat, lon: position.lon };
 
     // Ograniczenie zasięgu zależy od wybranego środka ogniowego.
     const profile = getFireSupportProfile(state.fireSupport);
-    if (!isInRange(profile, distanceM(shooter, target))) {
+    const targetDistanceM = distanceM(shooter, target);
+    if (!isInRange(profile, targetDistanceM)) {
       return null;
     }
 
+    // Punkt trafienia losowany od razu, ale w animacji ukryty do uderzenia.
     const impact = randomPointInCircle(target, state.radiusM);
 
     const shooterElevM = queryElevation(map, shooter.lat, shooter.lon);
@@ -143,14 +163,6 @@ export const useBallisticStore = create<BallisticState>((set, get) => ({
     const at = platform.clock.now();
     const mgrs = formatMgrs(impact.lat, impact.lon, 1);
     const wgs84 = formatWgs84(impact.lat, impact.lon, 6);
-
-    void useUplinkStore.getState().submitSalvo({
-      lat: impact.lat,
-      lon: impact.lon,
-      mgrs,
-      wgs84,
-      at,
-    });
 
     const result: SalvoResult = {
       id: makeId('salvo'),
@@ -169,9 +181,51 @@ export const useBallisticStore = create<BallisticState>((set, get) => ({
       fireSupport: state.fireSupport,
     };
 
-    const salvos = [result, ...state.salvos].slice(0, MAX_SALVOS);
-    set({ salvos, showSalvo: true });
-    saveStored(STORAGE_KEY, snapshot({ ...get(), salvos }));
+    const animate = useAppearanceStore.getState().projectileAnimation;
+    if (animate) {
+      // Lot pocisku: stara salwa znika, wpis/uplink dopiero po uderzeniu.
+      set({
+        showSalvo: false,
+        flight: {
+          salvo: result,
+          startedAt: at,
+          durationMs: computeFlightDurationMs(profile, targetDistanceM),
+        },
+      });
+      return result;
+    }
+
+    set({
+      salvos: [result, ...state.salvos].slice(0, MAX_SALVOS),
+      showSalvo: true,
+    });
+    saveStored(STORAGE_KEY, snapshot({ ...get() }));
+    void useUplinkStore.getState().submitSalvo({
+      lat: impact.lat,
+      lon: impact.lon,
+      mgrs,
+      wgs84,
+      at,
+    });
     return result;
+  },
+
+  completeFlight: () => {
+    const state = get();
+    const flight = state.flight;
+    if (!flight) return null;
+    const completedAt = platform.clock.now();
+    const completed: SalvoResult = { ...flight.salvo, at: completedAt };
+    const salvos = [completed, ...state.salvos].slice(0, MAX_SALVOS);
+    set({ salvos, flight: null, showSalvo: true });
+    saveStored(STORAGE_KEY, snapshot({ ...get(), salvos }));
+    void useUplinkStore.getState().submitSalvo({
+      lat: completed.impact.lat,
+      lon: completed.impact.lon,
+      mgrs: completed.mgrs,
+      wgs84: completed.wgs84,
+      at: completedAt,
+    });
+    return completed;
   },
 }));

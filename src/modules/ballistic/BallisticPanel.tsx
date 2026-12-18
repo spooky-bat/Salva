@@ -24,6 +24,7 @@ import {
   SectionCard,
 } from '@/components/ui';
 import { useBallisticStore } from './store';
+import { useFlightRemainingMs } from './useFlightRemaining';
 import {
   FIRE_SUPPORT_ORDER,
   classifyRange,
@@ -40,12 +41,14 @@ export function BallisticPanel() {
   const target = useBallisticStore((s) => s.target);
   const radiusM = useBallisticStore((s) => s.radiusM);
   const salvos = useBallisticStore((s) => s.salvos);
+  const flight = useBallisticStore((s) => s.flight);
   const fireSupport = useBallisticStore((s) => s.fireSupport);
   const setFireSupport = useBallisticStore((s) => s.setFireSupport);
   const setRadiusM = useBallisticStore((s) => s.setRadiusM);
   const fire = useBallisticStore((s) => s.fire);
 
   const resultRef = useRef<HTMLDivElement>(null);
+  const remainingMs = useFlightRemainingMs();
 
   const profile = getFireSupportProfile(fireSupport);
   const targetDistanceM =
@@ -55,14 +58,14 @@ export function BallisticPanel() {
       ? classifyRange(profile, targetDistanceM)
       : null;
   const canFire = Boolean(
-    target && position && rangeStatus === 'in-range'
+    target && position && rangeStatus === 'in-range' && !flight
   );
 
   const latest = salvos[0] ?? null;
 
   const handleFire = () => {
     const result = fire();
-    if (result) {
+    if (result && !useBallisticStore.getState().flight) {
       requestAnimationFrame(() => {
         resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       });
@@ -229,6 +232,13 @@ export function BallisticPanel() {
         </ActionButton>
         {(!target || !position) && (
           <Notice>{t('ballistic.fireHint')}</Notice>
+        )}
+        {flight && remainingMs !== null && (
+          <Notice tone="warn">
+            {t('ballistic.flightCountdown', {
+              seconds: (remainingMs / 1000).toFixed(1),
+            })}
+          </Notice>
         )}
         {target && position && rangeStatus === 'too-close' && (
           <Notice tone="warn">

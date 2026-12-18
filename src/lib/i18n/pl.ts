@@ -79,6 +79,7 @@ export const pl = {
   'ballistic.manualPickHint': 'Przesuń mapę, aby ustawić stanowisko w celowniku',
   'ballistic.fire': 'Ostrzał',
   'ballistic.modeExit': 'Wyjdź z trybu ostrzału',
+  'ballistic.flightCountdown': 'Pocisk w locie… Uderzenie za {seconds} s',
   'ballistic.fireHint': 'Wymagany cel i pozycja GPS.',
   'ballistic.fireSupportLabel': 'Rodzaj wsparcia ogniowego',
   'ballistic.fireSupport.mortar': 'Moździerz',
@@ -167,6 +168,9 @@ export const pl = {
   'settings.rangeRingAlways': 'Stała widoczność zasięgu rażenia',
   'settings.rangeRingAlwaysHint':
     'Pokazuje pierścień zasięgu stale na mapie.',
+  'settings.projectileAnimation': 'Animacja toru pocisku',
+  'settings.projectileAnimationHint':
+    'Animuje lot pocisku i odlicza czas do uderzenia.',
   'settings.aboutText':
     'Salva — mobilny symulator komputera balistycznego. Mapa, siatki MGRS/UTM/WGS84, GPS, obszar celu i losowy ostrzał.',
 

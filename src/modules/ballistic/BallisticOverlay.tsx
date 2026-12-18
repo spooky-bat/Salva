@@ -10,9 +10,12 @@ import type { LayerSpecification } from 'maplibre-gl';
 import { useLocationStore } from '@/lib/contracts/location';
 import { useAppearanceStore } from '@/lib/contracts/appearance';
 import { useFireModeStore } from '@/lib/contracts/fireMode';
+import { platform } from '@/lib/platform';
 import {
+  azimuthDeg,
   circleBounds,
   circlePolygonRing,
+  destinationPoint,
   distanceM,
 } from '@/lib/geo/geometry';
 import { t } from '@/lib/i18n';
@@ -31,8 +34,11 @@ import { useBallisticStore } from './store';
 import { getFireSupportProfile, isInRange } from './fireSupport';
 
 const SOURCE_ID = 'salva-ballistic';
+const FLIGHT_SOURCE_ID = 'salva-ballistic-flight';
 const RANGE_OUTER_STEPS = 128;
 const RANGE_INNER_STEPS = 96;
+/** Długość wiodącej długiej kreski jako ułamek całego toru. */
+const FLIGHT_LEAD_FRACTION = 0.12;
 
 /**
  * Czy środek widoku (kandydat na cel) leży w zasięgu aktywnego środka
@@ -133,6 +139,34 @@ const LAYERS: LayerSpecification[] = [
       'circle-stroke-width': 2,
     },
   },
+  {
+    // Ślad za pociskiem: przerywana linia od stanowiska do aktualnej pozycji.
+    id: 'salva-ballistic-flight-trail',
+    type: 'line',
+    source: FLIGHT_SOURCE_ID,
+    filter: ['==', ['get', 'kind'], 'flight-trail'],
+    paint: {
+      'line-color': '#ededed',
+      'line-opacity': 0.85,
+      'line-width': 1.8,
+      'line-dasharray': [2, 1.4],
+    },
+  },
+  {
+    // Wiodąca długa kreska (pocisk) — przed nią nic nie jest rysowane.
+    id: 'salva-ballistic-flight-lead',
+    type: 'line',
+    source: FLIGHT_SOURCE_ID,
+    filter: ['==', ['get', 'kind'], 'flight-lead'],
+    paint: {
+      'line-color': '#ffffff',
+      'line-opacity': 1,
+      'line-width': 4,
+    },
+    layout: {
+      'line-cap': 'round',
+    },
+  },
 ];
 
 export function BallisticOverlay() {
@@ -144,9 +178,13 @@ export function BallisticOverlay() {
   const radiusM = useBallisticStore((s) => s.radiusM);
   const fireSupport = useBallisticStore((s) => s.fireSupport);
   const latest = useBallisticStore((s) => s.salvos[0] ?? null);
+  const flight = useBallisticStore((s) => s.flight);
   const position = useLocationStore((s) => s.position);
   const rangeRingAlwaysVisible = useAppearanceStore(
     (s) => s.rangeRingAlwaysVisible
+  );
+  const projectileAnimation = useAppearanceStore(
+    (s) => s.projectileAnimation
   );
 
   // Tryb Ostrzał = trwałe wskazywanie środkiem widoku (celownik od razu).
@@ -155,6 +193,7 @@ export function BallisticOverlay() {
     if (!modeActive) {
       clearPickHandler('ballistic');
       useBallisticStore.getState().dismissSalvo();
+      useBallisticStore.getState().cancelFlight();
       return;
     }
     setPickHandler(
@@ -205,12 +244,14 @@ export function BallisticOverlay() {
   useEffect(() => {
     if (!map || !ready) return;
     upsertGeoJsonSource(map, SOURCE_ID, EMPTY_FC);
+    upsertGeoJsonSource(map, FLIGHT_SOURCE_ID, EMPTY_FC);
     for (const layer of LAYERS) {
       if (!map.getLayer(layer.id)) map.addLayer(layer);
     }
     return () => {
       for (const layer of LAYERS) removeLayerSafe(map, layer.id);
       removeSourceSafe(map, SOURCE_ID);
+      removeSourceSafe(map, FLIGHT_SOURCE_ID);
     };
   }, [map, ready]);
 
@@ -319,6 +360,86 @@ export function BallisticOverlay() {
     fireSupport,
     rangeRingAlwaysVisible,
   ]);
+
+  // Wyłączenie animacji w trakcie lotu kończy go natychmiast (trafienie + wynik).
+  useEffect(() => {
+    if (flight && !projectileAnimation) {
+      useBallisticStore.getState().completeFlight();
+    }
+  }, [flight, projectileAnimation]);
+
+  // Animacja lotu: wiodąca długa kreska + przerywany ślad za nią.
+  // Punkt trafienia jest wylosowany, ale niewidoczny aż do uderzenia.
+  useEffect(() => {
+    if (!map || !ready) return;
+    if (!flight) {
+      upsertGeoJsonSource(map, FLIGHT_SOURCE_ID, EMPTY_FC);
+      return;
+    }
+    const { salvo, startedAt, durationMs } = flight;
+    const shooter = salvo.shooter;
+    const impact = salvo.impact;
+    const totalDistance = distanceM(shooter, impact);
+    const bearing = azimuthDeg(shooter, impact);
+    const pointAt = (p: number): { lat: number; lon: number } => {
+      if (p <= 0) return shooter;
+      if (p >= 1) return impact;
+      return destinationPoint(shooter, bearing, totalDistance * p);
+    };
+
+    let raf = 0;
+    let cancelled = false;
+    const tick = () => {
+      if (cancelled) return;
+      const now = platform.clock.now();
+      const p = Math.min(
+        1,
+        Math.max(0, (now - startedAt) / Math.max(1, durationMs))
+      );
+      if (p >= 1) {
+        upsertGeoJsonSource(map, FLIGHT_SOURCE_ID, EMPTY_FC);
+        useBallisticStore.getState().completeFlight();
+        return;
+      }
+      const current = pointAt(p);
+      const leadStart = pointAt(Math.max(0, p - FLIGHT_LEAD_FRACTION));
+      const features: Feature<LineString, { kind: string }>[] = [];
+      if (p > 0) {
+        features.push({
+          type: 'Feature',
+          properties: { kind: 'flight-trail' },
+          geometry: {
+            type: 'LineString',
+            coordinates: [
+              [shooter.lon, shooter.lat],
+              [current.lon, current.lat],
+            ],
+          },
+        });
+        features.push({
+          type: 'Feature',
+          properties: { kind: 'flight-lead' },
+          geometry: {
+            type: 'LineString',
+            coordinates: [
+              [leadStart.lon, leadStart.lat],
+              [current.lon, current.lat],
+            ],
+          },
+        });
+      }
+      upsertGeoJsonSource(map, FLIGHT_SOURCE_ID, {
+        type: 'FeatureCollection',
+        features,
+      });
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(raf);
+    };
+  }, [map, ready, flight]);
 
   return null;
 }

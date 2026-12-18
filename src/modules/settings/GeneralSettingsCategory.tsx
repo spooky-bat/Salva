@@ -12,6 +12,12 @@ export function GeneralSettingsCategory() {
   const setRangeRingAlwaysVisible = useAppearanceStore(
     (s) => s.setRangeRingAlwaysVisible
   );
+  const projectileAnimation = useAppearanceStore(
+    (s) => s.projectileAnimation
+  );
+  const setProjectileAnimation = useAppearanceStore(
+    (s) => s.setProjectileAnimation
+  );
 
   return (
     <div
@@ -23,6 +29,13 @@ export function GeneralSettingsCategory() {
         hint={t('settings.rangeRingAlwaysHint')}
         checked={rangeRingAlwaysVisible}
         onChange={setRangeRingAlwaysVisible}
+      />
+
+      <ToggleRow
+        label={t('settings.projectileAnimation')}
+        hint={t('settings.projectileAnimationHint')}
+        checked={projectileAnimation}
+        onChange={setProjectileAnimation}
       />
 
       <div className="space-y-1.5 py-3">
