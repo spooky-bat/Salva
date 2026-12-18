@@ -27,10 +27,10 @@ export function PickBanner() {
       aria-live="polite"
       data-shell="pick-banner"
       data-pick-mode={centerMode ? 'center' : 'tap'}
-      className="salva-fade-in absolute z-40 flex max-w-[min(calc(100%-20px),420px)] items-center gap-1.5 rounded-[8px] border border-[var(--status-clear)]/45 bg-[var(--surface-primary)]/95 py-1 pl-3 pr-1 shadow-[var(--shadow-popover)] backdrop-blur"
+      className="salva-fade-in absolute z-40 flex max-w-[min(calc(100%-20px),420px)] -translate-x-1/2 items-center gap-1.5 rounded-[8px] border border-[var(--status-clear)]/45 bg-[var(--surface-primary)]/95 py-1 pl-3 pr-1 shadow-[var(--shadow-popover)] backdrop-blur"
       style={{
-        top: 'calc(env(safe-area-inset-top, 0px) + 100px)',
-        left: '10px',
+        bottom: 'calc(env(safe-area-inset-bottom, 0px) + 18px)',
+        left: '50%',
       }}
     >
       <Crosshair className="h-4 w-4 shrink-0 text-[var(--status-clear)]" />

@@ -1,9 +1,15 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.20.0
+Aktualna wersja: 0.20.1
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.20.1] — 2026-12-18 (gałąź `feature/parabola-3d`)
+
+### Zmieniono
+- Płaska linia wiodąca toru pocisku na mapie w trakcie lotu jest **szara** (`#8c8c8c`); po uderzeniu pełna linia strzału rozjaśnia się na **białą** (`#ffffff`).
+- Pasek wskazywania (`PickBanner`, np. „Przesuń mapę, aby ustawić stanowisko w celowniku” z Zatwierdź/Anuluj) przeniesiony z lewego górnego rogu na **dół/środek obszaru mapy** (wyśrodkowany, 18 px od dolnej krawędzi).
 
 ## [0.20.0] — 2026-12-18 (gałąź `feature/parabola-3d`, prototyp)
 

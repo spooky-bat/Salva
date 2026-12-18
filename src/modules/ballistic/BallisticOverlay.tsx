@@ -110,8 +110,9 @@ const LAYERS: LayerSpecification[] = [
     source: SOURCE_ID,
     filter: ['==', ['get', 'kind'], 'shot-line'],
     paint: {
-      'line-color': '#ededed',
-      'line-opacity': 0.9,
+      // Po uderzeniu pełna linia strzału rozjaśnia się na biało.
+      'line-color': '#ffffff',
+      'line-opacity': 0.95,
       'line-width': 2,
       'line-dasharray': [1.6, 1.2],
     },
@@ -160,7 +161,9 @@ const LAYERS: LayerSpecification[] = [
     source: FLIGHT_SOURCE_ID,
     filter: ['==', ['get', 'kind'], 'flight-lead'],
     paint: {
-      'line-color': '#ffffff',
+      // W locie płaska linia wiodąca jest szara; biała robi się po uderzeniu
+      // (jako pełna linia strzału powyżej).
+      'line-color': '#8c8c8c',
       'line-opacity': 1,
       'line-width': 4,
     },
