@@ -43,11 +43,11 @@ function MapCompass() {
       title={t('grids.compass')}
       data-map-compass
       data-bearing={Math.round(bearing)}
-      className="pointer-events-none flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[6px] border border-[var(--border-subtle)] bg-[var(--surface-primary)]/85 shadow-[var(--shadow-popover)] backdrop-blur-sm"
+      className="pointer-events-none flex h-12 w-12 shrink-0 items-center justify-center"
     >
       <svg
         viewBox="0 0 32 32"
-        className="h-[30px] w-[30px]"
+        className="h-11 w-11 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
         style={{
           transform: `rotate(${-bearing}deg)`,
           transition: 'transform 120ms linear',
@@ -89,7 +89,7 @@ export function GridHud() {
 
   return (
     <div
-      className="pointer-events-none absolute z-20 flex max-w-[calc(100%-16px)] items-start gap-1.5"
+      className="pointer-events-none absolute z-30 flex max-w-[calc(100%_-_16px)] items-start gap-1.5"
       style={{
         top: 'calc(env(safe-area-inset-top, 0px) + 8px)',
         left: '8px',
@@ -97,7 +97,7 @@ export function GridHud() {
     >
       <div
         data-grid-hud
-        className="rounded-[6px] border border-[var(--border-subtle)] bg-[var(--surface-primary)]/85 px-2.5 py-2 font-mono text-[10px] leading-[1.55] shadow-[var(--shadow-popover)] backdrop-blur-sm"
+        className="pointer-events-auto rounded-[6px] border border-[var(--border-subtle)] bg-[var(--surface-primary)]/85 px-2.5 py-2 font-mono text-[10px] leading-[1.55] shadow-[var(--shadow-popover)] backdrop-blur-sm"
       >
         {system === 'mgrs' && (
           <Row

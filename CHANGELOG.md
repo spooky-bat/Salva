@@ -1,9 +1,15 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.25.0
+Aktualna wersja: 0.25.1
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.25.1] — 2026-12-18 (gałąź `refactor/map-contract`)
+
+### Zmieniono
+- **Kompas** powiększony (ikona 30 → **44 px**, pole 48 px) i **pozbawiony tła, obramowania i cienia karty** — zostaje sam obracający się kursor północy z delikatnym cieniem pod ikoną dla czytelności na mapie. Karta współrzędnych zachowuje swój styl.
+- Karta współrzędnych (HUD siatek): `z-30` oraz `pointer-events-auto` — jest wyraźnie nad canvasem mapy i nie jest „przeklikiwana” do mapy (przeciąganie mapy w obszarze karty nie przesuwa już widoku). Poprawiony nieprawidłowy zapis `max-width` (`calc` bez spacji) na `calc(100%_-_16px)`.
 
 ## [0.25.0] — 2026-12-18 (gałąź `refactor/map-contract`)
 
