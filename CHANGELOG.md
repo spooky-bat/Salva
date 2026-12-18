@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.30.0
+Aktualna wersja: 0.30.1
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.30.1] — 2026-12-18 (gałąź `feature/3d-anchored-aim`)
+
+### Zmieniono
+- **Celowanie 3D — punkt lokalizacji może zniknąć pod dolną krawędzią ekranu**: górny limit offsetu kotwicy podniesiony z 0,45 do **2,0** wysokości mapy pod środkiem (`ANCHOR_OFFSET_MAX = 2` w `lib/map/api.ts`). Przeciąganie LPM w dół pozwala zepchnąć punkt poza ekran; kotwica działa wtedy wirtualnie na przedłużeniu pionowej osi celownika — obrót, przechył i zoom nadal liczone są wokół tej pozycji, a pionowa linia celownika pozostaje z nią współliniowa. Minimalny offset bez zmian (5% pod środkiem — punkt nie przechodzi nad środek celownika). Zaktualizowana podpowiedź w Ustawieniach → Ogólne.
 
 ## [0.30.0] — 2026-12-18 (gałąź `feature/3d-anchored-aim`)
 

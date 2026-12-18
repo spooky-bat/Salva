@@ -211,7 +211,12 @@ let anchorAppliedCenter: { lat: number; lng: number } | null = null;
 /** Aktualny pionowy offset kotwicy (ułamek wysokości pod środkiem); zachowywany przy zmianie pozycji. */
 let anchorOffsetYRatio = 0;
 const ANCHOR_OFFSET_MIN = 0.05;
-const ANCHOR_OFFSET_MAX = 0.45;
+/**
+ * Maksymalny offset kotwicy pod środkiem (ułamek wysokości mapy). Wartość > 1
+ * pozwala zepchnąć punkt lokalizacji pod dolny brzeg ekranu — kotwica działa
+ * wtedy wirtualnie na przedłużeniu pionowej osi celownika.
+ */
+const ANCHOR_OFFSET_MAX = 2;
 
 /**
  * Zakotwicza mapę w punkcie (np. lokalizacji użytkownika): punkt jest
