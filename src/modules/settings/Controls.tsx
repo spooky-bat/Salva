@@ -1,3 +1,4 @@
+import { X } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
 /**
@@ -38,8 +39,8 @@ export function ToggleRow({
         <span
           aria-hidden="true"
           className={cn(
-            'flex h-5 w-9 items-center rounded-full p-0.5 transition-colors',
-            checked ? 'bg-[var(--accent-primary)]' : 'bg-[var(--border-strong)]'
+            'relative flex h-5 w-9 items-center rounded-full p-0.5 transition-colors',
+            checked ? 'bg-[var(--accent-primary)]' : 'bg-[#3a3a3a]'
           )}
         >
           <span
@@ -47,9 +48,17 @@ export function ToggleRow({
               'h-4 w-4 rounded-full transition-transform',
               checked
                 ? 'translate-x-4 bg-[var(--accent-primary-fg)]'
-                : 'translate-x-0 bg-[var(--surface-primary)]'
+                : 'translate-x-0 bg-[var(--text-muted)]'
             )}
           />
+          {/* Wyróżnik stanu wyłączonego: mały krzyżyk po prawej stronie toru */}
+          {!checked && (
+            <X
+              data-toggle-off-mark
+              className="pointer-events-none absolute right-[3px] h-[10px] w-[10px] text-[var(--text-secondary)]"
+              strokeWidth={2.5}
+            />
+          )}
         </span>
       </button>
     </div>

@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.22.0
+Aktualna wersja: 0.22.1
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.22.1] — 2026-12-18 (gałąź `feature/dispersion-cone`)
+
+### Zmieniono
+- Przełączniki w menu (Ustawienia): stan wyłączony ma teraz **szary tor** (`#3a3a3a`) i **szary suwak** (`--text-muted`) zamiast białego tła, plus mały **krzyżyk „×”** po prawej stronie toru jako wyróżnik stanu wyłączonego. Stan włączony bez zmian.
 
 ## [0.22.0] — 2026-12-18 (gałąź `feature/dispersion-cone`)
 
