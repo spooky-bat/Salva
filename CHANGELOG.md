@@ -1,9 +1,19 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.12.0
+Aktualna wersja: 0.13.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.13.0] — 2026-12-18
+
+### Dodano
+- Model środków wsparcia ogniowego w module ostrzału (`src/modules/ballistic/fireSupport.ts`): profile **Moździerz** (100 m – 7 km, optymalny 2 km), **Artyleria klasyczna** (1 km – 24 km, optymalny 15 km), **Artyleria rakietowa** (3 km – 40 km, optymalny 20 km) z funkcjami `getFireSupportProfile`, `classifyRange`, `isInRange` (wartości robocze, konfigurowalne w jednym miejscu).
+- Przełącznik rodzaju wsparcia ogniowego (3 przyciski: Moździerz / Artyleria klasyczna / Artyleria rakietowa) na samym górze panelu Ostrzał, zaraz pod nagłówkiem; domyślnie moździerz, wybór zapisywany lokalnie w `salva.ballistic.v1`.
+- Linia zasięgu pod przełącznikiem (min – max · optymalny) oraz odczyt „Odległość do celu” w sekcji celu.
+
+### Zmieniono
+- Ostrzał jest blokowany, gdy cel (środek obszaru) jest poza zasięgiem wybranego środka: przycisk nieaktywny, komunikat „za blisko” / „za daleko”; `fire()` dodatkowo waliduje zasięg. Salwy zapisują użyty środek ogniowy (`fireSupport`).
 
 ## [0.12.0] — 2026-12-18
 

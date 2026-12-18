@@ -38,7 +38,8 @@ Drugą częścią systemu (poza tym repo) jest aplikacja mobilna odbierająca zd
 ### Obszar celu i ostrzał (pierwszy prototyp — bez fizyki)
 - Wskazywanie środka celu: tryb `center` — statyczny celownik w środku widoku, mapę przesuwa się pod spodem, wybór zatwierdza się przyciskiem „Zatwierdź” (dotknięcie mapy nie wybiera celu); pomiar i znaczniki nadal działają przez dotknięcie mapy (tryb `tap`). Obszar = **koło** o edytowalnym promieniu (domyślnie np. 100 m).
 - Styl koła: zielone, półprzezroczyste wypełnienie (widać mapę pod spodem) + przerywana obwódka; znacznik środka.
-- Przycisk „Ostrzał” losuje punkt trafienia jednostajnie z wnętrza koła.
+- Rodzaj wsparcia ogniowego: przełącznik na górze panelu Ostrzał (pod nagłówkiem) — **moździerz** (domyślnie), **artyleria klasyczna**, **artyleria rakietowa**. Każdy profil w `src/modules/ballistic/fireSupport.ts` ma własny zasięg minimalny, optymalny i maksymalny; odległość liczona jest od stanowiska do środka celu, a ostrzał poza zasięgiem jest blokowany z komunikatem.
+- Przycisk „Ostrzał” losuje punkt trafienia jednostajnie z wnętrza koła (gdy cel jest w zasięgu wybranego środka).
 - Rysowana linia od pozycji użytkownika do wylosowanego punktu; odczyt: odległość, azymut, przewyższenie.
 - **Bez symulacji toru parabolicznego** i **bez fizyki** na tym etapie — tylko geometria i losowanie punktu. Docelowo: elipsa rozrzutu (później), liczba pocisków w salwie, animacja/symulacja toru.
 

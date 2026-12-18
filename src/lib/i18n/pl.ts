@@ -77,6 +77,16 @@ export const pl = {
   'ballistic.shooterNone': 'Brak pozycji GPS — włącz lokalizację.',
   'ballistic.fire': 'Ostrzał',
   'ballistic.fireHint': 'Wymagany cel i pozycja GPS.',
+  'ballistic.fireSupportLabel': 'Rodzaj wsparcia ogniowego',
+  'ballistic.fireSupport.mortar': 'Moździerz',
+  'ballistic.fireSupport.artillery': 'Artyleria klasyczna',
+  'ballistic.fireSupport.rocket': 'Artyleria rakietowa',
+  'ballistic.rangeInfo': 'Zasięg: {min} – {max} · optymalny {optimal}',
+  'ballistic.targetDistance': 'Odległość do celu',
+  'ballistic.rangeTooClose':
+    'Cel poza zasięgiem — za blisko (minimalny zasięg {min}).',
+  'ballistic.rangeTooFar':
+    'Cel poza zasięgiem — za daleko (maksymalny zasięg {max}).',
   'ballistic.resultTitle': 'Ostatni ostrzał',
   'ballistic.distance': 'Odległość',
   'ballistic.azimuth': 'Azymut',

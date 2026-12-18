@@ -1,0 +1,82 @@
+import type { MessageKey } from '@/lib/i18n';
+
+/**
+ * Rodzaje wsparcia ogniowego (środek ogniowy). Każdy profil definiuje własne
+ * ograniczenia zasięgu — od nich zależy, czy można oddać strzał do celu.
+ * Wartości są roboczymi założeniami symulacji (konfigurowalne w jednym miejscu).
+ */
+export type FireSupportId = 'mortar' | 'artillery' | 'rocket';
+
+export type RangeStatus = 'too-close' | 'in-range' | 'too-far';
+
+export interface FireSupportProfile {
+  id: FireSupportId;
+  labelKey: MessageKey;
+  /** Minimalny zasięg (m). */
+  minRangeM: number;
+  /** Zasięg optymalny (m) — informacyjnie / pod przyszłe parametry salwy. */
+  optimalRangeM: number;
+  /** Maksymalny zasięg (m). */
+  maxRangeM: number;
+}
+
+export const FIRE_SUPPORT_ORDER: FireSupportId[] = [
+  'mortar',
+  'artillery',
+  'rocket',
+];
+
+export const FIRE_SUPPORT_PROFILES: Record<FireSupportId, FireSupportProfile> = {
+  mortar: {
+    id: 'mortar',
+    labelKey: 'ballistic.fireSupport.mortar',
+    minRangeM: 100,
+    optimalRangeM: 2000,
+    maxRangeM: 7000,
+  },
+  artillery: {
+    id: 'artillery',
+    labelKey: 'ballistic.fireSupport.artillery',
+    minRangeM: 1000,
+    optimalRangeM: 15000,
+    maxRangeM: 24000,
+  },
+  rocket: {
+    id: 'rocket',
+    labelKey: 'ballistic.fireSupport.rocket',
+    minRangeM: 3000,
+    optimalRangeM: 20000,
+    maxRangeM: 40000,
+  },
+};
+
+export const DEFAULT_FIRE_SUPPORT: FireSupportId = 'mortar';
+
+export function isFireSupportId(value: unknown): value is FireSupportId {
+  return value === 'mortar' || value === 'artillery' || value === 'rocket';
+}
+
+export function getFireSupportProfile(id: FireSupportId): FireSupportProfile {
+  return FIRE_SUPPORT_PROFILES[id] ?? FIRE_SUPPORT_PROFILES[DEFAULT_FIRE_SUPPORT];
+}
+
+/** Klasyfikuje odległość do celu względem zasięgu danego środka ogniowego. */
+export function classifyRange(
+  profile: FireSupportProfile,
+  distanceMeters: number
+): RangeStatus {
+  if (!Number.isFinite(distanceMeters) || distanceMeters < profile.minRangeM) {
+    return 'too-close';
+  }
+  if (distanceMeters > profile.maxRangeM) {
+    return 'too-far';
+  }
+  return 'in-range';
+}
+
+export function isInRange(
+  profile: FireSupportProfile,
+  distanceMeters: number
+): boolean {
+  return classifyRange(profile, distanceMeters) === 'in-range';
+}

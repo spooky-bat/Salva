@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Crosshair } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
+import { cn } from '@/lib/cn';
 import { useLocationStore } from '@/lib/contracts/location';
 import {
   formatMgrs,
@@ -8,6 +9,7 @@ import {
   formatWgs84,
 } from '@/lib/geo/coords';
 import {
+  distanceM,
   formatAzimuth,
   formatDateTime,
   formatDistanceM,
@@ -21,6 +23,11 @@ import {
   SectionCard,
 } from '@/components/ui';
 import { useBallisticStore } from './store';
+import {
+  FIRE_SUPPORT_ORDER,
+  classifyRange,
+  getFireSupportProfile,
+} from './fireSupport';
 
 export function BallisticPanel() {
   const { t } = useI18n();
@@ -30,11 +37,24 @@ export function BallisticPanel() {
   const radiusM = useBallisticStore((s) => s.radiusM);
   const pickMode = useBallisticStore((s) => s.pickMode);
   const salvos = useBallisticStore((s) => s.salvos);
+  const fireSupport = useBallisticStore((s) => s.fireSupport);
+  const setFireSupport = useBallisticStore((s) => s.setFireSupport);
   const setRadiusM = useBallisticStore((s) => s.setRadiusM);
   const setPickMode = useBallisticStore((s) => s.setPickMode);
   const fire = useBallisticStore((s) => s.fire);
 
   const resultRef = useRef<HTMLDivElement>(null);
+
+  const profile = getFireSupportProfile(fireSupport);
+  const targetDistanceM =
+    target && position ? distanceM(position, target) : null;
+  const rangeStatus =
+    targetDistanceM !== null
+      ? classifyRange(profile, targetDistanceM)
+      : null;
+  const canFire = Boolean(
+    target && position && rangeStatus === 'in-range'
+  );
 
   useEffect(
     () => () => {
@@ -56,6 +76,49 @@ export function BallisticPanel() {
 
   return (
     <div className="space-y-3">
+      {/* Przełącznik środka ogniowego — na samej górze, pod nagłówkiem */}
+      <div className="space-y-1.5">
+        <div
+          role="group"
+          aria-label={t('ballistic.fireSupportLabel')}
+          data-fire-support-switch
+          className="grid grid-cols-3 gap-1 rounded-[6px] border border-[var(--border-subtle)] bg-[var(--surface-inset)] p-0.5"
+        >
+          {FIRE_SUPPORT_ORDER.map((id) => {
+            const option = getFireSupportProfile(id);
+            const active = fireSupport === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setFireSupport(id)}
+                aria-pressed={active}
+                data-fire-support={id}
+                title={t(option.labelKey)}
+                className={cn(
+                  'flex min-h-[44px] cursor-pointer items-center justify-center rounded-[6px] border px-1 py-1 text-center text-[11px] font-medium leading-tight transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)]',
+                  active
+                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-primary-fg)]'
+                    : 'border-transparent text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]'
+                )}
+              >
+                {t(option.labelKey)}
+              </button>
+            );
+          })}
+        </div>
+        <p
+          data-fire-support-ranges
+          className="text-center font-mono text-[10px] tabular-nums text-[var(--text-muted)]"
+        >
+          {t('ballistic.rangeInfo', {
+            min: formatDistanceM(profile.minRangeM),
+            max: formatDistanceM(profile.maxRangeM),
+            optimal: formatDistanceM(profile.optimalRangeM),
+          })}
+        </p>
+      </div>
+
       <p className="text-[12px] leading-relaxed text-[var(--text-muted)]">
         {t('ballistic.description')}
       </p>
@@ -89,6 +152,17 @@ export function BallisticPanel() {
               value={formatWgs84(target.lat, target.lon, 5)}
               valueClassName="text-[var(--accent-cyan)]"
             />
+            {targetDistanceM !== null && (
+              <ReadoutRow
+                label={t('ballistic.targetDistance')}
+                value={formatDistanceM(targetDistanceM)}
+                valueClassName={
+                  rangeStatus === 'in-range'
+                    ? undefined
+                    : 'text-[var(--status-warning)]'
+                }
+              />
+            )}
           </div>
         )}
 
@@ -139,7 +213,7 @@ export function BallisticPanel() {
         <ActionButton
           variant="primary"
           onClick={handleFire}
-          disabled={!target || !position}
+          disabled={!canFire}
           className="min-h-[52px] text-[15px] font-semibold tracking-wide"
         >
           <Crosshair className="h-5 w-5" />
@@ -147,6 +221,20 @@ export function BallisticPanel() {
         </ActionButton>
         {(!target || !position) && (
           <Notice>{t('ballistic.fireHint')}</Notice>
+        )}
+        {target && position && rangeStatus === 'too-close' && (
+          <Notice tone="warn">
+            {t('ballistic.rangeTooClose', {
+              min: formatDistanceM(profile.minRangeM),
+            })}
+          </Notice>
+        )}
+        {target && position && rangeStatus === 'too-far' && (
+          <Notice tone="warn">
+            {t('ballistic.rangeTooFar', {
+              max: formatDistanceM(profile.maxRangeM),
+            })}
+          </Notice>
         )}
       </div>
 

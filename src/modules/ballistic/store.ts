@@ -11,6 +11,13 @@ import { makeId } from '@/lib/id';
 import { platform } from '@/lib/platform';
 import { queryElevation, useMapRuntime } from '@/lib/map/runtime';
 import { loadStored, saveStored } from '@/lib/persist';
+import {
+  DEFAULT_FIRE_SUPPORT,
+  getFireSupportProfile,
+  isFireSupportId,
+  isInRange,
+  type FireSupportId,
+} from './fireSupport';
 
 const STORAGE_KEY = 'salva.ballistic.v1';
 const MAX_SALVOS = 12;
@@ -34,12 +41,15 @@ export interface SalvoResult {
   mgrs: string;
   wgs84: string;
   uplinkStatus: 'mock';
+  /** Środek ogniowy użyty w salwie (starsze zapisy mogą nie mieć pola). */
+  fireSupport?: FireSupportId;
 }
 
 interface PersistedBallistic {
   radiusM: number;
   target: TargetCenter | null;
   salvos: SalvoResult[];
+  fireSupport?: FireSupportId;
 }
 
 const persisted = loadStored<PersistedBallistic>(STORAGE_KEY, {
@@ -49,18 +59,26 @@ const persisted = loadStored<PersistedBallistic>(STORAGE_KEY, {
 });
 
 interface BallisticState extends PersistedBallistic {
+  fireSupport: FireSupportId;
   pickMode: boolean;
+  setFireSupport: (fireSupport: FireSupportId) => void;
   setRadiusM: (radiusM: number) => void;
   setTarget: (target: TargetCenter | null) => void;
   setPickMode: (pickMode: boolean) => void;
   fire: () => SalvoResult | null;
 }
 
-function snapshot(state: BallisticState): PersistedBallistic {
+function snapshot(state: BallisticState): {
+  radiusM: number;
+  target: TargetCenter | null;
+  salvos: SalvoResult[];
+  fireSupport: FireSupportId;
+} {
   return {
     radiusM: state.radiusM,
     target: state.target,
     salvos: state.salvos,
+    fireSupport: state.fireSupport,
   };
 }
 
@@ -73,7 +91,16 @@ export const useBallisticStore = create<BallisticState>((set, get) => ({
   radiusM: clampRadius(persisted.radiusM ?? 100),
   target: persisted.target ?? null,
   salvos: Array.isArray(persisted.salvos) ? persisted.salvos : [],
+  fireSupport: isFireSupportId(persisted.fireSupport)
+    ? persisted.fireSupport
+    : DEFAULT_FIRE_SUPPORT,
   pickMode: false,
+
+  setFireSupport: (fireSupport) => {
+    if (!isFireSupportId(fireSupport)) return;
+    set({ fireSupport });
+    saveStored(STORAGE_KEY, snapshot({ ...get(), fireSupport }));
+  },
 
   setRadiusM: (radiusM) => {
     const next = clampRadius(radiusM);
@@ -96,6 +123,13 @@ export const useBallisticStore = create<BallisticState>((set, get) => ({
 
     const map = useMapRuntime.getState().map;
     const shooter = { lat: position.lat, lon: position.lon };
+
+    // Ograniczenie zasięgu zależy od wybranego środka ogniowego.
+    const profile = getFireSupportProfile(state.fireSupport);
+    if (!isInRange(profile, distanceM(shooter, target))) {
+      return null;
+    }
+
     const impact = randomPointInCircle(target, state.radiusM);
 
     const shooterElevM = queryElevation(map, shooter.lat, shooter.lon);
@@ -131,6 +165,7 @@ export const useBallisticStore = create<BallisticState>((set, get) => ({
       mgrs,
       wgs84,
       uplinkStatus: 'mock',
+      fireSupport: state.fireSupport,
     };
 
     const salvos = [result, ...state.salvos].slice(0, MAX_SALVOS);
