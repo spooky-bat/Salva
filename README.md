@@ -53,7 +53,7 @@ src/
 │  ├─ ballistic/  # obszar celu, ostrzał, geometria, historia salw
 │  ├─ settings/   # siatki, ogólne, wysyłka, deweloperskie (wersja, język, motyw)
 │  └─ (menu kontekstowe: src/components/RadialContextMenu.tsx + src/lib/contracts/contextMenu.ts)
-├─ lib/           # platforma, i18n, runtime mapy, kontrakty, geometria
+├─ lib/           # platforma, i18n, fasada mapy (api.ts) + runtime, kontrakty, geometria
 ├─ components/    # shell (rail, szuflada, pasek wskazywania) i UI
 └─ styles/        # tokeny ciemnego motywu
 ```

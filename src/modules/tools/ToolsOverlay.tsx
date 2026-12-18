@@ -1,12 +1,13 @@
 import { useEffect } from 'react';
 import type { Feature, FeatureCollection, LineString, Point } from 'geojson';
-import type { LayerSpecification } from 'maplibre-gl';
 import {
   EMPTY_FC,
-  removeLayerSafe,
-  removeSourceSafe,
+  addLayerIfMissing,
+  removeLayer,
+  removeSource,
   upsertGeoJsonSource,
-} from '@/lib/map/layers';
+  type MapLayerSpec,
+} from '@/lib/map/api';
 import {
   clearPickHandler,
   setPickHandler,
@@ -17,7 +18,7 @@ import { useToolsStore } from './store';
 
 const SOURCE_ID = 'salva-tools';
 
-const LAYERS: LayerSpecification[] = [
+const LAYERS: MapLayerSpec[] = [
   {
     id: 'salva-tools-line',
     type: 'line',
@@ -45,7 +46,6 @@ const LAYERS: LayerSpecification[] = [
 ];
 
 export function ToolsOverlay() {
-  const map = useMapRuntime((s) => s.map);
   const ready = useMapRuntime((s) => s.ready);
   const pickMode = useToolsStore((s) => s.pickMode);
   const measureStart = useToolsStore((s) => s.measureStart);
@@ -76,19 +76,17 @@ export function ToolsOverlay() {
   }, [pickMode, measureStart]);
 
   useEffect(() => {
-    if (!map || !ready) return;
-    upsertGeoJsonSource(map, SOURCE_ID, EMPTY_FC);
-    for (const layer of LAYERS) {
-      if (!map.getLayer(layer.id)) map.addLayer(layer);
-    }
+    if (!ready) return;
+    upsertGeoJsonSource(SOURCE_ID, EMPTY_FC);
+    for (const layer of LAYERS) addLayerIfMissing(layer);
     return () => {
-      for (const layer of LAYERS) removeLayerSafe(map, layer.id);
-      removeSourceSafe(map, SOURCE_ID);
+      for (const layer of LAYERS) removeLayer(layer.id);
+      removeSource(SOURCE_ID);
     };
-  }, [map, ready]);
+  }, [ready]);
 
   useEffect(() => {
-    if (!map || !ready) return;
+    if (!ready) return;
     const features: Array<Feature<Point | LineString, { kind: string }>> = [];
     if (measureStart) {
       features.push({
@@ -125,8 +123,8 @@ export function ToolsOverlay() {
       type: 'FeatureCollection',
       features,
     };
-    upsertGeoJsonSource(map, SOURCE_ID, fc);
-  }, [map, ready, measureStart, measureEnd]);
+    upsertGeoJsonSource(SOURCE_ID, fc);
+  }, [ready, measureStart, measureEnd]);
 
   return null;
 }

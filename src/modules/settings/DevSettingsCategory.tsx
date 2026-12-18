@@ -6,9 +6,11 @@ import { useLocationStore } from '@/lib/contracts/location';
 import { formatMgrs, formatWgs84 } from '@/lib/geo/coords';
 import { startMockLocationPick } from '@/lib/location/mockPick';
 import {
-  queryElevation,
-  useMapRuntime,
-} from '@/lib/map/runtime';
+  getCanvasSize,
+  getMapCenter,
+  queryElevationAt,
+} from '@/lib/map/api';
+import { useMapRuntime } from '@/lib/map/runtime';
 import { ReadoutRow } from '@/components/ui';
 import { ToggleRow } from './Controls';
 
@@ -29,11 +31,10 @@ export function DevSettingsCategory() {
   const clearMockPosition = useLocationStore((s) => s.clearMockPosition);
 
   const handlePreview = () => {
-    const map = useMapRuntime.getState().map;
-    const canvas = map?.getCanvas();
+    const size = getCanvasSize();
     openContextMenu({
-      x: Math.round((canvas?.clientWidth ?? 320) / 2),
-      y: Math.round((canvas?.clientHeight ?? 320) / 2),
+      x: Math.round((size.width || 320) / 2),
+      y: Math.round((size.height || 320) / 2),
       forceIndices: true,
     });
   };
@@ -51,15 +52,14 @@ export function DevSettingsCategory() {
   };
 
   const handleSetAtMapCenter = () => {
-    const map = useMapRuntime.getState().map;
-    if (!map) return;
-    const center = map.getCenter();
+    const center = getMapCenter();
+    if (!center) return;
     useLocationStore
       .getState()
       .setMockPosition(
         center.lat,
-        center.lng,
-        queryElevation(map, center.lat, center.lng)
+        center.lon,
+        queryElevationAt(center.lat, center.lon)
       );
   };
 

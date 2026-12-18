@@ -1,19 +1,20 @@
 import { useEffect } from 'react';
-import type { LayerSpecification } from 'maplibre-gl';
 import type { Feature, FeatureCollection, Point, Polygon } from 'geojson';
 import { useLocationStore } from '@/lib/contracts/location';
 import { circlePolygonRing } from '@/lib/geo/geometry';
 import {
   EMPTY_FC,
-  removeLayerSafe,
-  removeSourceSafe,
+  addLayerIfMissing,
+  removeLayer,
+  removeSource,
   upsertGeoJsonSource,
-} from '@/lib/map/layers';
+  type MapLayerSpec,
+} from '@/lib/map/api';
 import { useMapRuntime } from '@/lib/map/runtime';
 
 const SOURCE_ID = 'salva-location';
 
-const LAYERS: LayerSpecification[] = [
+const LAYERS: MapLayerSpec[] = [
   {
     id: 'salva-location-accuracy',
     type: 'fill',
@@ -40,7 +41,6 @@ const LAYERS: LayerSpecification[] = [
 ];
 
 export function LocationOverlay() {
-  const map = useMapRuntime((s) => s.map);
   const ready = useMapRuntime((s) => s.ready);
   const position = useLocationStore((s) => s.position);
 
@@ -48,21 +48,19 @@ export function LocationOverlay() {
   // niezależnie od tego, czy moduł lokalizacji jest włączony.
 
   useEffect(() => {
-    if (!map || !ready) return;
-    upsertGeoJsonSource(map, SOURCE_ID, EMPTY_FC);
-    for (const layer of LAYERS) {
-      if (!map.getLayer(layer.id)) map.addLayer(layer);
-    }
+    if (!ready) return;
+    upsertGeoJsonSource(SOURCE_ID, EMPTY_FC);
+    for (const layer of LAYERS) addLayerIfMissing(layer);
     return () => {
-      for (const layer of LAYERS) removeLayerSafe(map, layer.id);
-      removeSourceSafe(map, SOURCE_ID);
+      for (const layer of LAYERS) removeLayer(layer.id);
+      removeSource(SOURCE_ID);
     };
-  }, [map, ready]);
+  }, [ready]);
 
   useEffect(() => {
-    if (!map || !ready) return;
+    if (!ready) return;
     if (!position) {
-      upsertGeoJsonSource(map, SOURCE_ID, EMPTY_FC);
+      upsertGeoJsonSource(SOURCE_ID, EMPTY_FC);
       return;
     }
     const features: Array<Feature<Point | Polygon, { kind: string }>> = [
@@ -95,8 +93,8 @@ export function LocationOverlay() {
       type: 'FeatureCollection',
       features,
     };
-    upsertGeoJsonSource(map, SOURCE_ID, fc);
-  }, [map, ready, position]);
+    upsertGeoJsonSource(SOURCE_ID, fc);
+  }, [ready, position]);
 
   return null;
 }

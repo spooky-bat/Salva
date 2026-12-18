@@ -1,11 +1,16 @@
 import { useEffect, useState } from 'react';
-import type { LayerSpecification } from 'maplibre-gl';
+import { platform } from '@/lib/platform';
 import {
   EMPTY_FC,
-  removeLayerSafe,
-  removeSourceSafe,
+  addLayerIfMissing,
+  getViewport,
+  onMapViewChange,
+  removeLayer,
+  removeSource,
+  setLayerPaintProperty,
   upsertGeoJsonSource,
-} from '@/lib/map/layers';
+  type MapLayerSpec,
+} from '@/lib/map/api';
 import { useMapRuntime } from '@/lib/map/runtime';
 import {
   resolveGridAppearance,
@@ -81,7 +86,7 @@ const LINE_WIDTH_EXPR = [
   widthByKind('minor'),
 ];
 
-function initialLayer(def: GridLayerDef): LayerSpecification {
+function initialLayer(def: GridLayerDef): MapLayerSpec {
   const appearance = resolveGridAppearance(useGridPrefsStore.getState());
   return {
     id: def.id,
@@ -95,24 +100,19 @@ function initialLayer(def: GridLayerDef): LayerSpecification {
   };
 }
 
-function applyPaint(
-  map: NonNullable<ReturnType<typeof useMapRuntime.getState>['map']>,
-  prefs: GridPrefs
-) {
+function applyPaint(prefs: GridPrefs) {
   const appearance = resolveGridAppearance(prefs);
   for (const def of LAYER_DEFS) {
-    if (!map.getLayer(def.id)) continue;
-    map.setPaintProperty(def.id, 'line-color', appearance.color);
-    map.setPaintProperty(
+    setLayerPaintProperty(def.id, 'line-color', appearance.color);
+    setLayerPaintProperty(
       def.id,
       'line-opacity',
-      lineOpacityExpr(appearance.factor) as never
+      lineOpacityExpr(appearance.factor)
     );
   }
 }
 
 export function GridOverlay() {
-  const map = useMapRuntime((s) => s.map);
   const ready = useMapRuntime((s) => s.ready);
   const centerPick = useMapRuntime((s) => s.activePickMode === 'center');
   const [labels, setLabels] = useState<GridLabelState | null>(null);
@@ -123,21 +123,19 @@ export function GridOverlay() {
   const autoContrast = useGridPrefsStore((s) => s.autoContrast);
 
   useEffect(() => {
-    if (!map || !ready) return;
+    if (!ready) return;
 
-    upsertGeoJsonSource(map, SOURCE_WGS84, EMPTY_FC);
-    upsertGeoJsonSource(map, SOURCE_UTM, EMPTY_FC);
-    upsertGeoJsonSource(map, SOURCE_MGRS, EMPTY_FC);
+    upsertGeoJsonSource(SOURCE_WGS84, EMPTY_FC);
+    upsertGeoJsonSource(SOURCE_UTM, EMPTY_FC);
+    upsertGeoJsonSource(SOURCE_MGRS, EMPTY_FC);
 
-    for (const def of LAYER_DEFS) {
-      if (!map.getLayer(def.id)) map.addLayer(initialLayer(def));
-    }
+    for (const def of LAYER_DEFS) addLayerIfMissing(initialLayer(def));
 
     let raf = 0;
     let lastRun = 0;
     const update = () => {
       raf = 0;
-      const now = performance.now();
+      const now = platform.clock.now();
       if (now - lastRun < 60) {
         raf = requestAnimationFrame(update);
         return;
@@ -145,42 +143,28 @@ export function GridOverlay() {
       lastRun = now;
 
       const prefs = useGridPrefsStore.getState();
-      applyPaint(map, prefs);
+      applyPaint(prefs);
 
-      const b = map.getBounds();
-      const c = map.getCenter();
-      const canvas = map.getCanvas();
-      const widthPx = canvas.clientWidth || 800;
-      const heightPx = canvas.clientHeight || 600;
+      const viewport = getViewport();
+      if (!viewport) return;
       const result = buildViewportGrid(prefs.system, {
-        bounds: {
-          west: b.getWest(),
-          south: b.getSouth(),
-          east: b.getEast(),
-          north: b.getNorth(),
-        },
-        zoom: map.getZoom(),
-        centerLat: c.lat,
-        widthPx,
-        heightPx,
-        project: (lon, lat) => {
-          const p = map.project([lon, lat]);
-          return { x: p.x, y: p.y };
-        },
+        bounds: viewport.bounds,
+        zoom: viewport.zoom,
+        centerLat: viewport.center.lat,
+        widthPx: viewport.widthPx,
+        heightPx: viewport.heightPx,
+        project: viewport.project,
       });
 
       upsertGeoJsonSource(
-        map,
         SOURCE_WGS84,
         prefs.system === 'wgs84' ? result.geoJson : EMPTY_FC
       );
       upsertGeoJsonSource(
-        map,
         SOURCE_UTM,
         prefs.system === 'utm' ? result.geoJson : EMPTY_FC
       );
       upsertGeoJsonSource(
-        map,
         SOURCE_MGRS,
         prefs.system === 'mgrs' ? result.geoJson : EMPTY_FC
       );
@@ -189,8 +173,8 @@ export function GridOverlay() {
         system: prefs.system,
         edgeTicks: result.edgeTicks,
         squareLabels: result.squareLabels,
-        widthPx,
-        heightPx,
+        widthPx: viewport.widthPx,
+        heightPx: viewport.heightPx,
       });
     };
 
@@ -198,28 +182,24 @@ export function GridOverlay() {
       if (!raf) raf = requestAnimationFrame(update);
     };
 
-    const unsubscribe = useGridPrefsStore.subscribe(() => {
+    const unsubscribeStore = useGridPrefsStore.subscribe(() => {
       lastRun = 0;
       schedule();
     });
 
     update();
-    map.on('move', schedule);
-    map.on('resize', schedule);
-    map.on('terrain', schedule);
+    const unsubscribeMap = onMapViewChange(schedule);
 
     return () => {
-      unsubscribe();
+      unsubscribeStore();
+      unsubscribeMap();
       if (raf) cancelAnimationFrame(raf);
-      map.off('move', schedule);
-      map.off('resize', schedule);
-      map.off('terrain', schedule);
-      for (const def of LAYER_DEFS) removeLayerSafe(map, def.id);
-      removeSourceSafe(map, SOURCE_WGS84);
-      removeSourceSafe(map, SOURCE_UTM);
-      removeSourceSafe(map, SOURCE_MGRS);
+      for (const def of LAYER_DEFS) removeLayer(def.id);
+      removeSource(SOURCE_WGS84);
+      removeSource(SOURCE_UTM);
+      removeSource(SOURCE_MGRS);
     };
-  }, [map, ready]);
+  }, [ready]);
 
   if (!labels || labels.system !== system || !ready) return null;
 

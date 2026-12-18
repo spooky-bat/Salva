@@ -2,7 +2,6 @@ import { useEffect } from 'react';
 import { modules, railModules } from '@/modules/registry';
 import { useMapRuntime } from '@/lib/map/runtime';
 import { useDevPrefsStore } from '@/lib/contracts/dev';
-import { useFireModeStore } from '@/lib/contracts/fireMode';
 import { useShellStore } from '@/lib/contracts/shell';
 import { startGpsWatch } from '@/lib/location/gpsWatch';
 import { LeftRail } from '@/components/LeftRail';
@@ -13,10 +12,8 @@ import { RadialContextMenuHost } from '@/components/RadialContextMenu';
 
 export default function App() {
   const activeId = useShellStore((s) => s.drawerModuleId);
-  const openDrawer = useShellStore((s) => s.openDrawer);
   const closeDrawer = useShellStore((s) => s.closeDrawer);
   const toggleDrawer = useShellStore((s) => s.toggleDrawer);
-  const fireModeActive = useFireModeStore((s) => s.active);
   const picking = useMapRuntime(
     (s) => s.activePickId !== null && !s.activePickStayActive
   );
@@ -32,25 +29,14 @@ export default function App() {
   const mapControls = modules.filter((m) => m.MapControls);
   const activeModule = railModules.find((m) => m.id === activeId) ?? null;
 
-  // Ikona Ostrzał w pasku odzwierciedla tryb Ostrzał (niezależny od szuflady).
-  const activeIds = [
-    activeId,
-    ...(fireModeActive ? ['ballistic'] : []),
-  ].filter((id): id is string => Boolean(id));
+  const activeIds = activeId ? [activeId] : [];
 
   const handleSelectModule = (id: string) => {
-    if (id === 'ballistic') {
-      // Ikona Ostrzał w pasku nigdy nie wychodzi z trybu — tylko otwiera/zwija
-      // jego panel. Gdy tryb jest wyłączony (X na mapie), kliknięcie włącza go.
-      if (useFireModeStore.getState().active) {
-        toggleDrawer('ballistic');
-      } else {
-        useFireModeStore.getState().enter();
-        openDrawer('ballistic');
-      }
+    const mod = railModules.find((m) => m.id === id);
+    if (mod?.onRailSelect) {
+      mod.onRailSelect();
       return;
     }
-    // Inne moduły otwierają swoją szufladę; tryb Ostrzał trwa do wyjścia X-em.
     toggleDrawer(id);
   };
 

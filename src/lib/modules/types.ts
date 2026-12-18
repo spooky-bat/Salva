@@ -13,6 +13,16 @@ export interface SalvaModule {
   order: number;
   /** Czy pokazać w lewym pasku (domyślnie: gdy moduł ma Panel). */
   rail?: boolean;
+  /**
+   * Dodatkowy stan aktywności ikony na pasku (np. trwały tryb modułu
+   * niezależny od otwartej szuflady). Wywoływane jako hook wewnątrz elementu.
+   */
+  useRailActive?: () => boolean;
+  /**
+   * Własna obsługa kliknięcia ikony na pasku (zamiast domyślnego
+   * przełączania szuflady). Pozwala shellowi nie znać szczegółów modułu.
+   */
+  onRailSelect?: () => void;
   /** Główny komponent sceny (tylko map-core). */
   Stage?: ComponentType;
   /** Panel w szufladzie modułu. */

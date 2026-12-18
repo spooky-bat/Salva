@@ -6,7 +6,6 @@ import type {
   Point,
   Polygon,
 } from 'geojson';
-import type { LayerSpecification } from 'maplibre-gl';
 import { useLocationStore } from '@/lib/contracts/location';
 import {
   FLIGHT_LEAD_COLOR_HEX,
@@ -24,10 +23,14 @@ import {
 import { t } from '@/lib/i18n';
 import {
   EMPTY_FC,
-  removeLayerSafe,
-  removeSourceSafe,
+  addLayerIfMissing,
+  fitBounds,
+  removeLayer,
+  removeSource,
+  setLayerPaintProperty,
   upsertGeoJsonSource,
-} from '@/lib/map/layers';
+  type MapLayerSpec,
+} from '@/lib/map/api';
 import {
   clearPickHandler,
   setPickHandler,
@@ -70,7 +73,7 @@ function isCenterInRange(lat: number, lon: number): boolean {
   return isInRange(profile, distanceM(shooter, { lat, lon }));
 }
 
-const LAYERS: LayerSpecification[] = [
+const LAYERS: MapLayerSpec[] = [
   {
     // Zaciemnienie mapy poza pierścieniem zasięgu (Ustawienia → Wygląd).
     id: 'salva-ballistic-range-dim',
@@ -214,7 +217,6 @@ const LAYERS: LayerSpecification[] = [
 ];
 
 export function BallisticOverlay() {
-  const map = useMapRuntime((s) => s.map);
   const ready = useMapRuntime((s) => s.ready);
   const modeActive = useFireModeStore((s) => s.active);
   const showSalvo = useBallisticStore((s) => s.showSalvo);
@@ -259,34 +261,29 @@ export function BallisticOverlay() {
         useBallisticStore.getState().setTarget({ lat, lon });
 
         // Pokaż obszar celu (i stanowisko, jeśli jest bliżej) w jednym widoku.
-        const currentMap = useMapRuntime.getState().map;
-        if (currentMap) {
-          const shooter = useLocationStore.getState().position;
-          const dispersionRadiusM = shooter
-            ? computeDispersionRadiusM(
-                getFireSupportProfile(
-                  useBallisticStore.getState().fireSupport
-                ),
-                distanceM(shooter, { lat, lon })
-              )
-            : 0;
-          const area = circleBounds({ lat, lon }, dispersionRadiusM);
-          const west = Math.min(area.west, shooter?.lon ?? area.west);
-          const east = Math.max(area.east, shooter?.lon ?? area.east);
-          const south = Math.min(area.south, shooter?.lat ?? area.south);
-          const north = Math.max(area.north, shooter?.lat ?? area.north);
-          currentMap.fitBounds(
-            [
-              [west, south],
-              [east, north],
-            ],
-            {
-              padding: { top: 88, bottom: 88, left: 80, right: 80 },
-              maxZoom: 17,
-              duration: 650,
-            }
-          );
-        }
+        const shooter = useLocationStore.getState().position;
+        const dispersionRadiusM = shooter
+          ? computeDispersionRadiusM(
+              getFireSupportProfile(useBallisticStore.getState().fireSupport),
+              distanceM(shooter, { lat, lon })
+            )
+          : 0;
+        const area = circleBounds({ lat, lon }, dispersionRadiusM);
+        const west = Math.min(area.west, shooter?.lon ?? area.west);
+        const east = Math.max(area.east, shooter?.lon ?? area.east);
+        const south = Math.min(area.south, shooter?.lat ?? area.south);
+        const north = Math.max(area.north, shooter?.lat ?? area.north);
+        fitBounds(
+          [
+            [west, south],
+            [east, north],
+          ],
+          {
+            padding: { top: 88, bottom: 88, left: 80, right: 80 },
+            maxZoom: 17,
+            duration: 650,
+          }
+        );
         return true;
       },
       {
@@ -301,21 +298,19 @@ export function BallisticOverlay() {
   }, [modeActive]);
 
   useEffect(() => {
-    if (!map || !ready) return;
-    upsertGeoJsonSource(map, SOURCE_ID, EMPTY_FC);
-    upsertGeoJsonSource(map, FLIGHT_SOURCE_ID, EMPTY_FC);
-    for (const layer of LAYERS) {
-      if (!map.getLayer(layer.id)) map.addLayer(layer);
-    }
+    if (!ready) return;
+    upsertGeoJsonSource(SOURCE_ID, EMPTY_FC);
+    upsertGeoJsonSource(FLIGHT_SOURCE_ID, EMPTY_FC);
+    for (const layer of LAYERS) addLayerIfMissing(layer);
     return () => {
-      for (const layer of LAYERS) removeLayerSafe(map, layer.id);
-      removeSourceSafe(map, SOURCE_ID);
-      removeSourceSafe(map, FLIGHT_SOURCE_ID);
+      for (const layer of LAYERS) removeLayer(layer.id);
+      removeSource(SOURCE_ID);
+      removeSource(FLIGHT_SOURCE_ID);
     };
-  }, [map, ready]);
+  }, [ready]);
 
   useEffect(() => {
-    if (!map || !ready) return;
+    if (!ready) return;
 
     const features: Array<
       Feature<Point | LineString | Polygon, { kind: string; opacity?: number }>
@@ -464,9 +459,8 @@ export function BallisticOverlay() {
       Point | LineString | Polygon,
       { kind: string; opacity?: number }
     > = { type: 'FeatureCollection', features };
-    upsertGeoJsonSource(map, SOURCE_ID, fc);
+    upsertGeoJsonSource(SOURCE_ID, fc);
   }, [
-    map,
     ready,
     modeActive,
     showSalvo,
@@ -483,16 +477,14 @@ export function BallisticOverlay() {
   // Kolor płaskiej linii wiodącej i przerywanego śladu w locie
   // (Ustawienia → Wygląd).
   useEffect(() => {
-    if (!map || !ready) return;
+    if (!ready) return;
     for (const layerId of [
       'salva-ballistic-flight-lead',
       'salva-ballistic-flight-trail',
     ]) {
-      if (map.getLayer(layerId)) {
-        map.setPaintProperty(layerId, 'line-color', flightLeadHex);
-      }
+      setLayerPaintProperty(layerId, 'line-color', flightLeadHex);
     }
-  }, [map, ready, flightLeadHex]);
+  }, [ready, flightLeadHex]);
 
   // Wyłączenie animacji w trakcie lotu kończy go natychmiast (trafienie + wynik).
   useEffect(() => {
@@ -504,9 +496,9 @@ export function BallisticOverlay() {
   // Animacja lotu: wiodąca długa kreska + przerywany ślad za nią.
   // Punkt trafienia jest wylosowany, ale niewidoczny aż do uderzenia.
   useEffect(() => {
-    if (!map || !ready) return;
+    if (!ready) return;
     if (!flight) {
-      upsertGeoJsonSource(map, FLIGHT_SOURCE_ID, EMPTY_FC);
+      upsertGeoJsonSource(FLIGHT_SOURCE_ID, EMPTY_FC);
       return;
     }
     const { salvo, startedAt, durationMs } = flight;
@@ -530,7 +522,7 @@ export function BallisticOverlay() {
         Math.max(0, (now - startedAt) / Math.max(1, durationMs))
       );
       if (p >= 1) {
-        upsertGeoJsonSource(map, FLIGHT_SOURCE_ID, EMPTY_FC);
+        upsertGeoJsonSource(FLIGHT_SOURCE_ID, EMPTY_FC);
         useBallisticStore.getState().completeFlight();
         return;
       }
@@ -561,7 +553,7 @@ export function BallisticOverlay() {
           },
         });
       }
-      upsertGeoJsonSource(map, FLIGHT_SOURCE_ID, {
+      upsertGeoJsonSource(FLIGHT_SOURCE_ID, {
         type: 'FeatureCollection',
         features,
       });
@@ -572,7 +564,7 @@ export function BallisticOverlay() {
       cancelled = true;
       cancelAnimationFrame(raf);
     };
-  }, [map, ready, flight]);
+  }, [ready, flight]);
 
   return <FlightArcOverlay />;
 }

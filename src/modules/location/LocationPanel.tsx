@@ -7,7 +7,7 @@ import {
   formatWgs84,
 } from '@/lib/geo/coords';
 import { formatDateTime } from '@/lib/geo/geometry';
-import { useMapRuntime } from '@/lib/map/runtime';
+import { flyTo, getZoom } from '@/lib/map/api';
 import { ActionButton, Notice, ReadoutRow, SectionCard } from '@/components/ui';
 
 const STATUS_TONE: Record<string, string> = {
@@ -26,7 +26,6 @@ export function LocationPanel() {
   const position = useLocationStore((s) => s.position);
   const mock = useLocationStore((s) => s.mock);
   const setEnabled = useLocationStore((s) => s.setEnabled);
-  const map = useMapRuntime((s) => s.map);
 
   const statusLabel = t(`location.status.${status}` as MessageKey);
   const errorLabel = errorReason
@@ -34,10 +33,10 @@ export function LocationPanel() {
     : null;
 
   const handleRecenter = () => {
-    if (!map || !position) return;
-    map.flyTo({
+    if (!position) return;
+    flyTo({
       center: [position.lon, position.lat],
-      zoom: Math.max(map.getZoom(), 14),
+      zoom: Math.max(getZoom(), 14),
       duration: 800,
     });
   };

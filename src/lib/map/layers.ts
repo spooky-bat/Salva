@@ -1,47 +1,4 @@
-import type { GeoJSONSource, Map as MapLibreMap, StyleSpecification } from 'maplibre-gl';
-import type { FeatureCollection } from 'geojson';
-
-export const EMPTY_FC: FeatureCollection = {
-  type: 'FeatureCollection',
-  features: [],
-};
-
-export function upsertGeoJsonSource(
-  map: MapLibreMap,
-  sourceId: string,
-  data: FeatureCollection
-): void {
-  const existing = map.getSource(sourceId) as GeoJSONSource | undefined;
-  if (existing) {
-    existing.setData(data);
-  } else {
-    map.addSource(sourceId, { type: 'geojson', data });
-  }
-}
-
-export function removeSourceSafe(map: MapLibreMap, sourceId: string): void {
-  try {
-    if (map.getSource(sourceId)) {
-      const style = map.getStyle();
-      for (const layer of style.layers ?? []) {
-        if ('source' in layer && layer.source === sourceId) {
-          map.removeLayer(layer.id);
-        }
-      }
-      map.removeSource(sourceId);
-    }
-  } catch {
-    // mapa mógł już zostać zniszczony
-  }
-}
-
-export function removeLayerSafe(map: MapLibreMap, layerId: string): void {
-  try {
-    if (map.getLayer(layerId)) map.removeLayer(layerId);
-  } catch {
-    // j.w.
-  }
-}
+import type { StyleSpecification } from 'maplibre-gl';
 
 /** Bazowy styl: OSM raster + Terrarium DEM + hillshade w ciemnym motywie. */
 export function buildBaseStyle(): StyleSpecification {

@@ -1,18 +1,19 @@
 import { useEffect } from 'react';
 import type { FeatureCollection } from 'geojson';
-import type { LayerSpecification } from 'maplibre-gl';
 import { useGeoJsonStore } from '@/lib/contracts/geojson';
 import {
   EMPTY_FC,
-  removeLayerSafe,
-  removeSourceSafe,
+  addLayerIfMissing,
+  removeLayer,
+  removeSource,
   upsertGeoJsonSource,
-} from '@/lib/map/layers';
+  type MapLayerSpec,
+} from '@/lib/map/api';
 import { useMapRuntime } from '@/lib/map/runtime';
 
 const SOURCE_ID = 'salva-draw';
 
-const LAYERS: LayerSpecification[] = [
+const LAYERS: MapLayerSpec[] = [
   {
     id: 'salva-draw-polygon-fill',
     type: 'fill',
@@ -58,30 +59,27 @@ const LAYERS: LayerSpecification[] = [
 ];
 
 export function DrawOverlay() {
-  const map = useMapRuntime((s) => s.map);
   const ready = useMapRuntime((s) => s.ready);
   const features = useGeoJsonStore((s) => s.features);
 
   useEffect(() => {
-    if (!map || !ready) return;
-    upsertGeoJsonSource(map, SOURCE_ID, EMPTY_FC);
-    for (const layer of LAYERS) {
-      if (!map.getLayer(layer.id)) map.addLayer(layer);
-    }
+    if (!ready) return;
+    upsertGeoJsonSource(SOURCE_ID, EMPTY_FC);
+    for (const layer of LAYERS) addLayerIfMissing(layer);
     return () => {
-      for (const layer of LAYERS) removeLayerSafe(map, layer.id);
-      removeSourceSafe(map, SOURCE_ID);
+      for (const layer of LAYERS) removeLayer(layer.id);
+      removeSource(SOURCE_ID);
     };
-  }, [map, ready]);
+  }, [ready]);
 
   useEffect(() => {
-    if (!map || !ready) return;
+    if (!ready) return;
     const fc: FeatureCollection = {
       type: 'FeatureCollection',
       features,
     };
-    upsertGeoJsonSource(map, SOURCE_ID, fc);
-  }, [map, ready, features]);
+    upsertGeoJsonSource(SOURCE_ID, fc);
+  }, [ready, features]);
 
   return null;
 }

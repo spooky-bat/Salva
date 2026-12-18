@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { Map as MapLibreMap } from 'maplibre-gl';
+import { getRawMap, setRawMap } from './instance';
 
 export interface MapPoint {
   lat: number;
@@ -42,7 +43,6 @@ interface PickRegistration extends PickMeta {
 }
 
 interface MapRuntimeState {
-  map: MapLibreMap | null;
   ready: boolean;
   center: MapPoint | null;
   centerElevM: number | null;
@@ -64,7 +64,6 @@ interface MapRuntimeState {
 }
 
 export const useMapRuntime = create<MapRuntimeState>(() => ({
-  map: null,
   ready: false,
   center: null,
   centerElevM: null,
@@ -86,7 +85,7 @@ function activationState(
   registration: PickRegistration,
   suspendedPickId: string | null
 ) {
-  const map = useMapRuntime.getState().map;
+  const map = getRawMap();
   const center = map
     ? { lat: map.getCenter().lat, lon: map.getCenter().lng }
     : useMapRuntime.getState().center;
@@ -151,8 +150,10 @@ function evaluateCenterValidity(
   }
 }
 
+/** Rejestruje wewnętrzną instancję mapy (tylko `map-core` przez runtime). */
 export function setMapInstance(map: MapLibreMap | null): void {
-  useMapRuntime.setState({ map, ready: false });
+  setRawMap(map);
+  useMapRuntime.setState({ ready: false });
 }
 
 export function setMapReady(ready: boolean): void {
@@ -229,7 +230,8 @@ export function getActivePickHandler(): PickHandler | null {
 
 /** Zatwierdza wskazanie środkiem widoku (tryb `center`). */
 export function confirmActivePick(): void {
-  const { activePickId, activePickMode, map } = useMapRuntime.getState();
+  const { activePickId, activePickMode } = useMapRuntime.getState();
+  const map = getRawMap();
   if (!activePickId || activePickMode !== 'center' || !map) return;
   const registration = pickHandlers.get(activePickId);
   if (!registration) return;
@@ -249,7 +251,13 @@ export function confirmActivePick(): void {
     return;
   }
 
-  const elevM = queryElevation(map, lat, lon);
+  let elevM: number | null = null;
+  try {
+    const value = map.queryTerrainElevation([lon, lat]);
+    elevM = typeof value === 'number' && Number.isFinite(value) ? value : null;
+  } catch {
+    elevM = null;
+  }
   const result = registration.handler(lat, lon, elevM);
   if (result === false) {
     useMapRuntime.setState((s) => ({
@@ -279,16 +287,3 @@ export function cancelActivePick(): void {
   registration?.onCancel?.();
 }
 
-export function queryElevation(
-  map: MapLibreMap | null,
-  lat: number,
-  lon: number
-): number | null {
-  if (!map) return null;
-  try {
-    const value = map.queryTerrainElevation([lon, lat]);
-    return typeof value === 'number' && Number.isFinite(value) ? value : null;
-  } catch {
-    return null;
-  }
-}

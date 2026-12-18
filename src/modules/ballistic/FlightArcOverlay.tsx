@@ -5,6 +5,7 @@ import {
   destinationPoint,
   distanceM,
 } from '@/lib/geo/geometry';
+import { projectLngLat } from '@/lib/map/api';
 import { useMapRuntime } from '@/lib/map/runtime';
 import { useBallisticStore } from './store';
 
@@ -24,12 +25,11 @@ function clamp(value: number, min: number, max: number): number {
 /**
  * Wizualna (nie fizyczna) parabola lotu pocisku na półprzezroczystej
  * „zasłonie” stojącej pionowo nad osią strzału. Rysowana w SVG nad mapą,
- * rzutowana przez `map.project` w każdym kroku animacji (podąża za ruchem,
+ * rzutowana przez `projectLngLat` w każdym kroku animacji (podąża za ruchem,
  * zoomem, obrotem i przechyłem kamery). Pokazuje wyłącznie przebyty fragment
  * toru — nic przed pociskiem, więc punkt trafienia pozostaje ukryty.
  */
 export function FlightArcOverlay() {
-  const map = useMapRuntime((s) => s.map);
   const ready = useMapRuntime((s) => s.ready);
   const flight = useBallisticStore((s) => s.flight);
 
@@ -40,7 +40,7 @@ export function FlightArcOverlay() {
   const glowRef = useRef<SVGCircleElement>(null);
 
   useEffect(() => {
-    if (!map || !ready || !flight) return;
+    if (!ready || !flight) return;
     const { salvo, startedAt, durationMs } = flight;
     const shooter = salvo.shooter;
     const impact = salvo.impact;
@@ -69,8 +69,13 @@ export function FlightArcOverlay() {
       }
 
       // Skala wysokości łuku względem długości toru na ekranie (reaguje na zoom).
-      const a = map.project({ lng: shooter.lon, lat: shooter.lat });
-      const b = map.project({ lng: impact.lon, lat: impact.lat });
+      const a = projectLngLat(shooter.lon, shooter.lat);
+      const b = projectLngLat(impact.lon, impact.lat);
+      if (!a || !b) {
+        hide();
+        raf = requestAnimationFrame(tick);
+        return;
+      }
       const baseLen = Math.hypot(b.x - a.x, b.y - a.y);
       const arcHeight = clamp(
         baseLen * ARC_HEIGHT_FACTOR,
@@ -83,10 +88,16 @@ export function FlightArcOverlay() {
       for (let i = 0; i <= SAMPLES; i++) {
         const t = (p * i) / SAMPLES;
         const pos = destinationPoint(shooter, bearing, totalDistance * t);
-        const pt = map.project({ lng: pos.lon, lat: pos.lat });
+        const pt = projectLngLat(pos.lon, pos.lat);
+        if (!pt) continue;
         ground.push([pt.x, pt.y]);
         const h = arcHeight * 4 * t * (1 - t);
         curve.push([pt.x, pt.y - h]);
+      }
+      if (curve.length < 2 || ground.length < 2) {
+        hide();
+        raf = requestAnimationFrame(tick);
+        return;
       }
 
       // Zasłona: obszar między osią strzału (ziemią) a parabolą, tylko do p.
@@ -115,7 +126,8 @@ export function FlightArcOverlay() {
       for (let i = 0; i <= 8; i++) {
         const t = leadStartT + ((p - leadStartT) * i) / 8;
         const pos = destinationPoint(shooter, bearing, totalDistance * t);
-        const pt = map.project({ lng: pos.lon, lat: pos.lat });
+        const pt = projectLngLat(pos.lon, pos.lat);
+        if (!pt) continue;
         const h = arcHeight * 4 * t * (1 - t);
         leadPoints.push([pt.x, pt.y - h]);
       }
@@ -145,9 +157,9 @@ export function FlightArcOverlay() {
       cancelled = true;
       cancelAnimationFrame(raf);
     };
-  }, [map, ready, flight]);
+  }, [ready, flight]);
 
-  if (!flight || !map || !ready) return null;
+  if (!flight || !ready) return null;
 
   return (
     <svg

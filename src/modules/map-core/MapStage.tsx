@@ -4,13 +4,10 @@ import { Crosshair, Mountain } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
 import { useLocationStore } from '@/lib/contracts/location';
 import { openContextMenu } from '@/lib/contracts/contextMenu';
-import {
-  buildBaseStyle,
-  removeSourceSafe,
-} from '@/lib/map/layers';
+import { buildBaseStyle } from '@/lib/map/layers';
+import { queryElevationAt } from '@/lib/map/api';
 import {
   getActivePickHandler,
-  queryElevation,
   setMapBearing,
   setMapCenter,
   setMapInstance,
@@ -78,7 +75,7 @@ export function MapStage() {
       setMapCenter(
         center.lat,
         center.lng,
-        queryElevation(map, center.lat, center.lng)
+        queryElevationAt(center.lat, center.lng)
       );
     };
 
@@ -108,7 +105,7 @@ export function MapStage() {
       if (!handler) return;
       const lat = e.lngLat.lat;
       const lon = e.lngLat.lng;
-      handler(lat, lon, queryElevation(map, lat, lon));
+      handler(lat, lon, queryElevationAt(lat, lon));
     });
 
     // Prawy przycisk na mapie lub obiekcie mapowym (obiekty są w canvasie)
@@ -143,7 +140,6 @@ export function MapStage() {
       setMapReady(false);
       setMapInstance(null);
       mapRef.current = null;
-      removeSourceSafe(map, 'salva-location');
       map.remove();
     };
   }, []);

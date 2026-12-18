@@ -1,9 +1,19 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.27.1
+Aktualna wersja: 0.27.2
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.27.2] — 2026-12-18 (gałąź `refactor/map-contract`)
+
+### Refaktor (bez zmian funkcjonalnych)
+- **Fasada mapy `src/lib/map/api.ts`**: moduły operują już tylko na warstwach/źródłach/kamerze/projekcji/elewacji przez funkcje fasady (`upsertGeoJsonSource`, `addLayerIfMissing`, `setLayerPaintProperty`, `fitBounds`, `flyTo`, `getViewport`, `onMapViewChange`, `projectLngLat`, `queryElevationAt` itd.) i typ `MapLayerSpec`; surowa instancja MapLibre żyje wyłącznie w wewnętrznym `src/lib/map/instance.ts` (dostęp tylko dla `lib/map` i `map-core`).
+- **`useMapRuntime` nie eksportuje już `map`** — stan runtime to tylko `ready`, `center`, `centerElevM`, `bearing` i stan wskazywania. Moduły (poza `map-core`) nie importują `maplibre-gl` ani `lib/map/layers.ts` (został tam tylko `buildBaseStyle`).
+- **`ballistic/store.ts` bez zależności od mapy** — elewacje pobiera przez `queryElevationAt(lat, lon)`. `LocationPanel` (flyTo), `DevSettingsCategory` (środek mapy/rozmiar canvasu/elewacja), `BallisticOverlay`, `FlightArcOverlay`, `GridOverlay`, `DrawOverlay`, `LocationOverlay`, `ToolsOverlay` przepisane na fasadę.
+- **`MapStage` nie usuwa już źródła `'salva-location'`** — sprzątanie należy do modułu lokalizacji, a `map.remove()` niszczy resztę.
+- **Shell nie zna już modułu Ostrzał**: manifest `SalvaModule` dostał opcjonalne `useRailActive` i `onRailSelect`; `LeftRail` renderuje elementy przez komponent `RailItem` (hook per moduł), a `App.tsx` nie zawiera `'ballistic'` ani `useFireModeStore`. Logika trybu Ostrzał przeniesiona do `modules/ballistic/index.ts`.
+- `GridOverlay` używa `platform.clock.now()` zamiast `performance.now()`.
 
 ## [0.27.1] — 2026-12-18 (gałąź `refactor/map-contract`)
 

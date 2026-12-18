@@ -10,7 +10,7 @@ import {
 import { makeId } from '@/lib/id';
 import { platform } from '@/lib/platform';
 import { useAppearanceStore } from '@/lib/contracts/appearance';
-import { queryElevation, useMapRuntime } from '@/lib/map/runtime';
+import { queryElevationAt } from '@/lib/map/api';
 import { loadStored, saveStored } from '@/lib/persist';
 import {
   DEFAULT_FIRE_SUPPORT,
@@ -126,7 +126,6 @@ export const useBallisticStore = create<BallisticState>((set, get) => ({
     const position = useLocationStore.getState().position;
     if (!target || !position || state.flight) return null;
 
-    const map = useMapRuntime.getState().map;
     const shooter = { lat: position.lat, lon: position.lon };
 
     // Ograniczenie zasięgu zależy od wybranego środka ogniowego.
@@ -144,8 +143,8 @@ export const useBallisticStore = create<BallisticState>((set, get) => ({
     );
     const impact = randomPointInCircle(target, dispersionRadiusM);
 
-    const shooterElevM = queryElevation(map, shooter.lat, shooter.lon);
-    const impactElevM = queryElevation(map, impact.lat, impact.lon);
+    const shooterElevM = queryElevationAt(shooter.lat, shooter.lon);
+    const impactElevM = queryElevationAt(impact.lat, impact.lon);
     const deltaElevM =
       shooterElevM !== null && impactElevM !== null
         ? impactElevM - shooterElevM
