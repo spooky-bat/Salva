@@ -1,9 +1,15 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.6.0
+Aktualna wersja: 0.6.1
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.6.1] — 2026-12-18
+
+### Zmieniono
+- Odznaczenie przycisku góry (wyjście z przechylonego widoku 3D) automatycznie przełącza mapę na płaski widok 2D: wyłącza teren i zeruje przechył oraz obrót.
+- Przełącznik 2D/3D nadal działa w przechylonym widoku 3D — pozwala od razu przejść do płaskiego 2D. Widok domyślny pozostaje 3D.
 
 ## [0.6.0] — 2026-12-18
 

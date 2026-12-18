@@ -118,17 +118,21 @@ export function MapStage() {
     const map = mapRef.current;
     if (!map) return;
     const next = !tilted;
-    // Przechył z płaskiego 2D automatycznie włącza widok 3D (teren).
-    if (next && !terrainOn) {
-      setTerrainOn(true);
-      applyTerrain(map, true);
+    if (next) {
+      // Włączenie góry: widok 3D (teren) + przechył; z płaskiego 2D teren wraca.
+      if (!terrainOn) {
+        setTerrainOn(true);
+        applyTerrain(map, true);
+      }
+      setTilted(true);
+      map.easeTo({ pitch: PITCH_3D, bearing: BEARING_3D, duration: 650 });
+    } else {
+      // Odznaczenie góry = wyjście z widoku 3D → automatycznie płaski widok 2D.
+      setTilted(false);
+      setTerrainOn(false);
+      applyTerrain(map, false);
+      map.easeTo({ pitch: 0, bearing: 0, duration: 650 });
     }
-    setTilted(next);
-    map.easeTo({
-      pitch: next ? PITCH_3D : 0,
-      bearing: next ? BEARING_3D : 0,
-      duration: 650,
-    });
   };
 
   const handleToggleDimension = () => {
