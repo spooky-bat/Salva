@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { useLocationStore } from '@/lib/contracts/location';
+import { setMapAnchor } from '@/lib/map/api';
 import { useMapRuntime } from '@/lib/map/runtime';
 import {
   CROSSHAIR_COLOR_HEX,
@@ -35,9 +37,27 @@ export function CenterPickCrosshair() {
   const active = useMapRuntime((s) => s.activePickMode === 'center');
   const valid = useMapRuntime((s) => s.activePickValid);
   const rejectTick = useMapRuntime((s) => s.activePickRejectTick);
+  const mapReady = useMapRuntime((s) => s.ready);
   const crosshairColor = useAppearanceStore((s) => s.crosshairColor);
+  const anchorAimToLocation = useAppearanceStore(
+    (s) => s.anchorAimToLocation
+  );
+  const position = useLocationStore((s) => s.position);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
+
+  // Celowanie 3D: mapa zakotwiczona i obracana w punkcie lokalizacji.
+  useEffect(() => {
+    const shouldAnchor = Boolean(
+      mapReady && active && anchorAimToLocation && position
+    );
+    setMapAnchor(
+      shouldAnchor && position
+        ? { lat: position.lat, lon: position.lon }
+        : null
+    );
+    return () => setMapAnchor(null);
+  }, [mapReady, active, anchorAimToLocation, position]);
 
   useEffect(() => {
     if (!active) return;

@@ -70,6 +70,7 @@ interface StoredAppearance {
   rangeRingDimPercent?: unknown;
   flightLeadColor?: unknown;
   azimuthScaleVisible?: unknown;
+  anchorAimToLocation?: unknown;
 }
 
 function loadInitial(): {
@@ -81,6 +82,7 @@ function loadInitial(): {
   rangeRingDimPercent: number;
   flightLeadColor: FlightLeadColorId;
   azimuthScaleVisible: boolean;
+  anchorAimToLocation: boolean;
 } {
   const stored = loadStored<StoredAppearance>(STORAGE_KEY, {});
   return {
@@ -111,6 +113,10 @@ function loadInitial(): {
       typeof stored?.azimuthScaleVisible === 'boolean'
         ? stored.azimuthScaleVisible
         : true,
+    anchorAimToLocation:
+      typeof stored?.anchorAimToLocation === 'boolean'
+        ? stored.anchorAimToLocation
+        : false,
   };
 }
 
@@ -130,6 +136,8 @@ interface AppearanceState {
   flightLeadColor: FlightLeadColorId;
   /** Skala azymutu na pionowej linii celownika (domyślnie włączona). */
   azimuthScaleVisible: boolean;
+  /** Celowanie 3D: mapa zakotwiczona i obracana w punkcie lokalizacji użytkownika. */
+  anchorAimToLocation: boolean;
   setCrosshairColor: (color: CrosshairColorId) => void;
   setRangeRingAlwaysVisible: (visible: boolean) => void;
   setProjectileAnimation: (enabled: boolean) => void;
@@ -138,6 +146,7 @@ interface AppearanceState {
   setRangeRingDimPercent: (percent: number) => void;
   setFlightLeadColor: (color: FlightLeadColorId) => void;
   setAzimuthScaleVisible: (visible: boolean) => void;
+  setAnchorAimToLocation: (enabled: boolean) => void;
 }
 
 /**
@@ -159,6 +168,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       rangeRingDimPercent: get().rangeRingDimPercent,
       flightLeadColor: get().flightLeadColor,
       azimuthScaleVisible: get().azimuthScaleVisible,
+      anchorAimToLocation: get().anchorAimToLocation,
     });
   },
 
@@ -173,6 +183,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       rangeRingDimPercent: get().rangeRingDimPercent,
       flightLeadColor: get().flightLeadColor,
       azimuthScaleVisible: get().azimuthScaleVisible,
+      anchorAimToLocation: get().anchorAimToLocation,
     });
   },
 
@@ -187,6 +198,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       rangeRingDimPercent: get().rangeRingDimPercent,
       flightLeadColor: get().flightLeadColor,
       azimuthScaleVisible: get().azimuthScaleVisible,
+      anchorAimToLocation: get().anchorAimToLocation,
     });
   },
 
@@ -201,6 +213,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       rangeRingDimPercent: get().rangeRingDimPercent,
       flightLeadColor: get().flightLeadColor,
       azimuthScaleVisible: get().azimuthScaleVisible,
+      anchorAimToLocation: get().anchorAimToLocation,
     });
   },
 
@@ -215,6 +228,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       rangeRingDimPercent: get().rangeRingDimPercent,
       flightLeadColor: get().flightLeadColor,
       azimuthScaleVisible: get().azimuthScaleVisible,
+      anchorAimToLocation: get().anchorAimToLocation,
     });
   },
 
@@ -230,6 +244,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       rangeRingDimPercent: get().rangeRingDimPercent,
       flightLeadColor: get().flightLeadColor,
       azimuthScaleVisible: get().azimuthScaleVisible,
+      anchorAimToLocation: get().anchorAimToLocation,
     });
   },
 
@@ -245,6 +260,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       rangeRingDimPercent: get().rangeRingDimPercent,
       flightLeadColor: get().flightLeadColor,
       azimuthScaleVisible: get().azimuthScaleVisible,
+      anchorAimToLocation: get().anchorAimToLocation,
     });
   },
 
@@ -259,6 +275,22 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       rangeRingDimPercent: get().rangeRingDimPercent,
       flightLeadColor: get().flightLeadColor,
       azimuthScaleVisible: get().azimuthScaleVisible,
+      anchorAimToLocation: get().anchorAimToLocation,
+    });
+  },
+
+  setAnchorAimToLocation: (anchorAimToLocation) => {
+    set({ anchorAimToLocation: Boolean(anchorAimToLocation) });
+    saveStored(STORAGE_KEY, {
+      crosshairColor: get().crosshairColor,
+      rangeRingAlwaysVisible: get().rangeRingAlwaysVisible,
+      projectileAnimation: get().projectileAnimation,
+      dispersionConeVisible: get().dispersionConeVisible,
+      rangeRingDimOutside: get().rangeRingDimOutside,
+      rangeRingDimPercent: get().rangeRingDimPercent,
+      flightLeadColor: get().flightLeadColor,
+      azimuthScaleVisible: get().azimuthScaleVisible,
+      anchorAimToLocation: get().anchorAimToLocation,
     });
   },
 }));

@@ -1,9 +1,15 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.27.3
+Aktualna wersja: 0.28.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.28.0] — 2026-12-18 (gałąź `feature/3d-anchored-aim`)
+
+### Dodano
+- **Celowanie 3D — kotwica w mojej pozycji** (Ustawienia → Ogólne, domyślnie wyłączone, zapis w `salva.appearance.v1` jako `anchorAimToLocation`): gdy aktywny jest celownik środkowy (tryb Ostrzał) i istnieje pozycja użytkownika (GPS lub mock), mapa jest **zakotwiczona w punkcie lokalizacji** — środek mapy trzyma się tej pozycji, więc pionowa oś celownika przechodzi przez lokalizację. Dozwolone są obrót (bearing), przechył (pitch) i zoom wokół kotwicy; **pan jest zablokowany** (`dragPan` wyłączony + korekta środka na zdarzeniu `move` w `lib/map/api.ts` → `setMapAnchor`). Wyłączenie trybu, wyjście z celownika lub brak pozycji zdejmuje kotwicę i przywraca przesuwanie mapy.
+- Przy włączonym trybie bez pozycji GPS/mock w Ustawieniach → Ogólne (pod przełącznikiem, bez linii podziału) pojawia się komunikat „Brak pozycji — ustaw GPS lub lokalizację ręczną (mock), aby tryb działał.”.
 
 ## [0.27.3] — 2026-12-18 (gałąź `refactor/map-contract`)
 

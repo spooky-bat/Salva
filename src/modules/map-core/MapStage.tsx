@@ -5,7 +5,7 @@ import { useI18n } from '@/lib/i18n';
 import { useLocationStore } from '@/lib/contracts/location';
 import { openContextMenu } from '@/lib/contracts/contextMenu';
 import { buildBaseStyle } from '@/lib/map/layers';
-import { queryElevationAt } from '@/lib/map/api';
+import { queryElevationAt, setMapAnchor } from '@/lib/map/api';
 import {
   getActivePickHandler,
   setMapBearing,
@@ -138,6 +138,7 @@ export function MapStage() {
       map.off('contextmenu', handleContextMenu);
       map.off('rotate', updateBearing);
       setMapReady(false);
+      setMapAnchor(null);
       setMapInstance(null);
       mapRef.current = null;
       map.remove();

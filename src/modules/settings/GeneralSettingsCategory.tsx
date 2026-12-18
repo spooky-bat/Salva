@@ -1,6 +1,7 @@
 import { useI18n } from '@/lib/i18n';
 import { useAppearanceStore } from '@/lib/contracts/appearance';
-import { ReadoutRow } from '@/components/ui';
+import { useLocationStore } from '@/lib/contracts/location';
+import { Notice, ReadoutRow } from '@/components/ui';
 import { ToggleRow } from './Controls';
 
 export function GeneralSettingsCategory() {
@@ -28,6 +29,13 @@ export function GeneralSettingsCategory() {
   const setAzimuthScaleVisible = useAppearanceStore(
     (s) => s.setAzimuthScaleVisible
   );
+  const anchorAimToLocation = useAppearanceStore(
+    (s) => s.anchorAimToLocation
+  );
+  const setAnchorAimToLocation = useAppearanceStore(
+    (s) => s.setAnchorAimToLocation
+  );
+  const hasPosition = useLocationStore((s) => Boolean(s.position));
 
   return (
     <div
@@ -61,6 +69,20 @@ export function GeneralSettingsCategory() {
         checked={azimuthScaleVisible}
         onChange={setAzimuthScaleVisible}
       />
+
+      <div data-anchor-aim-group>
+        <ToggleRow
+          label={t('settings.anchorAim')}
+          hint={t('settings.anchorAimHint')}
+          checked={anchorAimToLocation}
+          onChange={setAnchorAimToLocation}
+        />
+        {anchorAimToLocation && !hasPosition && (
+          <div className="pb-2.5">
+            <Notice tone="warn">{t('settings.anchorAimNoPosition')}</Notice>
+          </div>
+        )}
+      </div>
 
       <div className="space-y-1.5 py-3">
         <ReadoutRow label={t('settings.version')} value={version} />

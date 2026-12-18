@@ -190,6 +190,11 @@ export const pl = {
   'settings.azimuthScale': 'Skala azymutu na celowniku',
   'settings.azimuthScaleHint':
     'Pokazuje skalę azymutu na górze pionowej linii celownika.',
+  'settings.anchorAim': 'Celowanie 3D — kotwica w mojej pozycji',
+  'settings.anchorAimHint':
+    'Mapa jest zakotwiczona i obracana w punkcie mojej lokalizacji; pionowa oś celownika przechodzi przez tę pozycję. Pan jest zablokowany.',
+  'settings.anchorAimNoPosition':
+    'Brak pozycji — ustaw GPS lub lokalizację ręczną (mock), aby tryb działał.',
   'crosshair.azimuthScale': 'Skala azymutu celownika',
   'settings.dispersionConeVisible': 'Linia stożka rozrzutu',
   'settings.dispersionConeVisibleHint':

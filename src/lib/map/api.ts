@@ -191,6 +191,60 @@ export function projectLngLat(
   return { x: p.x, y: p.y };
 }
 
+export interface MapAnchor {
+  lat: number;
+  lon: number;
+}
+
+let anchorTarget: MapAnchor | null = null;
+let anchorHandler: (() => void) | null = null;
+let anchorEnforcing = false;
+
+/**
+ * Zakotwicza mapę w punkcie (np. lokalizacji użytkownika): obrót, przechył
+ * i zoom działają wokół tego punktu, a pan jest zablokowany (każde przesunięcie
+ * środka jest natychmiast korygowane). `null` zdejmuje kotwicę.
+ */
+export function setMapAnchor(anchor: MapAnchor | null): void {
+  const map = getRawMap();
+  if (map && anchorHandler) {
+    try {
+      map.off('move', anchorHandler);
+    } catch {
+      // mapa mógł już zostać zniszczony
+    }
+  }
+  anchorHandler = null;
+  anchorTarget = anchor ? { lat: anchor.lat, lon: anchor.lon } : null;
+  if (!map) return;
+  if (!anchorTarget) {
+    map.dragPan?.enable();
+    return;
+  }
+  map.dragPan?.disable();
+
+  const target = anchorTarget;
+  const enforce = () => {
+    if (anchorEnforcing || anchorTarget !== target) return;
+    const c = map.getCenter();
+    if (
+      Math.abs(c.lat - target.lat) < 1e-10 &&
+      Math.abs(c.lng - target.lon) < 1e-10
+    ) {
+      return;
+    }
+    anchorEnforcing = true;
+    try {
+      map.jumpTo({ center: [target.lon, target.lat] });
+    } finally {
+      anchorEnforcing = false;
+    }
+  };
+  anchorHandler = enforce;
+  map.on('move', enforce);
+  enforce();
+}
+
 export function queryElevationAt(lat: number, lon: number): number | null {
   const map: MapLibreMap | null = getRawMap();
   if (!map) return null;
