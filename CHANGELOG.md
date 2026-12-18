@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.11.1
+Aktualna wersja: 0.11.2
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.11.2] — 2026-12-18
+
+### Poprawiono
+- Tryb celowania (`center`): etykiety kwadratów/GZD siatki (np. `34U DV`) w promieniu 64 px od środka widoku są ukrywane, żeby nie zasłaniały celownika; etykiety krawędziowe i HUD pozostają widoczne, a po wyjściu z trybu celowania etykiety wracają.
 
 ## [0.11.1] — 2026-12-18
 

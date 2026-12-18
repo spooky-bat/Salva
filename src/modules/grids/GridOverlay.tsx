@@ -23,6 +23,9 @@ const SOURCE_WGS84 = 'salva-grid-wgs84';
 const SOURCE_UTM = 'salva-grid-utm';
 const SOURCE_MGRS = 'salva-grid-mgrs';
 
+/** Promień (px) wokół środka widoku, w którym etykiety siatki nie mogą zasłaniać celownika. */
+const CENTER_LABEL_CLEARANCE = 64;
+
 interface GridLayerDef {
   id: string;
   source: string;
@@ -38,6 +41,8 @@ interface GridLabelState {
   system: GridSystemId;
   edgeTicks: GridEdgeTick[];
   squareLabels: GridSquareLabel[];
+  widthPx: number;
+  heightPx: number;
 }
 
 function opacityFactorByKind(
@@ -109,6 +114,7 @@ function applyPaint(
 export function GridOverlay() {
   const map = useMapRuntime((s) => s.map);
   const ready = useMapRuntime((s) => s.ready);
+  const centerPick = useMapRuntime((s) => s.activePickMode === 'center');
   const [labels, setLabels] = useState<GridLabelState | null>(null);
 
   const system = useGridPrefsStore((s) => s.system);
@@ -144,6 +150,8 @@ export function GridOverlay() {
       const b = map.getBounds();
       const c = map.getCenter();
       const canvas = map.getCanvas();
+      const widthPx = canvas.clientWidth || 800;
+      const heightPx = canvas.clientHeight || 600;
       const result = buildViewportGrid(prefs.system, {
         bounds: {
           west: b.getWest(),
@@ -153,8 +161,8 @@ export function GridOverlay() {
         },
         zoom: map.getZoom(),
         centerLat: c.lat,
-        widthPx: canvas.clientWidth || 800,
-        heightPx: canvas.clientHeight || 600,
+        widthPx,
+        heightPx,
         project: (lon, lat) => {
           const p = map.project([lon, lat]);
           return { x: p.x, y: p.y };
@@ -181,6 +189,8 @@ export function GridOverlay() {
         system: prefs.system,
         edgeTicks: result.edgeTicks,
         squareLabels: result.squareLabels,
+        widthPx,
+        heightPx,
       });
     };
 
@@ -224,6 +234,17 @@ export function GridOverlay() {
       : appearance.color;
   const squareOpacity = Math.max(0.35, appearance.factor);
   const tickOpacity = Math.max(0.45, appearance.factor);
+  const centerX = labels.widthPx / 2;
+  const centerY = labels.heightPx / 2;
+  // W trybie celowania (środek widoku) etykiety kwadratów/GZD w pobliżu
+  // celownika są ukrywane, żeby nie zasłaniały środka ani pierścienia.
+  const visibleSquareLabels = centerPick
+    ? labels.squareLabels.filter(
+        (sq) =>
+          Math.hypot(sq.xPx - centerX, sq.yPx - centerY) >
+          CENTER_LABEL_CLEARANCE
+      )
+    : labels.squareLabels;
 
   return (
     <div
@@ -231,7 +252,7 @@ export function GridOverlay() {
       data-grid-labels={system}
       className="pointer-events-none absolute inset-0 select-none overflow-hidden"
     >
-      {labels.squareLabels.map((sq) => (
+      {visibleSquareLabels.map((sq) => (
         <div
           key={sq.id}
           data-grid-square-label
