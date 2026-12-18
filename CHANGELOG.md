@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.30.9
+Aktualna wersja: 0.30.10
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.30.10] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
+
+### Zmieniono
+- **Progresywna czułość obrotu LPM w trybie kotwicy 3D**: liczba stopni na piksel maleje wraz z odległością kotwicy od lokalizacji — `clamp(8000 m / anchorDistanceM, 0,15…1)` °/px. Przy typowym starcie (do ~8 km) zostaje 1°/px, przy 20 km ~0,4°/px, przy 50 km ~0,16°/px, przy bardzo dalekim wysunięciu minimum 0,15°/px (100 px obrotu ≈ 15° zamiast 100°). Dzięki temu przy dalekim wysunięciu mapa nie „ucieka” zbyt szybko przy ruchu myszy.
 
 ## [0.30.9] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
 

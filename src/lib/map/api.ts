@@ -426,7 +426,14 @@ export function setMapAnchor(anchor: MapAnchor | null): void {
       );
     }
     if (dx !== 0) {
-      const nextBearing = map.getBearing() - dx;
+      // Progresywna czułość obrotu: im dalej kotwica od lokalizacji, tym
+      // mniej stopni na piksel (stała prędkość liniowa na okręgu); przy
+      // typowym starcie (~6-8 km) zostaje 1°/px, minimalnie 0,15°/px.
+      const rotationSensitivity = Math.min(
+        1,
+        Math.max(0.15, 8000 / Math.max(1, anchorDistanceM))
+      );
+      const nextBearing = map.getBearing() - dx * rotationSensitivity;
       const nextCenter = destinationPoint(
         { lat: target.lat, lon: target.lon },
         nextBearing,
