@@ -9,7 +9,7 @@ Mobilny symulator komputera balistycznego do ćwiczeń MILSIM / ASG / LARP. Dzia
 - Lokalizacja GPS urządzenia (znacznik + pierścień dokładności).
 - Narzędzia: pomiar odległości i azymutu, odczyty wysokości, znaczniki z etykietą.
 - Warstwy GeoJSON: zapis lokalny, podgląd, usuwanie, eksport pliku `.geojson`.
-- Obszar celu: zielone półprzezroczyste koło z przerywaną obwódką i regulowanym promieniem.
+- Obszar celu: zielone półprzezroczyste koło z przerywaną obwódką i regulowanym promieniem. Wskazywanie celu odbywa się przez przesuwanie mapy pod statycznym celownikiem w środku widoku (linie do krawędzi mapy) i zatwierdzenie przyciskiem „Zatwierdź”; pomiar i znaczniki nadal wybiera się dotknięciem mapy.
 - „Ostrzał”: losuje punkt trafienia wewnątrz koła, rysuje linię od pozycji GPS i liczy odległość, azymut oraz przewyższenie. Bez fizyki toru.
 - Wysyłka (Ustawienia → Wysyłka): konfiguracja endpointu i nagłówka autoryzacji oraz lokalny dziennik. Protokół GET nie jest jeszcze ustalony — wpisy są na razie tylko lokalne (mock).
 - Opcje deweloperskie (Ustawienia → Deweloperskie): numery slotów lewego paska (`S01..SNN`), numery slotów menu kontekstowego (`W1`/`W2`) oraz podgląd menu na środku ekranu.

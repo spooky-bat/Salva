@@ -5,6 +5,7 @@ import { useDevPrefsStore } from '@/lib/contracts/dev';
 import { LeftRail } from '@/components/LeftRail';
 import { ModuleDrawer } from '@/components/ModuleDrawer';
 import { PickBanner } from '@/components/PickBanner';
+import { CenterPickCrosshair } from '@/components/CenterPickCrosshair';
 import { RadialContextMenuHost } from '@/components/RadialContextMenu';
 
 export default function App() {
@@ -54,6 +55,7 @@ export default function App() {
         />
       )}
 
+      <CenterPickCrosshair />
       <PickBanner />
 
       {/* Menu kontekstowe (prawy przycisk na mapie/obiekcie lub podgląd dev) */}

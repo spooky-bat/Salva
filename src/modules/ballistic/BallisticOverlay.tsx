@@ -129,6 +129,7 @@ export function BallisticOverlay() {
       },
       {
         hint: t('ballistic.targetPickActive'),
+        mode: 'center',
         onCancel: () => useBallisticStore.getState().setPickMode(false),
       }
     );

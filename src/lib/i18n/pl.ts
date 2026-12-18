@@ -13,6 +13,7 @@ export const pl = {
 
   'pick.hint': 'Dotknij mapę, aby kontynuować',
   'pick.cancel': 'Anuluj',
+  'pick.confirm': 'Zatwierdź',
 
   'map.title': 'Mapa',
   'map.description': 'Mapa bazowa OSM, teren 3D i siatki współrzędnych.',
@@ -69,7 +70,9 @@ export const pl = {
     'Wskaż obszar celu na mapie. „Ostrzał” losuje punkt trafienia z wnętrza obszaru i liczy geometrię strzału.',
   'ballistic.targetSection': 'Obszar celu',
   'ballistic.targetPick': 'Wskaż cel na mapie',
-  'ballistic.targetPickActive': 'Dotknij mapy, aby ustawić środek celu',
+  'ballistic.targetPickActive':
+    'Przesuń mapę, aby ustawić środek celu w celowniku',
+  'ballistic.targetPickButtonActive': 'Anuluj wskazywanie celu',
   'ballistic.targetNone': 'Brak celu — wskaż obszar na mapie.',
   'ballistic.targetCenter': 'Środek celu',
   'ballistic.radius': 'Promień obszaru',

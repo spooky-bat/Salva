@@ -1,9 +1,20 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.9.0
+Aktualna wersja: 0.10.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.10.0] — 2026-12-18
+
+### Dodano
+- Nowy, modułowy tryb wskazywania na mapie **`center`** w kontrakcie mapy (`PickMeta.mode`: `'tap' | 'center'`, `activePickMode`, `confirmActivePick()`):
+  - w trybie `center` w środku widoku pojawia się statyczny celownik (krzyż z liniami do krawędzi mapy i pierścieniem), mapę przesuwa się pod spodem, a wybór zatwierdza się przyciskiem „Zatwierdź” w pasku wskazywania; „Anuluj” cofa tryb,
+  - dotknięcie mapy w trybie `center` nie wybiera punktu; dotychczasowe wskazywanie `tap` (pomiar, znaczniki) działa bez zmian.
+- Moduł ostrzału używa trybu `center` przy „Wskaż cel na mapie”: cel trafia w środek widoku po przesunięciu mapy, a po zatwierdzeniu obszar celu i stanowisko są dopasowywane w widoku.
+
+### Zmieniono
+- `PickBanner` pokazuje przycisk „Zatwierdź” tylko w trybie `center`; nowy komponent shella `CenterPickCrosshair` renderuje celownik; nowy klucz i18n `pick.confirm`, zaktualizowane teksty wskazywania celu w module ostrzału.
 
 ## [0.9.0] — 2026-12-18
 

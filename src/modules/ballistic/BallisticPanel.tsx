@@ -68,7 +68,9 @@ export function BallisticPanel() {
           aria-pressed={pickMode}
         >
           <Crosshair className="h-4 w-4" />
-          {pickMode ? t('ballistic.targetPickActive') : t('ballistic.targetPick')}
+          {pickMode
+            ? t('ballistic.targetPickButtonActive')
+            : t('ballistic.targetPick')}
         </ActionButton>
 
         {pickMode && <Notice tone="ok">{t('ballistic.targetPickActive')}</Notice>}
