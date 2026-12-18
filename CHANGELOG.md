@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.30.11
+Aktualna wersja: 0.30.12
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.30.12] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
+
+### Zmieniono
+- **Obracanie LPM przy odległości > 50 km od lokalizacji**: czułość obrotu ustawiona na **0,03°/px** — 100 px ruchu myszy obraca mapę o **3°**. Poniżej 50 km działa dotychczasowa progresja (`8000 m / odległość`, maks. 1°/px).
 
 ## [0.30.11] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
 

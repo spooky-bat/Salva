@@ -428,12 +428,12 @@ export function setMapAnchor(anchor: MapAnchor | null): void {
     if (dx !== 0) {
       // Progresywna czułość obrotu: im dalej kotwica od lokalizacji, tym
       // mniej stopni na piksel (stała prędkość liniowa na okręgu); przy
-      // typowym starcie (~6-8 km) zostaje 1°/px, minimalnie 0,07°/px
-      // (100 px obrotu ≈ 7° przy bardzo dalekim wysunięciu).
-      const rotationSensitivity = Math.min(
-        1,
-        Math.max(0.07, 8000 / Math.max(1, anchorDistanceM))
-      );
+      // typowym starcie (~6-8 km) zostaje 1°/px. Powyżej 50 km od lokalizacji
+      // czułość spada do 0,03°/px (100 px obrotu = 3°).
+      const rotationSensitivity =
+        anchorDistanceM > 50000
+          ? 0.03
+          : Math.min(1, Math.max(0.07, 8000 / Math.max(1, anchorDistanceM)));
       const nextBearing = map.getBearing() - dx * rotationSensitivity;
       const nextCenter = destinationPoint(
         { lat: target.lat, lon: target.lon },
