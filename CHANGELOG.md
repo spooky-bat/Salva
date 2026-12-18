@@ -1,9 +1,15 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.30.7
+Aktualna wersja: 0.30.8
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.30.8] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
+
+### Poprawiono
+- **Zoom kółkiem w trybie kotwicy nie jest już mylony z panem**: `onMove` ignoruje zdarzenia `move`, w których zmienił się zoom (obsługuje je `onZoom` przez zapamiętanie nowego offsetu kotwicy). Wcześniej przy realnym zoomie korekta kotwicy mogła „walczyć” z zoomem i przesuwać środek mapy (wyglądało to jak unoszenie kamery w górę/dół zamiast przybliżania w kierunku patrzenia).
+- Krok zoomu kółkiem zwiększony dwukrotnie (`deltaY * 0,004`, clamp ±2) — wyraźniejsze przybliżanie/oddalanie wokół celownika, pitch i obrót bez zmian.
 
 ## [0.30.7] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
 

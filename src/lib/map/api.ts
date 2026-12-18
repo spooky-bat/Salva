@@ -324,11 +324,16 @@ export function setMapAnchor(anchor: MapAnchor | null): void {
   };
   anchorEnforce = enforce;
 
+  let lastKnownZoom = map.getZoom();
+
   // Nasłuch obrotu/przechyłu/zoomu/zmiany rozmiaru oraz `move` dla prób panu.
   // Własne `jumpTo` zmienia tylko środek (nie emituje rotate/pitch/zoom), a jego
   // zdarzenie `move` jest ignorowane po zapamiętanym środku — brak pętli zdarzeń.
   const onMove = () => {
     if (anchorEnforcing || anchorTarget !== target) return;
+    // Zmiana zoomu (kółko/pinch) jest obsługiwana przez onZoom — nie wolno
+    // jej mylić z panem (wtedy kotwica „walczyła” z zoomem i mapa jechała do przodu).
+    if (Math.abs(map.getZoom() - lastKnownZoom) > 1e-9) return;
     const c = map.getCenter();
     if (
       anchorAppliedCenter &&
@@ -344,6 +349,7 @@ export function setMapAnchor(anchor: MapAnchor | null): void {
   /** Zapamiętuje aktualne położenie kotwicy na pionowej osi (bez przesuwania mapy). */
   const captureAnchorOffset = () => {
     if (anchorTarget !== target) return;
+    lastKnownZoom = map.getZoom();
     const canvas = map.getCanvas();
     const height = canvas.clientHeight;
     if (height < 4) return;
@@ -451,8 +457,10 @@ export function setMapAnchor(anchor: MapAnchor | null): void {
   const onWheel = (ev: WheelEvent) => {
     ev.preventDefault();
     const rawDelta = ev.deltaMode === 1 ? ev.deltaY * 16 : ev.deltaY;
-    const deltaZoom = Math.max(-1.5, Math.min(1.5, -rawDelta * 0.002));
+    const deltaZoom = Math.max(-2, Math.min(2, -rawDelta * 0.004));
     if (deltaZoom === 0) return;
+    // Zoom wokół środka ekranu (kierunku patrzenia / celownika): środek mapy
+    // zostaje na miejscu, zmienia się tylko skala — bez „unoszenia” kamery.
     map.jumpTo({ zoom: map.getZoom() + deltaZoom });
   };
 
