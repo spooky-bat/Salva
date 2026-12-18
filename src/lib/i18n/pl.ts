@@ -4,6 +4,7 @@ export const pl = {
   'rail.ariaLabel': 'Menu modułów',
 
   'common.close': 'Zamknij',
+  'common.collapse': 'Zwiń',
 
   'pick.hint': 'Dotknij mapę, aby kontynuować',
   'pick.cancel': 'Anuluj',
@@ -77,8 +78,6 @@ export const pl = {
   'ballistic.shooterManual': 'Ustaw ręcznie na mapie (mock GPS)',
   'ballistic.manualPickHint': 'Dotknij mapy, aby ustawić stanowisko ręcznie',
   'ballistic.fire': 'Ostrzał',
-  'ballistic.mapMark': 'Oznacz',
-  'ballistic.mapFire': 'Ognia',
   'ballistic.modeExit': 'Wyjdź z trybu ostrzału',
   'ballistic.fireHint': 'Wymagany cel i pozycja GPS.',
   'ballistic.fireSupportLabel': 'Rodzaj wsparcia ogniowego',

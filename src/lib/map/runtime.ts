@@ -57,6 +57,8 @@ interface MapRuntimeState {
   activePickStayActive: boolean;
   /** Czy pokazywać PickBanner dla aktywnego wskazywania. */
   activePickShowBanner: boolean;
+  /** Trwały pick chwilowo zastąpiony przez inny (np. mock GPS) — do przywrócenia po zakończeniu. */
+  suspendedPickId: string | null;
 }
 
 export const useMapRuntime = create<MapRuntimeState>(() => ({
@@ -71,9 +73,61 @@ export const useMapRuntime = create<MapRuntimeState>(() => ({
   activePickRejectTick: 0,
   activePickStayActive: false,
   activePickShowBanner: true,
+  suspendedPickId: null,
 }));
 
 const pickHandlers = new Map<string, PickRegistration>();
+
+function activationState(
+  id: string,
+  registration: PickRegistration,
+  suspendedPickId: string | null
+) {
+  const map = useMapRuntime.getState().map;
+  const center = map
+    ? { lat: map.getCenter().lat, lon: map.getCenter().lng }
+    : useMapRuntime.getState().center;
+  const mode = registration.mode ?? 'tap';
+  const valid =
+    mode === 'center' && center
+      ? evaluateCenterValidity(registration, center.lat, center.lon)
+      : true;
+  return {
+    activePickId: id,
+    activePickHint: registration.hint ?? null,
+    activePickMode: mode,
+    activePickValid: valid,
+    activePickRejectTick: 0,
+    activePickStayActive: Boolean(registration.stayActive),
+    activePickShowBanner: registration.showBanner !== false,
+    suspendedPickId,
+  };
+}
+
+/**
+ * Kończy aktywne wskazywanie; jeśli w tle był zawieszony trwały pick
+ * (np. celownik Ostrzału podczas ręcznego ustawiania pozycji), przywraca go.
+ */
+function deactivateActivePick(): void {
+  const { suspendedPickId } = useMapRuntime.getState();
+  const suspended = suspendedPickId
+    ? pickHandlers.get(suspendedPickId)
+    : undefined;
+  if (suspendedPickId && suspended && suspended.stayActive) {
+    useMapRuntime.setState(activationState(suspendedPickId, suspended, null));
+    return;
+  }
+  useMapRuntime.setState({
+    activePickId: null,
+    activePickHint: null,
+    activePickMode: null,
+    activePickValid: true,
+    activePickRejectTick: 0,
+    activePickStayActive: false,
+    activePickShowBanner: true,
+    suspendedPickId: null,
+  });
+}
 
 function evaluateCenterValidity(
   registration: PickRegistration | undefined,
@@ -136,39 +190,25 @@ export function setPickHandler(
     stayActive: meta.stayActive,
     showBanner: meta.showBanner,
   };
+  const current = useMapRuntime.getState();
+  let suspendedPickId = current.suspendedPickId;
+  if (current.activePickId && current.activePickId !== id) {
+    const previous = pickHandlers.get(current.activePickId);
+    // Trwały tryb (np. Ostrzał) chowamy w tle, żeby wrócił po zakończeniu picka.
+    if (previous?.stayActive) suspendedPickId = current.activePickId;
+  }
   pickHandlers.set(id, registration);
-  const map = useMapRuntime.getState().map;
-  const center = map
-    ? { lat: map.getCenter().lat, lon: map.getCenter().lng }
-    : useMapRuntime.getState().center;
-  const valid =
-    mode === 'center' && center
-      ? evaluateCenterValidity(registration, center.lat, center.lon)
-      : true;
-  useMapRuntime.setState({
-    activePickId: id,
-    activePickHint: meta.hint ?? null,
-    activePickMode: mode,
-    activePickValid: valid,
-    activePickRejectTick: 0,
-    activePickStayActive: Boolean(meta.stayActive),
-    activePickShowBanner: meta.showBanner !== false,
-  });
+  useMapRuntime.setState(activationState(id, registration, suspendedPickId));
 }
 
 export function clearPickHandler(id: string): void {
   if (!pickHandlers.has(id)) return;
   pickHandlers.delete(id);
-  if (useMapRuntime.getState().activePickId === id) {
-    useMapRuntime.setState({
-      activePickId: null,
-      activePickHint: null,
-      activePickMode: null,
-      activePickValid: true,
-      activePickRejectTick: 0,
-      activePickStayActive: false,
-      activePickShowBanner: true,
-    });
+  const state = useMapRuntime.getState();
+  if (state.activePickId === id) {
+    deactivateActivePick();
+  } else if (state.suspendedPickId === id) {
+    useMapRuntime.setState({ suspendedPickId: null });
   }
 }
 
@@ -218,15 +258,7 @@ export function confirmActivePick(): void {
     return;
   }
   pickHandlers.delete(activePickId);
-  useMapRuntime.setState({
-    activePickId: null,
-    activePickHint: null,
-    activePickMode: null,
-    activePickValid: true,
-    activePickRejectTick: 0,
-    activePickStayActive: false,
-    activePickShowBanner: true,
-  });
+  deactivateActivePick();
 }
 
 /** Anuluje aktywne wskazywanie (przycisk „Anuluj” nad mapą). */
@@ -235,15 +267,7 @@ export function cancelActivePick(): void {
   if (!activePickId) return;
   const registration = pickHandlers.get(activePickId);
   pickHandlers.delete(activePickId);
-  useMapRuntime.setState({
-    activePickId: null,
-    activePickHint: null,
-    activePickMode: null,
-    activePickValid: true,
-    activePickRejectTick: 0,
-    activePickStayActive: false,
-    activePickShowBanner: true,
-  });
+  deactivateActivePick();
   registration?.onCancel?.();
 }
 

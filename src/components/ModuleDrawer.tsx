@@ -1,4 +1,4 @@
-import { X } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { useI18n } from '@/lib/i18n';
 import type { SalvaModule } from '@/lib/modules/types';
@@ -48,11 +48,11 @@ export function ModuleDrawer({
             <button
               type="button"
               onClick={onClose}
-              title={t('common.close')}
-              aria-label={t('common.close')}
+              title={t('common.collapse')}
+              aria-label={t('common.collapse')}
               className="-mr-1.5 flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-[6px] border border-transparent text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)]"
             >
-              <X className="h-4 w-4" />
+              <ArrowLeft className="h-4 w-4" />
             </button>
           </header>
           <div className="flex min-h-0 flex-1 flex-row overflow-hidden">
@@ -76,11 +76,11 @@ export function ModuleDrawer({
             <button
               type="button"
               onClick={onClose}
-              title={t('common.close')}
-              aria-label={t('common.close')}
+              title={t('common.collapse')}
+              aria-label={t('common.collapse')}
               className="flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-[6px] border border-transparent text-[var(--text-muted)] transition-colors hover:border-[var(--border-subtle)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
             >
-              <X className="h-4 w-4" />
+              <ArrowLeft className="h-4 w-4" />
             </button>
           </header>
 

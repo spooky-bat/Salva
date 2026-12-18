@@ -1,9 +1,18 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.18.0
+Aktualna wersja: 0.18.1
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.18.1] — 2026-12-18
+
+### Poprawiono
+- Ręczne ustawianie pozycji (mock GPS) w trakcie trybu Ostrzał nie zabiera już celownika: runtime mapy zawiesza trwały pick (np. `ballistic`) na czas picka tymczasowego i automatycznie go przywraca po wskazaniu mapy lub anulowaniu. Celownik wraca od razu z nową pozycją i poprawną walidacją zasięgu; panelowe „Wskaż cel na mapie” znowu działa.
+
+### Zmieniono
+- Przycisk zwijania szuflady (w obu wariantach nagłówka): zamiast X jest ikona strzałki w lewo (`ArrowLeft`) z opisem „Zwiń”.
+- Przyciski trybu Ostrzał na mapie: „Oznacz” i „Ognia” ułożone jeden pod drugim, bez napisów — tylko ikony (celownik `Crosshair` oraz `Bomb` jako symbol strzału/munizji); pełne nazwy zostały w `title`/`aria-label`. Usunięto nieużywane klucze i18n `ballistic.mapMark` / `ballistic.mapFire`.
 
 ## [0.18.0] — 2026-12-18
 
