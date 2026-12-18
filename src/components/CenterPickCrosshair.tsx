@@ -40,6 +40,12 @@ const AIM_ANCHOR_BELOW_CENTER_RATIO = 0.2;
  */
 export function CenterPickCrosshair() {
   const active = useMapRuntime((s) => s.activePickMode === 'center');
+  // Trwały pick (np. Ostrzał) = celownik trybu celowania 3D; tymczasowe picki
+  // (np. ręczne wskazanie pozycji mock GPS) chwilowo zawieszają kotwicę,
+  // żeby można było normalnie przesunąć mapę pod celownik.
+  const anchorPickActive = useMapRuntime(
+    (s) => s.activePickMode === 'center' && s.activePickStayActive
+  );
   const valid = useMapRuntime((s) => s.activePickValid);
   const rejectTick = useMapRuntime((s) => s.activePickRejectTick);
   const mapReady = useMapRuntime((s) => s.ready);
@@ -55,7 +61,7 @@ export function CenterPickCrosshair() {
   // Bez cleanupu przy zmianie pozycji — setMapAnchor aktualizuje tylko punkt
   // kotwicy, zachowując offset z LPM i nie przerywając przeciągania.
   useEffect(() => {
-    if (!mapReady || !active || !anchorAimToLocation || !position) {
+    if (!mapReady || !anchorPickActive || !anchorAimToLocation || !position) {
       setMapAnchor(null);
       return;
     }
@@ -64,7 +70,7 @@ export function CenterPickCrosshair() {
       lon: position.lon,
       offsetYRatio: AIM_ANCHOR_BELOW_CENTER_RATIO,
     });
-  }, [mapReady, active, anchorAimToLocation, position]);
+  }, [mapReady, anchorPickActive, anchorAimToLocation, position]);
 
   // Zdjęcie kotwicy przy demontażu komponentu.
   useEffect(() => () => setMapAnchor(null), []);

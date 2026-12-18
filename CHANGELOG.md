@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.28.4
+Aktualna wersja: 0.28.5
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.28.5] — 2026-12-18 (gałąź `feature/3d-anchored-aim`)
+
+### Poprawiono
+- **Ręczne wskazywanie pozycji (mock GPS) w trybie celowania 3D**: kotwica jest teraz aktywna tylko przy trwałym picku celownika (`activePickStayActive`), a tymczasowe wskazywanie pozycji („Wskaż na mapie” / ręczne ustawienie stanowiska) chwilowo ją zawiesza. Można normalnie przesunąć mapę pod celownik (LPM pan), zatwierdzić nową pozycję przyciskiem „Zatwierdź”, a po zatwierdzeniu kotwica wraca automatycznie w nowym punkcie (lokalizacja znów na dolnej części pionowej osi celownika, a pick Ostrzału jest przywracany).
 
 ## [0.28.4] — 2026-12-18 (gałąź `feature/3d-anchored-aim`)
 
