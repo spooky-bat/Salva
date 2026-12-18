@@ -1,9 +1,15 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.28.2
+Aktualna wersja: 0.28.3
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.28.3] — 2026-12-18 (gałąź `feature/3d-anchored-aim`)
+
+### Zmieniono
+- **Lewy przycisk myszy w trybie celowania 3D robi teraz coś innego niż prawy**: przeciąganie w pionie „chwyta” mapę i przesuwa ją w naszą stronę wzdłuż pionowej osi (zmienia położenie lokalizacji na dolnej części osi celownika, 1:1 w pikselach, w granicach 5–45% wysokości pod środkiem), a przeciąganie w poziomie obraca mapę wokół kotwicy. **Pitch nie jest zmieniany przez LPM** — obrót i przechył pozostają na prawym przycisku. Offset kotwicy ustawiony LPM jest zachowywany przy aktualizacji pozycji GPS/mock.
+- Zaktualizowana podpowiedź w Ustawieniach → Ogólne oraz `README.md`.
 
 ## [0.28.2] — 2026-12-18 (gałąź `feature/3d-anchored-aim`)
 

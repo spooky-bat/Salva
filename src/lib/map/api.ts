@@ -206,6 +206,10 @@ let anchorCleanup: (() => void) | null = null;
 let anchorEnforcing = false;
 /** Ostatni środek ustawiony przez korektę kotwicy (do ignorowania własnych zdarzeń `move`). */
 let anchorAppliedCenter: { lat: number; lng: number } | null = null;
+/** Aktualny pionowy offset kotwicy (ułamek wysokości pod środkiem); zachowywany przy zmianie pozycji. */
+let anchorOffsetYRatio = 0;
+const ANCHOR_OFFSET_MIN = 0.05;
+const ANCHOR_OFFSET_MAX = 0.45;
 
 /**
  * Zakotwicza mapę w punkcie (np. lokalizacji użytkownika): punkt jest
@@ -216,6 +220,7 @@ let anchorAppliedCenter: { lat: number; lng: number } | null = null;
  */
 export function setMapAnchor(anchor: MapAnchor | null): void {
   const map = getRawMap();
+  const wasActive = anchorTarget !== null;
   if (anchorCleanup) {
     try {
       anchorCleanup();
@@ -225,13 +230,19 @@ export function setMapAnchor(anchor: MapAnchor | null): void {
   }
   anchorCleanup = null;
   anchorAppliedCenter = null;
-  anchorTarget = anchor
-    ? {
-        lat: anchor.lat,
-        lon: anchor.lon,
-        offsetYRatio: anchor.offsetYRatio ?? 0,
-      }
-    : null;
+  if (anchor) {
+    // Offset w pionie inicjujemy przy włączeniu kotwicy; przy zmianie pozycji
+    // (np. kolejny fix GPS) zachowujemy wartość ustawioną przeciąganiem LPM.
+    if (!wasActive) anchorOffsetYRatio = anchor.offsetYRatio ?? 0;
+    anchorTarget = {
+      lat: anchor.lat,
+      lon: anchor.lon,
+      offsetYRatio: anchorOffsetYRatio,
+    };
+  } else {
+    anchorTarget = null;
+    anchorOffsetYRatio = 0;
+  }
   if (!map) return;
   if (!anchorTarget) {
     map.dragPan?.enable();
@@ -320,8 +331,9 @@ export function setMapAnchor(anchor: MapAnchor | null): void {
   map.on('zoom', onCameraChange);
   map.on('resize', onCameraChange);
 
-  // W trybie kotwicy lewy przycisk myszy obraca i przechyla kamerę wokół
-  // lokalizacji (dragPan jest wyłączony, więc LPM nie jest zajęty przez pan).
+  // W trybie kotwicy lewy przycisk myszy: chwyta mapę i przeciąga ją w naszą
+  // stronę wzdłuż pionowej osi (offset kotwicy) oraz obraca w poziomie —
+  // bez zmiany kąta pochylenia (pitch należy do prawego przycisku).
   const container = map.getCanvasContainer();
   let leftDragging = false;
   let dragMoved = false;
@@ -345,9 +357,23 @@ export function setMapAnchor(anchor: MapAnchor | null): void {
     if (Math.abs(dx) + Math.abs(dy) > 1) dragMoved = true;
     lastX = ev.clientX;
     lastY = ev.clientY;
-    const nextBearing = map.getBearing() - dx * 0.5;
-    const nextPitch = Math.min(75, Math.max(0, map.getPitch() - dy * 0.5));
-    map.jumpTo({ bearing: nextBearing, pitch: nextPitch });
+
+    const height = map.getCanvas().clientHeight || 1;
+    const nextRatio = Math.min(
+      ANCHOR_OFFSET_MAX,
+      Math.max(ANCHOR_OFFSET_MIN, (target.offsetYRatio ?? 0) + dy / height)
+    );
+    const offsetChanged = nextRatio !== target.offsetYRatio;
+    if (offsetChanged) {
+      target.offsetYRatio = nextRatio;
+      anchorOffsetYRatio = nextRatio;
+    }
+    if (dx !== 0) {
+      // Obrót w poziomie (jak przy przeciąganiu mapy) — wywoła rotate → enforce.
+      map.jumpTo({ bearing: map.getBearing() - dx * 0.5 });
+    } else if (offsetChanged) {
+      enforce();
+    }
   };
   const onMouseUp = () => {
     if (!leftDragging) return;
