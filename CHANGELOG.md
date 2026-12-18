@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.28.5
+Aktualna wersja: 0.28.6
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.28.6] — 2026-12-18 (gałąź `feature/3d-anchored-aim`)
+
+### Poprawiono
+- **Kotwica przy dużym przechyle (prawie poziomej kamerze)**: zamiast iteracyjnego `project`/`unproject` (które przy pitch ≈ 74–75° przestawało zbiegać i powodowało przeskoki/„powrót” widoku do lokalizacji na ekranie) stosowana jest dokładna korekta w jednym kroku: `Q = unproject(żądany piksel)` i przesunięcie środka kamery o `P − Q` w Merkatorze (`MercatorCoordinate`). Kilka powtórzeń wyrównuje wpływ terenu (DEM). Lokalizacja trzyma się teraz dokładnie 20% pod środkiem (lub na offsecie ustawionym LPM) również przy pitch 74,5°.
 
 ## [0.28.5] — 2026-12-18 (gałąź `feature/3d-anchored-aim`)
 

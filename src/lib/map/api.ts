@@ -1,7 +1,8 @@
-import type {
-  GeoJSONSource,
-  LayerSpecification,
-  Map as MapLibreMap,
+import {
+  MercatorCoordinate,
+  type GeoJSONSource,
+  type LayerSpecification,
+  type Map as MapLibreMap,
 } from 'maplibre-gl';
 import type { FeatureCollection } from 'geojson';
 import { getRawMap } from './instance';
@@ -278,28 +279,29 @@ export function setMapAnchor(anchor: MapAnchor | null): void {
     const height = canvas.clientHeight;
     if (width < 4 || height < 4) return;
 
-    // Najpierw ustaw środek blisko kotwicy (stabilny start także z daleka,
-    // np. gdy lokalizacja użytkownika jest poza bieżącym widokiem).
-    const c = map.getCenter();
-    if (
-      Math.abs(c.lat - target.lat) > 0.5 ||
-      Math.abs(c.lng - target.lon) > 0.5
-    ) {
-      map.jumpTo({ center: [target.lon, target.lat] });
-    }
-
     const desiredX = width / 2;
     const desiredY = height / 2 + (target.offsetYRatio ?? 0) * height;
+    const anchorMerc = MercatorCoordinate.fromLngLat([
+      target.lon,
+      target.lat,
+    ]);
 
-    // Dosuwa środek kamery tak, aby kotwica trafiła w żądany punkt ekranu
-    // (unproject uwzględnia obrót, przechył i zoom, więc korekta działa w 3D).
-    for (let i = 0; i < 24; i++) {
+    // Dokładna korekta w jednym kroku: Q = punkt terenu pod żądanym pikselem
+    // (unproject), przesunięcie kamery = P − Q w Merkatorze. Działa też przy
+    // dużym przechyle (prawie poziomej kamerze), gdzie iteracje divergowały.
+    // Kilka powtórzeń wyrównuje ewentualny wpływ terenu (DEM).
+    for (let i = 0; i < 4; i++) {
       const p = map.project([target.lon, target.lat]);
       const dx = desiredX - p.x;
       const dy = desiredY - p.y;
-      if (Math.abs(dx) < 0.75 && Math.abs(dy) < 0.75) break;
-      const next = map.unproject([width / 2 - dx, height / 2 - dy]);
-      if (!Number.isFinite(next.lat) || !Number.isFinite(next.lng)) break;
+      if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) break;
+      const q = map.unproject([desiredX, desiredY]);
+      const centerMerc = MercatorCoordinate.fromLngLat(map.getCenter());
+      const qMerc = MercatorCoordinate.fromLngLat(q);
+      const nextX = centerMerc.x + (anchorMerc.x - qMerc.x);
+      const nextY = centerMerc.y + (anchorMerc.y - qMerc.y);
+      if (!Number.isFinite(nextX) || !Number.isFinite(nextY)) break;
+      const next = new MercatorCoordinate(nextX, nextY).toLngLat();
       map.jumpTo({ center: [next.lng, next.lat] });
     }
     rememberCenter();
