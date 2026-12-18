@@ -1,11 +1,11 @@
 import { useMapRuntime } from '@/lib/map/runtime';
 
 /** Pusty kwadracik w środku celownika (px). */
-const CENTER_GAP_PX = 4;
-/** Grubość ramion krzyżyka (px) — 2 px pogrubione o 50%. */
-const CROSS_STROKE_PX = 3;
-/** Połowa całkowitej szerokości krzyżyka (px) — 32 × 32 px jak dawny pierścień. */
-const CROSS_HALF_PX = 16;
+const CENTER_GAP_PX = 5;
+/** Grubość ramion krzyżyka (px). */
+const CROSS_STROKE_PX = 5;
+/** Połowa całkowitej szerokości krzyżyka (px) — 44 × 44 px. */
+const CROSS_HALF_PX = 22;
 /** Długość jednego ramienia krzyżyka (px). */
 const CROSS_ARM_PX = CROSS_HALF_PX - CENTER_GAP_PX / 2;
 
@@ -13,7 +13,7 @@ const CROSS_ARM_PX = CROSS_HALF_PX - CENTER_GAP_PX / 2;
  * Statyczny celownik w środku widoku mapy — pokazywany wyłącznie w trybie
  * wskazywania `center` (mapę przesuwa się pod celownikiem).
  * Linie wiodące do krawędzi mapy są włosowe (1 px, czarne). W środku jest
- * krzyżyk 32 × 32 px o ramionach 3 px z pustym kwadracikiem 4 × 4 px.
+ * krzyżyk 44 × 44 px o ramionach 5 px z pustym kwadracikiem 5 × 5 px.
  */
 export function CenterPickCrosshair() {
   const active = useMapRuntime((s) => s.activePickMode === 'center');
@@ -45,7 +45,7 @@ export function CenterPickCrosshair() {
         style={{ top: gapOffset, bottom: 0 }}
       />
 
-      {/* Krzyżyk 32 × 32 px: ramiona 3 px (o 50% grubsze niż 2 px), pusty kwadracik 4 × 4 px */}
+      {/* Krzyżyk 44 × 44 px: ramiona 5 px, pusty kwadracik 5 × 5 px */}
       <div
         data-crosshair-center
         className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"

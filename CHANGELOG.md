@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.11.4
+Aktualna wersja: 0.11.5
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.11.5] — 2026-12-18
+
+### Zmieniono
+- Celownik wskazywania (`CenterPickCrosshair`): całkowity rozmiar środkowego krzyżyka zwiększony do 44 × 44 px, grubość ramion do 5 px, pusty kwadracik w środku 5 × 5 px; linie wiodące nadal włosowe (1 px, czarne) z 5-pikselową przerwą w środku.
 
 ## [0.11.4] — 2026-12-18
 
