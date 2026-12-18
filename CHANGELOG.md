@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.30.4
+Aktualna wersja: 0.30.5
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.30.5] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
+
+### Poprawiono
+- **Prawy przycisk myszy w trybie kotwicy tylko pochyla kamerę (pitch) i obraca wokół lokalizacji — nie przesuwa już mapy do przodu**: zdarzenie `pitch` nie wywołuje korekty środka mapy; lokalizacja pozostaje na pionowej osi celownika (x = środek), a jej położenie w pionie zmienia się naturalnie z perspektywą (nowy offset jest zapamiętywany do kolejnych gestów LPM/zoom/obrót). Obrót (bearing) nadal odbywa się wokół zakotwiczonej lokalizacji, zoom i zmiana rozmiaru też utrzymują kotwicę. Zaktualizowana podpowiedź w Ustawieniach → Ogólne.
 
 ## [0.30.4] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
 

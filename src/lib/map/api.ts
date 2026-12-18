@@ -339,7 +339,27 @@ export function setMapAnchor(anchor: MapAnchor | null): void {
     }
     enforce();
   };
-  const onCameraChange = () => enforce();
+  const onRotate = () => enforce();
+  const onZoom = () => enforce();
+  const onResize = () => enforce();
+  // Pitch (prawy przycisk / gest) tylko pochyla kamerę — nie przesuwa środka
+  // mapy do przodu. Lokalizacja zostaje na pionowej osi celownika (x = środek),
+  // a jej wysokość na ekranie zmienia się naturalnie z perspektywą; zapamiętujemy
+  // nowy offset, żeby kolejne LPM/zoom/obrót liczyły się od aktualnego miejsca.
+  const onPitch = () => {
+    if (anchorTarget !== target) return;
+    const canvas = map.getCanvas();
+    const height = canvas.clientHeight;
+    if (height < 4) return;
+    const p = map.project([target.lon, target.lat]);
+    const ratio = (p.y - height / 2) / height;
+    target.offsetYRatio = Math.min(
+      ANCHOR_OFFSET_MAX,
+      Math.max(0, ratio)
+    );
+    anchorOffsetYRatio = target.offsetYRatio;
+    rememberCenter();
+  };
 
   // Pierwsze ustawienie kotwicy przed podpięciem nasłuchu (bez pętli zdarzeń).
   anchorEnforcing = true;
@@ -350,10 +370,10 @@ export function setMapAnchor(anchor: MapAnchor | null): void {
   }
 
   map.on('move', onMove);
-  map.on('rotate', onCameraChange);
-  map.on('pitch', onCameraChange);
-  map.on('zoom', onCameraChange);
-  map.on('resize', onCameraChange);
+  map.on('rotate', onRotate);
+  map.on('pitch', onPitch);
+  map.on('zoom', onZoom);
+  map.on('resize', onResize);
 
   // W trybie kotwicy lewy przycisk myszy: chwyta mapę i przeciąga ją w naszą
   // stronę wzdłuż pionowej osi (offset kotwicy) oraz obraca w poziomie —
@@ -443,10 +463,10 @@ export function setMapAnchor(anchor: MapAnchor | null): void {
 
   anchorCleanup = () => {
     map.off('move', onMove);
-    map.off('rotate', onCameraChange);
-    map.off('pitch', onCameraChange);
-    map.off('zoom', onCameraChange);
-    map.off('resize', onCameraChange);
+    map.off('rotate', onRotate);
+    map.off('pitch', onPitch);
+    map.off('zoom', onZoom);
+    map.off('resize', onResize);
     container.removeEventListener('mousedown', onMouseDown);
     container.removeEventListener('click', onClickCapture, true);
     container.removeEventListener('wheel', onWheel);
