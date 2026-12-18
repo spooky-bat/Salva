@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import { Mountain } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
+import { openContextMenu } from '@/lib/contracts/contextMenu';
 import {
   buildBaseStyle,
   removeSourceSafe,
@@ -105,7 +106,21 @@ export function MapStage() {
       if (handler) handler(lat, lon, elevM);
     });
 
+    // Prawy przycisk na mapie lub obiekcie mapowym (obiekty są w canvasie)
+    // otwiera pierścieniowe menu kontekstowe w miejscu kliknięcia.
+    const handleContextMenu = (e: maplibregl.MapMouseEvent) => {
+      e.preventDefault();
+      openContextMenu({
+        x: e.point.x,
+        y: e.point.y,
+        lat: e.lngLat.lat,
+        lon: e.lngLat.lng,
+      });
+    };
+    map.on('contextmenu', handleContextMenu);
+
     return () => {
+      map.off('contextmenu', handleContextMenu);
       setMapReady(false);
       setMapInstance(null);
       mapRef.current = null;

@@ -1,9 +1,20 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.7.0
+Aktualna wersja: 0.8.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.8.0] — 2026-12-18
+
+### Dodano
+- **Menu kontekstowe pod prawym przyciskiem myszy** — kliknięcie prawym przyciskiem na mapie lub na obiekcie mapowym (znaczniki, cel, trafienia, pomiary — wszystkie są w canvasie mapy) otwiera pierścieniowe menu w miejscu kliknięcia, dociągnięte do krawędzi ekranu; menu pokazuje współrzędne kliknięcia w podpowiedzi.
+- Zamykanie menu: X w środku, kliknięcie tła, Esc lub ponowny prawy przycisk.
+
+### Zmieniono
+- Menu kontekstowe ma wyłącznie kształt **wycinków koła** — usunięto tryb kół i heksagonów wraz z przełącznikiem kształtu, kodami SVG heksagonów, promieniami, prowadnicami i powiązanymi stylami oraz kluczami i18n.
+- Opcje deweloperskie: przełącznik „Numery slotów paska bocznego” (S01..SNN) oraz nowy „Numery slotów menu kontekstowego” (W1·x / W2·x.y w menu); zamiast przełącznika podglądu jest przycisk „Pokaż podgląd menu” otwierający menu na środku ekranu z wymuszonymi indeksami slotów.
+- Menu kontekstowe przeniesione z modułu `dev` do wspólnego shella: `src/components/RadialContextMenu.tsx` + kontrakt `src/lib/contracts/contextMenu.ts`; usunięto moduł `src/modules/dev/` i pole manifestu `RootOverlay`.
 
 ## [0.7.0] — 2026-12-18
 

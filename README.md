@@ -12,7 +12,8 @@ Mobilny symulator komputera balistycznego do ćwiczeń MILSIM / ASG / LARP. Dzia
 - Obszar celu: zielone półprzezroczyste koło z przerywaną obwódką i regulowanym promieniem.
 - „Ostrzał”: losuje punkt trafienia wewnątrz koła, rysuje linię od pozycji GPS i liczy odległość, azymut oraz przewyższenie. Bez fizyki toru.
 - Wysyłka: konfiguracja endpointu i nagłówka autoryzacji oraz lokalny dziennik. Protokół GET nie jest jeszcze ustalony — wpisy są na razie tylko lokalne (mock).
-- Opcje deweloperskie (Ustawienia → Deweloperskie): numery slotów lewego paska (`S01..SNN`) oraz podgląd pierścieniowego menu kontekstowego ze slotami `W1`/`W2` w trzech kształtach — koła, heksagon, wycinki koła.
+- Opcje deweloperskie (Ustawienia → Deweloperskie): numery slotów lewego paska (`S01..SNN`), numery slotów menu kontekstowego (`W1`/`W2`) oraz podgląd menu na środku ekranu.
+- Menu kontekstowe (prawy przycisk myszy na mapie lub obiekcie mapowym): dwupierścieniowe menu w kształcie wycinków koła — 6 kategorii i po 4 opcje, wybór opcji pokazuje lokalny komunikat (akcje do podpięcia później).
 
 Wszystkie dane zostają na urządzeniu (localStorage). Brak chmury i synchronizacji.
 
@@ -49,7 +50,7 @@ src/
 │  ├─ ballistic/  # obszar celu, ostrzał, geometria, historia salw
 │  ├─ uplink/     # konfiguracja i dziennik wysyłki
 │  ├─ settings/   # siatki, ogólne, deweloperskie (wersja, język, motyw)
-│  └─ dev/        # podgląd slotów i pierścieniowego menu kontekstowego
+│  └─ (menu kontekstowe: src/components/RadialContextMenu.tsx + src/lib/contracts/contextMenu.ts)
 ├─ lib/           # platforma, i18n, runtime mapy, kontrakty, geometria
 ├─ components/    # shell (rail, szuflada, pasek wskazywania) i UI
 └─ styles/        # tokeny ciemnego motywu

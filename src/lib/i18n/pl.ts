@@ -155,23 +155,18 @@ export const pl = {
   'settings.aboutText':
     'Salva — mobilny symulator komputera balistycznego. Mapa, siatki MGRS/UTM/WGS84, GPS, obszar celu i losowy ostrzał.',
 
-  'dev.title': 'Deweloperskie',
   'dev.railSlotsLabel': 'Numery slotów paska bocznego',
   'dev.railSlotsHint': 'Pokazuje kody S01..SNN przy ikonach lewego paska.',
-  'dev.radialPreviewLabel': 'Podgląd menu kontekstowego',
-  'dev.radialPreviewHint':
-    'Wyświetla pierścieniowe menu na mapie ze slotami W1/W2.',
-  'dev.radialShapeLabel': 'Kształt menu pierścieniowego',
-  'dev.shape.circle': 'Koła',
-  'dev.shape.hexagon': 'Heksagon',
-  'dev.shape.sector': 'Wycinki',
-  'dev.radial.ariaLabel': 'Podgląd menu kontekstowego',
+  'dev.menuSlotsLabel': 'Numery slotów menu kontekstowego',
+  'dev.menuSlotsHint': 'Kody W1/W2 w menu pod prawym przyciskiem.',
+  'dev.previewButton': 'Pokaż podgląd menu',
+  'dev.previewHint':
+    'Menu kontekstowe otwiera się prawym przyciskiem myszy na mapie lub obiekcie mapowym. Podgląd otwiera je na środku ekranu.',
+  'dev.radial.ariaLabel': 'Menu kontekstowe',
   'dev.radial.idleHint': 'Wybierz kategorię na pierścieniu',
   'dev.radial.category': 'Kategoria',
   'dev.radial.option': 'Opcja',
   'dev.radial.picked': 'Wybrano {picked}',
-  'dev.note':
-    'Podgląd tylko lokalny — nie wykonuje akcji na mapie i nie zapisuje się między sesjami.',
 } as const;
 
 export type MessageKey = keyof typeof pl;

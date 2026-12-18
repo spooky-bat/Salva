@@ -28,9 +28,4 @@ export interface SalvaModule {
   MapOverlay?: ComponentType;
   /** Komponent HUD przypięty do ekranu nad mapą. */
   Hud?: ComponentType;
-  /**
-   * Nakładka renderowana na poziomie całego shella (nad szufladą modułów,
-   * pod lewym paskiem) — np. podgląd menu kontekstowego.
-   */
-  RootOverlay?: ComponentType;
 }
