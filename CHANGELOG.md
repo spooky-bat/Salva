@@ -1,9 +1,18 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.22.1
+Aktualna wersja: 0.23.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.23.0] — 2026-12-18 (gałąź `feature/dispersion-cone`)
+
+### Dodano
+- **Kolor płaskiej linii wiodącej w locie** w Ustawieniach → Wygląd (sekcja „Linia lotu pocisku”): ciemny szary `#666666` (domyślny), szary `#8c8c8c`, jasny `#ededed`, cyjan `#67b8cc`; zapis w `salva.appearance.v1` jako `flightLeadColor`. Po uderzeniu linia strzału nadal robi się biała.
+- **Suwak siły zaciemnienia** poza pierścieniem zasięgu (Ustawienia → Wygląd, widoczny po włączeniu „Zaciemnienia poza pierścieniem”): zakres **5–50%** z krokiem **5%** (domyślnie 5%), z podziałką i podglądem procentu w podpowiedzi; zapis jako `rangeRingDimPercent`.
+
+### Zmieniono
+- Domyślny kolor linii wiodącej w locie zmieniony z `#8c8c8c` na ciemniejszy szary `#666666`; krycie maski zaciemnienia jest teraz liczone z percentyla (właściwość `opacity` feature) zamiast stałej.
 
 ## [0.22.1] — 2026-12-18 (gałąź `feature/dispersion-cone`)
 

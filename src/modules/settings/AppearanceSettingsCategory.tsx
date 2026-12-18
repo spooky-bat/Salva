@@ -3,8 +3,14 @@ import { cn } from '@/lib/cn';
 import {
   CROSSHAIR_COLOR_HEX,
   CROSSHAIR_COLOR_ORDER,
+  FLIGHT_LEAD_COLOR_HEX,
+  FLIGHT_LEAD_COLOR_ORDER,
+  RANGE_DIM_PERCENT_MAX,
+  RANGE_DIM_PERCENT_MIN,
+  RANGE_DIM_PERCENT_STEP,
   useAppearanceStore,
   type CrosshairColorId,
+  type FlightLeadColorId,
 } from '@/lib/contracts/appearance';
 import { ToggleRow } from './Controls';
 
@@ -13,6 +19,13 @@ const COLOR_KEYS: Record<CrosshairColorId, MessageKey> = {
   red: 'appearance.colors.red',
   green: 'appearance.colors.green',
   white: 'appearance.colors.white',
+};
+
+const FLIGHT_COLOR_KEYS: Record<FlightLeadColorId, MessageKey> = {
+  dark: 'appearance.flightLeadColors.dark',
+  gray: 'appearance.flightLeadColors.gray',
+  light: 'appearance.flightLeadColors.light',
+  cyan: 'appearance.flightLeadColors.cyan',
 };
 
 /**
@@ -30,6 +43,14 @@ export function AppearanceSettingsCategory() {
   const setRangeRingDimOutside = useAppearanceStore(
     (s) => s.setRangeRingDimOutside
   );
+  const rangeRingDimPercent = useAppearanceStore(
+    (s) => s.rangeRingDimPercent
+  );
+  const setRangeRingDimPercent = useAppearanceStore(
+    (s) => s.setRangeRingDimPercent
+  );
+  const flightLeadColor = useAppearanceStore((s) => s.flightLeadColor);
+  const setFlightLeadColor = useAppearanceStore((s) => s.setFlightLeadColor);
   const color = CROSSHAIR_COLOR_HEX[crosshairColor] ?? '#000000';
 
   return (
@@ -124,12 +145,98 @@ export function AppearanceSettingsCategory() {
         {t('appearance.crosshair.hint')}
       </p>
 
+      {/* Kolor płaskiej linii wiodącej w czasie lotu pocisku */}
+      <div className="py-3">
+        <div className="mb-2 text-xs font-medium text-[var(--text-primary)]">
+          {t('appearance.flightLead.title')}
+        </div>
+        <div
+          role="group"
+          aria-label={t('appearance.flightLead.colorLabel')}
+          className="grid grid-cols-4 gap-1"
+        >
+          {FLIGHT_LEAD_COLOR_ORDER.map((id) => {
+            const selected = flightLeadColor === id;
+            const name = t(FLIGHT_COLOR_KEYS[id]);
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setFlightLeadColor(id)}
+                aria-pressed={selected}
+                aria-label={name}
+                title={name}
+                data-flight-lead-color={id}
+                className={cn(
+                  'flex min-h-[44px] cursor-pointer items-center justify-center rounded-[6px] border-0 bg-transparent transition-colors hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)]',
+                  selected && 'bg-[var(--surface-hover)]'
+                )}
+              >
+                <span
+                  aria-hidden="true"
+                  style={{ backgroundColor: FLIGHT_LEAD_COLOR_HEX[id] }}
+                  className={cn(
+                    'h-6 w-6 shrink-0 rounded-[4px] border border-[var(--border-strong)]',
+                    selected &&
+                      'ring-2 ring-[var(--accent-primary)] ring-offset-2 ring-offset-[var(--surface-primary)]'
+                  )}
+                />
+              </button>
+            );
+          })}
+        </div>
+        <p className="pt-2 text-[10px] leading-relaxed text-[var(--text-muted)]">
+          {t('appearance.flightLead.hint')}
+        </p>
+      </div>
+
       <ToggleRow
         label={t('appearance.rangeDimOutside')}
-        hint={t('appearance.rangeDimOutsideHint')}
+        hint={t('appearance.rangeDimOutsideHint', {
+          percent: rangeRingDimPercent,
+        })}
         checked={rangeRingDimOutside}
         onChange={setRangeRingDimOutside}
       />
+
+      {rangeRingDimOutside && (
+        <div className="space-y-1.5 py-2.5">
+          <div className="flex items-center justify-between">
+            <label
+              htmlFor="appearance-range-dim-percent"
+              className="text-xs font-medium text-[var(--text-primary)]"
+            >
+              {t('appearance.rangeDimPercent')}
+            </label>
+            <span className="font-mono text-[12px] tabular-nums text-[var(--text-primary)]">
+              {rangeRingDimPercent}%
+            </span>
+          </div>
+          <input
+            id="appearance-range-dim-percent"
+            type="range"
+            min={RANGE_DIM_PERCENT_MIN}
+            max={RANGE_DIM_PERCENT_MAX}
+            step={RANGE_DIM_PERCENT_STEP}
+            value={rangeRingDimPercent}
+            onChange={(e) => setRangeRingDimPercent(Number(e.target.value))}
+            className="h-11 w-full cursor-pointer accent-[var(--accent-primary)]"
+          />
+          <div className="flex justify-between font-mono text-[9px] tabular-nums text-[var(--text-subtle)]">
+            {Array.from(
+              {
+                length:
+                  (RANGE_DIM_PERCENT_MAX - RANGE_DIM_PERCENT_MIN) /
+                    RANGE_DIM_PERCENT_STEP +
+                  1,
+              },
+              (_, i) => RANGE_DIM_PERCENT_MIN + i * RANGE_DIM_PERCENT_STEP
+            ).map((value) => (
+              <span key={value}>{value}</span>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -8,7 +8,10 @@ import type {
 } from 'geojson';
 import type { LayerSpecification } from 'maplibre-gl';
 import { useLocationStore } from '@/lib/contracts/location';
-import { useAppearanceStore } from '@/lib/contracts/appearance';
+import {
+  FLIGHT_LEAD_COLOR_HEX,
+  useAppearanceStore,
+} from '@/lib/contracts/appearance';
 import { useFireModeStore } from '@/lib/contracts/fireMode';
 import { platform } from '@/lib/platform';
 import {
@@ -44,8 +47,6 @@ const RANGE_OUTER_STEPS = 128;
 const RANGE_INNER_STEPS = 96;
 /** Długość wiodącej długiej kreski jako ułamek całego toru. */
 const FLIGHT_LEAD_FRACTION = 0.08;
-/** Krycie zaciemnienia mapy poza pierścieniem zasięgu (5%). */
-const RANGE_DIM_OUTSIDE_OPACITY = 0.05;
 /** Zewnętrzny pierścień świata (hak dla zaciemnienia poza okręgiem zasięgu). */
 const WORLD_RING: [number, number][] = [
   [-180, -85],
@@ -78,7 +79,8 @@ const LAYERS: LayerSpecification[] = [
     filter: ['==', ['get', 'kind'], 'range-dim'],
     paint: {
       'fill-color': '#000000',
-      'fill-opacity': RANGE_DIM_OUTSIDE_OPACITY,
+      // Krycie z właściwości feature (`opacity` = procent / 100).
+      'fill-opacity': ['get', 'opacity'],
     },
   },
   {
@@ -198,9 +200,9 @@ const LAYERS: LayerSpecification[] = [
     source: FLIGHT_SOURCE_ID,
     filter: ['==', ['get', 'kind'], 'flight-lead'],
     paint: {
-      // W locie płaska linia wiodąca jest szara; biała robi się po uderzeniu
-      // (jako pełna linia strzału powyżej).
-      'line-color': '#8c8c8c',
+      // W locie płaska linia wiodąca ma kolor z Ustawień → Wygląd (domyślnie
+      // ciemny szary); biała robi się po uderzeniu (pełna linia strzału).
+      'line-color': '#666666',
       'line-opacity': 1,
       'line-width': 4,
     },
@@ -232,6 +234,11 @@ export function BallisticOverlay() {
   const rangeRingDimOutside = useAppearanceStore(
     (s) => s.rangeRingDimOutside
   );
+  const rangeRingDimPercent = useAppearanceStore(
+    (s) => s.rangeRingDimPercent
+  );
+  const flightLeadColor = useAppearanceStore((s) => s.flightLeadColor);
+  const flightLeadHex = FLIGHT_LEAD_COLOR_HEX[flightLeadColor] ?? '#666666';
 
   // Tryb Ostrzał = trwałe wskazywanie środkiem widoku (celownik od razu).
   // Wyjście z trybu usuwa handler i rysunek ostatniej salwy.
@@ -310,7 +317,7 @@ export function BallisticOverlay() {
     if (!map || !ready) return;
 
     const features: Array<
-      Feature<Point | LineString | Polygon, { kind: string }>
+      Feature<Point | LineString | Polygon, { kind: string; opacity?: number }>
     > = [];
 
     // Pierścień zasięgu: stale na mapie, gdy włączona jest stała widoczność
@@ -353,9 +360,10 @@ export function BallisticOverlay() {
       // Zaciemnienie mapy poza pierścieniem (na zewnątrz okręgu maxRange
       // i wewnątrz okręgu minRange), żeby podświetlić sam pierścień.
       if (rangeRingDimOutside) {
+        const opacity = rangeRingDimPercent / 100;
         features.push({
           type: 'Feature',
-          properties: { kind: 'range-dim' },
+          properties: { kind: 'range-dim', opacity },
           geometry: {
             type: 'Polygon',
             coordinates: [WORLD_RING, [...outer].reverse()],
@@ -363,7 +371,7 @@ export function BallisticOverlay() {
         });
         features.push({
           type: 'Feature',
-          properties: { kind: 'range-dim' },
+          properties: { kind: 'range-dim', opacity },
           geometry: {
             type: 'Polygon',
             coordinates: [inner],
@@ -451,8 +459,10 @@ export function BallisticOverlay() {
       });
     }
 
-    const fc: FeatureCollection<Point | LineString | Polygon, { kind: string }> =
-      { type: 'FeatureCollection', features };
+    const fc: FeatureCollection<
+      Point | LineString | Polygon,
+      { kind: string; opacity?: number }
+    > = { type: 'FeatureCollection', features };
     upsertGeoJsonSource(map, SOURCE_ID, fc);
   }, [
     map,
@@ -466,7 +476,20 @@ export function BallisticOverlay() {
     rangeRingAlwaysVisible,
     dispersionConeVisible,
     rangeRingDimOutside,
+    rangeRingDimPercent,
   ]);
+
+  // Kolor płaskiej linii wiodącej w locie (Ustawienia → Wygląd).
+  useEffect(() => {
+    if (!map || !ready) return;
+    if (map.getLayer('salva-ballistic-flight-lead')) {
+      map.setPaintProperty(
+        'salva-ballistic-flight-lead',
+        'line-color',
+        flightLeadHex
+      );
+    }
+  }, [map, ready, flightLeadHex]);
 
   // Wyłączenie animacji w trakcie lotu kończy go natychmiast (trafienie + wynik).
   useEffect(() => {

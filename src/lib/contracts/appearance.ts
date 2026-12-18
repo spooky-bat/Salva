@@ -18,6 +18,44 @@ export const CROSSHAIR_COLOR_HEX: Record<CrosshairColorId, string> = {
   white: '#f2f2f2',
 };
 
+export type FlightLeadColorId = 'dark' | 'gray' | 'light' | 'cyan';
+
+/** Kolejność kolorów płaskiej linii wiodącej w locie (Ustawienia → Wygląd). */
+export const FLIGHT_LEAD_COLOR_ORDER: FlightLeadColorId[] = [
+  'dark',
+  'gray',
+  'light',
+  'cyan',
+];
+
+export const FLIGHT_LEAD_COLOR_HEX: Record<FlightLeadColorId, string> = {
+  dark: '#666666',
+  gray: '#8c8c8c',
+  light: '#ededed',
+  cyan: '#67b8cc',
+};
+
+export const RANGE_DIM_PERCENT_MIN = 5;
+export const RANGE_DIM_PERCENT_MAX = 50;
+export const RANGE_DIM_PERCENT_STEP = 5;
+export const RANGE_DIM_PERCENT_DEFAULT = 5;
+
+export function clampRangeDimPercent(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    return RANGE_DIM_PERCENT_DEFAULT;
+  }
+  const stepped =
+    Math.round(value / RANGE_DIM_PERCENT_STEP) * RANGE_DIM_PERCENT_STEP;
+  return Math.min(
+    RANGE_DIM_PERCENT_MAX,
+    Math.max(RANGE_DIM_PERCENT_MIN, stepped)
+  );
+}
+
+function isFlightLeadColor(value: unknown): value is FlightLeadColorId {
+  return value === 'dark' || value === 'gray' || value === 'light' || value === 'cyan';
+}
+
 const STORAGE_KEY = 'salva.appearance.v1';
 
 function isCrosshairColor(value: unknown): value is CrosshairColorId {
@@ -35,6 +73,8 @@ interface StoredAppearance {
   projectileAnimation?: unknown;
   dispersionConeVisible?: unknown;
   rangeRingDimOutside?: unknown;
+  rangeRingDimPercent?: unknown;
+  flightLeadColor?: unknown;
 }
 
 function loadInitial(): {
@@ -43,6 +83,8 @@ function loadInitial(): {
   projectileAnimation: boolean;
   dispersionConeVisible: boolean;
   rangeRingDimOutside: boolean;
+  rangeRingDimPercent: number;
+  flightLeadColor: FlightLeadColorId;
 } {
   const stored = loadStored<StoredAppearance>(STORAGE_KEY, {});
   return {
@@ -65,6 +107,10 @@ function loadInitial(): {
       typeof stored?.rangeRingDimOutside === 'boolean'
         ? stored.rangeRingDimOutside
         : false,
+    rangeRingDimPercent: clampRangeDimPercent(stored?.rangeRingDimPercent),
+    flightLeadColor: isFlightLeadColor(stored?.flightLeadColor)
+      ? stored.flightLeadColor
+      : 'dark',
   };
 }
 
@@ -78,11 +124,17 @@ interface AppearanceState {
   dispersionConeVisible: boolean;
   /** Zaciemnienie mapy poza pierścieniem zasięgu (domyślnie wyłączone). */
   rangeRingDimOutside: boolean;
+  /** Siła zaciemnienia w procentach (5–50, krok 5). */
+  rangeRingDimPercent: number;
+  /** Kolor płaskiej linii wiodącej w locie (po uderzeniu linia jest biała). */
+  flightLeadColor: FlightLeadColorId;
   setCrosshairColor: (color: CrosshairColorId) => void;
   setRangeRingAlwaysVisible: (visible: boolean) => void;
   setProjectileAnimation: (enabled: boolean) => void;
   setDispersionConeVisible: (visible: boolean) => void;
   setRangeRingDimOutside: (enabled: boolean) => void;
+  setRangeRingDimPercent: (percent: number) => void;
+  setFlightLeadColor: (color: FlightLeadColorId) => void;
 }
 
 /**
@@ -101,6 +153,8 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       projectileAnimation: get().projectileAnimation,
       dispersionConeVisible: get().dispersionConeVisible,
       rangeRingDimOutside: get().rangeRingDimOutside,
+      rangeRingDimPercent: get().rangeRingDimPercent,
+      flightLeadColor: get().flightLeadColor,
     });
   },
 
@@ -112,6 +166,8 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       projectileAnimation: get().projectileAnimation,
       dispersionConeVisible: get().dispersionConeVisible,
       rangeRingDimOutside: get().rangeRingDimOutside,
+      rangeRingDimPercent: get().rangeRingDimPercent,
+      flightLeadColor: get().flightLeadColor,
     });
   },
 
@@ -123,6 +179,8 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       projectileAnimation: get().projectileAnimation,
       dispersionConeVisible: get().dispersionConeVisible,
       rangeRingDimOutside: get().rangeRingDimOutside,
+      rangeRingDimPercent: get().rangeRingDimPercent,
+      flightLeadColor: get().flightLeadColor,
     });
   },
 
@@ -134,6 +192,8 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       projectileAnimation: get().projectileAnimation,
       dispersionConeVisible: get().dispersionConeVisible,
       rangeRingDimOutside: get().rangeRingDimOutside,
+      rangeRingDimPercent: get().rangeRingDimPercent,
+      flightLeadColor: get().flightLeadColor,
     });
   },
 
@@ -145,6 +205,36 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       projectileAnimation: get().projectileAnimation,
       dispersionConeVisible: get().dispersionConeVisible,
       rangeRingDimOutside: get().rangeRingDimOutside,
+      rangeRingDimPercent: get().rangeRingDimPercent,
+      flightLeadColor: get().flightLeadColor,
+    });
+  },
+
+  setRangeRingDimPercent: (rangeRingDimPercent) => {
+    const next = clampRangeDimPercent(rangeRingDimPercent);
+    set({ rangeRingDimPercent: next });
+    saveStored(STORAGE_KEY, {
+      crosshairColor: get().crosshairColor,
+      rangeRingAlwaysVisible: get().rangeRingAlwaysVisible,
+      projectileAnimation: get().projectileAnimation,
+      dispersionConeVisible: get().dispersionConeVisible,
+      rangeRingDimOutside: get().rangeRingDimOutside,
+      rangeRingDimPercent: get().rangeRingDimPercent,
+      flightLeadColor: get().flightLeadColor,
+    });
+  },
+
+  setFlightLeadColor: (flightLeadColor) => {
+    if (!isFlightLeadColor(flightLeadColor)) return;
+    set({ flightLeadColor });
+    saveStored(STORAGE_KEY, {
+      crosshairColor: get().crosshairColor,
+      rangeRingAlwaysVisible: get().rangeRingAlwaysVisible,
+      projectileAnimation: get().projectileAnimation,
+      dispersionConeVisible: get().dispersionConeVisible,
+      rangeRingDimOutside: get().rangeRingDimOutside,
+      rangeRingDimPercent: get().rangeRingDimPercent,
+      flightLeadColor: get().flightLeadColor,
     });
   },
 }));

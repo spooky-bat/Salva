@@ -174,7 +174,16 @@ export const pl = {
     'Animuje lot pocisku i odlicza czas do uderzenia.',
   'appearance.rangeDimOutside': 'Zaciemnienie poza pierścieniem',
   'appearance.rangeDimOutsideHint':
-    'Przygasza mapę poza pierścieniem zasięgu o 5%.',
+    'Przygasza mapę poza pierścieniem zasięgu o {percent}%.',
+  'appearance.rangeDimPercent': 'Siła zaciemnienia',
+  'appearance.flightLead.title': 'Linia lotu pocisku',
+  'appearance.flightLead.colorLabel': 'Kolor linii w locie',
+  'appearance.flightLead.hint':
+    'Kolor płaskiej linii wiodącej w czasie lotu; po uderzeniu linia strzału jest biała.',
+  'appearance.flightLeadColors.dark': 'Ciemny szary',
+  'appearance.flightLeadColors.gray': 'Szary',
+  'appearance.flightLeadColors.light': 'Jasny',
+  'appearance.flightLeadColors.cyan': 'Cyjan',
   'settings.dispersionConeVisible': 'Linia stożka rozrzutu',
   'settings.dispersionConeVisibleHint':
     'Pokazuje linie stożka rozrzutu od stanowiska do obszaru celu.',
