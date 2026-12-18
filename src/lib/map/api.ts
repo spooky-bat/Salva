@@ -383,9 +383,17 @@ export function setMapAnchor(anchor: MapAnchor | null): void {
     lastY = ev.clientY;
 
     const height = map.getCanvas().clientHeight || 1;
+    // Kompensacja perspektywy: przy kamerze blisko horyzontu ten sam piksel
+    // ekranu odpowiada znacznie większemu przesunięciu w terenie (≈ 1/cos² pitch),
+    // więc czułość pionową zmniejszamy proporcjonalnie do cos²(pitch).
+    const pitchRad = (map.getPitch() * Math.PI) / 180;
+    const pitchScale = Math.max(0.05, Math.cos(pitchRad) ** 2);
     const nextRatio = Math.min(
       ANCHOR_OFFSET_MAX,
-      Math.max(ANCHOR_OFFSET_MIN, (target.offsetYRatio ?? 0) + dy / height)
+      Math.max(
+        ANCHOR_OFFSET_MIN,
+        (target.offsetYRatio ?? 0) + (dy / height) * pitchScale
+      )
     );
     const offsetChanged = nextRatio !== target.offsetYRatio;
     if (offsetChanged) {
