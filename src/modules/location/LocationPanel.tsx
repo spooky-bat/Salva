@@ -24,6 +24,7 @@ export function LocationPanel() {
   const status = useLocationStore((s) => s.status);
   const errorReason = useLocationStore((s) => s.errorReason);
   const position = useLocationStore((s) => s.position);
+  const mock = useLocationStore((s) => s.mock);
   const setEnabled = useLocationStore((s) => s.setEnabled);
   const map = useMapRuntime((s) => s.map);
 
@@ -58,6 +59,7 @@ export function LocationPanel() {
           </span>
         }
       >
+        {mock && <Notice tone="warn">{t('location.mockNotice')}</Notice>}
         {errorLabel && <Notice tone="error">{errorLabel}</Notice>}
         {enabled && !position && !errorReason && (
           <Notice tone="muted">{t('location.noFix')}</Notice>

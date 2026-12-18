@@ -1,9 +1,22 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.10.0
+Aktualna wersja: 0.11.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.11.0] — 2026-12-18
+
+### Dodano
+- **Ręczna lokalizacja testowa (mock GPS)** w Ustawieniach → Deweloperskie:
+  - przełącznik „Ręczna lokalizacja (mock GPS)” — włączenie wchodzi w tryb wskazania na mapie (dotknięcie mapy ustawia stanowisko), wyłączenie czyści mock,
+  - akcje „Wskaż na mapie” (ponowne wskazanie) i „Ustaw w środku mapy” (środek widoku + wysokość z DEM),
+  - podgląd współrzędnych mocka (MGRS/WGS84) w liście opcji deweloperskich.
+- Kontrakt lokalizacji (`src/lib/contracts/location.ts`): flaga `mock`, `setMockPosition(lat, lon, altitudeM?)`, `clearMockPosition()`; gdy mock jest aktywny, odczyty i błędy GPS z portu są ignorowane, a pozycja mocka trafia do znacznika na mapie, panelu Lokalizacja i modułu Ostrzał (stanowisko strzelającego).
+
+### Zmieniono
+- Panel Lokalizacja pokazuje ostrzeżenie „Ręczna lokalizacja (mock GPS) — ustawiona w opcjach deweloperskich.”, gdy pozycja pochodzi z mocka.
+- Wyłączenie lokalizacji w panelu Lokalizacja czyści także mock; mock nie jest zapisywany między sesjami.
 
 ## [0.10.0] — 2026-12-18
 

@@ -64,6 +64,8 @@ export const pl = {
   'location.utm': 'UTM',
   'location.updatedAt': 'Aktualizacja',
   'location.noFix': 'Brak pozycji GPS — poczekaj na sygnał lub sprawdź uprawnienia.',
+  'location.mockNotice':
+    'Ręczna lokalizacja (mock GPS) — ustawiona w opcjach deweloperskich.',
 
   'ballistic.title': 'Ostrzał',
   'ballistic.description':
@@ -167,6 +169,11 @@ export const pl = {
   'dev.previewButton': 'Pokaż podgląd menu',
   'dev.previewHint':
     'Menu kontekstowe otwiera się prawym przyciskiem myszy na mapie lub obiekcie mapowym. Podgląd otwiera je na środku ekranu.',
+  'dev.mockGpsLabel': 'Ręczna lokalizacja (mock GPS)',
+  'dev.mockGpsHint': 'Ustawia stanowisko bez prawdziwego GPS — do testów.',
+  'dev.mockPick': 'Wskaż na mapie',
+  'dev.mockPickHint': 'Dotknij mapy, aby ustawić ręczną lokalizację',
+  'dev.mockSetCenter': 'Ustaw w środku mapy',
   'dev.radial.ariaLabel': 'Menu kontekstowe',
   'dev.radial.idleHint': 'Wybierz kategorię na pierścieniu',
   'dev.radial.category': 'Kategoria',
