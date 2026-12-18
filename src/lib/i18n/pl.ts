@@ -179,7 +179,7 @@ export const pl = {
   'appearance.flightLead.title': 'Linia lotu pocisku',
   'appearance.flightLead.colorLabel': 'Kolor linii w locie',
   'appearance.flightLead.hint':
-    'Kolor płaskiej linii wiodącej i przerywanego śladu w czasie lotu; po uderzeniu linia strzału jest biała.',
+    'Kolor płaskiej linii wiodącej i przerywanego śladu na mapie w czasie lotu; po uderzeniu linia strzału jest biała. Łuk 3D pozostaje biały.',
   'appearance.flightLeadColors.dark': 'Ciemny szary',
   'appearance.flightLeadColors.gray': 'Szary',
   'appearance.flightLeadColors.light': 'Jasny',

@@ -1,9 +1,15 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.23.1
+Aktualna wersja: 0.23.2
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.23.2] — 2026-12-18 (gałąź `refactor/map-contract`)
+
+### Zmieniono
+- Kolor z sekcji „Linia lotu pocisku” (Ustawienia → Wygląd) dotyczy wyłącznie **płaskich linii rysowanych po mapie** w czasie animacji (linia wiodąca + przerywany ślad); po uderzeniu linia strzału nadal jest biała.
+- **Parabola na zasłonie 3D** (`FlightArcOverlay`) ma z powrotem stałe, standardowe kolory: ślad `#ededed`, odcinek wiodący `#ffffff`, punkt pocisku biały — niezależnie od wybranego koloru linii na mapie. Zaktualizowana podpowiedź w Ustawieniach → Wygląd.
 
 ## [0.23.1] — 2026-12-18 (gałąź `feature/dispersion-cone`)
 
