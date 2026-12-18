@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.21.0
+Aktualna wersja: 0.21.1
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.21.1] — 2026-12-18 (gałąź `feature/dispersion-cone`)
+
+### Dodano
+- Przełącznik **„Linia stożka rozrzutu”** w Ustawieniach → Ogólne (zaraz pod „Animacja toru pocisku”, domyślnie włączony, zapis w `salva.appearance.v1` jako `dispersionConeVisible`). Wyłączenie ukrywa dwie zielone linie stożka od stanowiska do krawędzi obszaru celu; samo koło obszaru celowania i losowanie trafienia działają bez zmian.
 
 ## [0.21.0] — 2026-12-18 (gałąź `feature/dispersion-cone`)
 

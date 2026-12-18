@@ -33,12 +33,14 @@ interface StoredAppearance {
   crosshairColor?: unknown;
   rangeRingAlwaysVisible?: unknown;
   projectileAnimation?: unknown;
+  dispersionConeVisible?: unknown;
 }
 
 function loadInitial(): {
   crosshairColor: CrosshairColorId;
   rangeRingAlwaysVisible: boolean;
   projectileAnimation: boolean;
+  dispersionConeVisible: boolean;
 } {
   const stored = loadStored<StoredAppearance>(STORAGE_KEY, {});
   return {
@@ -53,6 +55,10 @@ function loadInitial(): {
       typeof stored?.projectileAnimation === 'boolean'
         ? stored.projectileAnimation
         : true,
+    dispersionConeVisible:
+      typeof stored?.dispersionConeVisible === 'boolean'
+        ? stored.dispersionConeVisible
+        : true,
   };
 }
 
@@ -62,9 +68,12 @@ interface AppearanceState {
   rangeRingAlwaysVisible: boolean;
   /** Animacja toru pocisku z odliczaniem do uderzenia (domyślnie włączona). */
   projectileAnimation: boolean;
+  /** Widoczność linii stożka rozrzutu (domyślnie włączona). */
+  dispersionConeVisible: boolean;
   setCrosshairColor: (color: CrosshairColorId) => void;
   setRangeRingAlwaysVisible: (visible: boolean) => void;
   setProjectileAnimation: (enabled: boolean) => void;
+  setDispersionConeVisible: (visible: boolean) => void;
 }
 
 /**
@@ -81,6 +90,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       crosshairColor: get().crosshairColor,
       rangeRingAlwaysVisible: get().rangeRingAlwaysVisible,
       projectileAnimation: get().projectileAnimation,
+      dispersionConeVisible: get().dispersionConeVisible,
     });
   },
 
@@ -90,6 +100,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       crosshairColor: get().crosshairColor,
       rangeRingAlwaysVisible: get().rangeRingAlwaysVisible,
       projectileAnimation: get().projectileAnimation,
+      dispersionConeVisible: get().dispersionConeVisible,
     });
   },
 
@@ -99,6 +110,17 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       crosshairColor: get().crosshairColor,
       rangeRingAlwaysVisible: get().rangeRingAlwaysVisible,
       projectileAnimation: get().projectileAnimation,
+      dispersionConeVisible: get().dispersionConeVisible,
+    });
+  },
+
+  setDispersionConeVisible: (dispersionConeVisible) => {
+    set({ dispersionConeVisible: Boolean(dispersionConeVisible) });
+    saveStored(STORAGE_KEY, {
+      crosshairColor: get().crosshairColor,
+      rangeRingAlwaysVisible: get().rangeRingAlwaysVisible,
+      projectileAnimation: get().projectileAnimation,
+      dispersionConeVisible: get().dispersionConeVisible,
     });
   },
 }));

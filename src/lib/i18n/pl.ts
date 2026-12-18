@@ -172,6 +172,9 @@ export const pl = {
   'settings.projectileAnimation': 'Animacja toru pocisku',
   'settings.projectileAnimationHint':
     'Animuje lot pocisku i odlicza czas do uderzenia.',
+  'settings.dispersionConeVisible': 'Linia stożka rozrzutu',
+  'settings.dispersionConeVisibleHint':
+    'Pokazuje linie stożka rozrzutu od stanowiska do obszaru celu.',
   'settings.aboutText':
     'Salva — mobilny symulator komputera balistycznego. Mapa, siatki MGRS/UTM/WGS84, GPS, obszar celu i losowy ostrzał.',
 

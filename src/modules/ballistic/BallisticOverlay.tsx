@@ -205,6 +205,9 @@ export function BallisticOverlay() {
   const projectileAnimation = useAppearanceStore(
     (s) => s.projectileAnimation
   );
+  const dispersionConeVisible = useAppearanceStore(
+    (s) => s.dispersionConeVisible
+  );
 
   // Tryb Ostrzał = trwałe wskazywanie środkiem widoku (celownik od razu).
   // Wyjście z trybu usuwa handler i rysunek ostatniej salwy.
@@ -351,8 +354,9 @@ export function BallisticOverlay() {
         },
       });
 
-      // Stożek rozrzutu: od stanowiska do obu krawędzi obszaru na celu.
-      if (position && dispersionRadiusM > 0) {
+      // Stożek rozrzutu: od stanowiska do obu krawędzi obszaru na celu
+      // (można wyłączyć w Ustawieniach → Ogólne).
+      if (dispersionConeVisible && position && dispersionRadiusM > 0) {
         const shotBearing = azimuthDeg(position, target);
         const leftEdge = destinationPoint(
           target,
@@ -415,6 +419,7 @@ export function BallisticOverlay() {
     position,
     fireSupport,
     rangeRingAlwaysVisible,
+    dispersionConeVisible,
   ]);
 
   // Wyłączenie animacji w trakcie lotu kończy go natychmiast (trafienie + wynik).

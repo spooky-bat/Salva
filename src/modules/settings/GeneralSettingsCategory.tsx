@@ -18,6 +18,12 @@ export function GeneralSettingsCategory() {
   const setProjectileAnimation = useAppearanceStore(
     (s) => s.setProjectileAnimation
   );
+  const dispersionConeVisible = useAppearanceStore(
+    (s) => s.dispersionConeVisible
+  );
+  const setDispersionConeVisible = useAppearanceStore(
+    (s) => s.setDispersionConeVisible
+  );
 
   return (
     <div
@@ -36,6 +42,13 @@ export function GeneralSettingsCategory() {
         hint={t('settings.projectileAnimationHint')}
         checked={projectileAnimation}
         onChange={setProjectileAnimation}
+      />
+
+      <ToggleRow
+        label={t('settings.dispersionConeVisible')}
+        hint={t('settings.dispersionConeVisibleHint')}
+        checked={dispersionConeVisible}
+        onChange={setDispersionConeVisible}
       />
 
       <div className="space-y-1.5 py-3">
