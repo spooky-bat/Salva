@@ -22,6 +22,11 @@ const CROSS_SIZE_PX = 45;
 const CROSS_ARM_PX = (CROSS_SIZE_PX - CENTER_GAP_PX) / 2;
 /** Kolor celownika poza obszarem zasięgu aktywnego środka ogniowego. */
 const OUT_OF_RANGE_COLOR = '#f87171';
+/**
+ * Celowanie 3D: lokalizacja użytkownika leży na dolnej części pionowej osi
+ * celownika — 20% wysokości mapy pod środkiem ekranu.
+ */
+const AIM_ANCHOR_BELOW_CENTER_RATIO = 0.2;
 
 /**
  * Statyczny celownik w środku obszaru mapy — pokazywany wyłącznie w trybie
@@ -53,7 +58,11 @@ export function CenterPickCrosshair() {
     );
     setMapAnchor(
       shouldAnchor && position
-        ? { lat: position.lat, lon: position.lon }
+        ? {
+            lat: position.lat,
+            lon: position.lon,
+            offsetYRatio: AIM_ANCHOR_BELOW_CENTER_RATIO,
+          }
         : null
     );
     return () => setMapAnchor(null);

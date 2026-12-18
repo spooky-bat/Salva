@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.28.0
+Aktualna wersja: 0.28.1
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.28.1] — 2026-12-18 (gałąź `feature/3d-anchored-aim`)
+
+### Poprawiono
+- **Celowanie 3D**: celownik nie jest już wycelowany w lokalizację użytkownika. Lokalizacja leży teraz na **dolnej części pionowej osi celownika** — 20% wysokości mapy pod środkiem ekranu (`offsetYRatio: 0.2`), a środek celownika celuje w punkt przed użytkownikiem (zgodnie z bearingiem). `setMapAnchor` w `lib/map/api.ts` utrzymuje kotwicę w stałym punkcie ekranu iteracyjnie przez `project`/`unproject` (uwzględnia obrót, przechył i zoom), a obrót/przechył/zoom mapy nadal odbywają się wokół lokalizacji; pan pozostaje zablokowany.
 
 ## [0.28.0] — 2026-12-18 (gałąź `feature/3d-anchored-aim`)
 

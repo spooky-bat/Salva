@@ -194,6 +194,11 @@ export function projectLngLat(
 export interface MapAnchor {
   lat: number;
   lon: number;
+  /**
+   * Położenie kotwicy na ekranie w pionie: ułamek wysokości mapy **poniżej
+   * środka** (0 = środek ekranu, 0.2 = 20% wysokości pod środkiem).
+   */
+  offsetYRatio?: number;
 }
 
 let anchorTarget: MapAnchor | null = null;
@@ -201,9 +206,11 @@ let anchorHandler: (() => void) | null = null;
 let anchorEnforcing = false;
 
 /**
- * Zakotwicza mapę w punkcie (np. lokalizacji użytkownika): obrót, przechył
- * i zoom działają wokół tego punktu, a pan jest zablokowany (każde przesunięcie
- * środka jest natychmiast korygowane). `null` zdejmuje kotwicę.
+ * Zakotwicza mapę w punkcie (np. lokalizacji użytkownika): punkt jest
+ * utrzymywany w stałym miejscu ekranu (domyślnie środek; `offsetYRatio`
+ * pozwala przesunąć go w dół, np. na dolną część pionowej osi celownika).
+ * Obrót, przechył i zoom działają wokół tego punktu, a pan jest zablokowany
+ * (każde przesunięcie jest korygowane przez `jumpTo`). `null` zdejmuje kotwicę.
  */
 export function setMapAnchor(anchor: MapAnchor | null): void {
   const map = getRawMap();
@@ -215,7 +222,13 @@ export function setMapAnchor(anchor: MapAnchor | null): void {
     }
   }
   anchorHandler = null;
-  anchorTarget = anchor ? { lat: anchor.lat, lon: anchor.lon } : null;
+  anchorTarget = anchor
+    ? {
+        lat: anchor.lat,
+        lon: anchor.lon,
+        offsetYRatio: anchor.offsetYRatio ?? 0,
+      }
+    : null;
   if (!map) return;
   if (!anchorTarget) {
     map.dragPan?.enable();
@@ -224,25 +237,57 @@ export function setMapAnchor(anchor: MapAnchor | null): void {
   map.dragPan?.disable();
 
   const target = anchorTarget;
-  const enforce = () => {
-    if (anchorEnforcing || anchorTarget !== target) return;
+  const applyAnchor = () => {
+    const canvas = map.getCanvas();
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    if (width < 4 || height < 4) return;
+
+    // Najpierw ustaw środek blisko kotwicy (stabilny start także z daleka,
+    // np. gdy lokalizacja użytkownika jest poza bieżącym widokiem).
     const c = map.getCenter();
     if (
-      Math.abs(c.lat - target.lat) < 1e-10 &&
-      Math.abs(c.lng - target.lon) < 1e-10
+      Math.abs(c.lat - target.lat) > 0.5 ||
+      Math.abs(c.lng - target.lon) > 0.5
     ) {
-      return;
+      map.jumpTo({ center: [target.lon, target.lat] });
     }
+
+    const desiredX = width / 2;
+    const desiredY = height / 2 + (target.offsetYRatio ?? 0) * height;
+
+    // Dosuwa środek kamery tak, aby kotwica trafiła w żądany punkt ekranu
+    // (unproject uwzględnia obrót, przechył i zoom, więc korekta działa w 3D).
+    for (let i = 0; i < 4; i++) {
+      const p = map.project([target.lon, target.lat]);
+      const dx = desiredX - p.x;
+      const dy = desiredY - p.y;
+      if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) break;
+      const next = map.unproject([width / 2 - dx, height / 2 - dy]);
+      if (!Number.isFinite(next.lat) || !Number.isFinite(next.lng)) break;
+      map.jumpTo({ center: [next.lng, next.lat] });
+    }
+  };
+
+  // Pierwsze ustawienie kotwicy przed podpięciem nasłuchu (bez pętli zdarzeń).
+  anchorEnforcing = true;
+  try {
+    applyAnchor();
+  } finally {
+    anchorEnforcing = false;
+  }
+
+  const enforce = () => {
+    if (anchorEnforcing || anchorTarget !== target) return;
     anchorEnforcing = true;
     try {
-      map.jumpTo({ center: [target.lon, target.lat] });
+      applyAnchor();
     } finally {
       anchorEnforcing = false;
     }
   };
   anchorHandler = enforce;
   map.on('move', enforce);
-  enforce();
 }
 
 export function queryElevationAt(lat: number, lon: number): number | null {
