@@ -7,6 +7,7 @@ import { drawModule } from './draw';
 import { ballisticModule } from './ballistic';
 import { uplinkModule } from './uplink';
 import { settingsModule } from './settings';
+import { devModule } from './dev';
 
 /**
  * Jedyny punkt rejestracji modułów. Dodanie/odjęcie modułu = zmiana tej listy,
@@ -21,6 +22,7 @@ export const modules: SalvaModule[] = [
   drawModule,
   uplinkModule,
   settingsModule,
+  devModule,
 ].sort((a, b) => a.order - b.order);
 
 export const railModules: SalvaModule[] = modules.filter(

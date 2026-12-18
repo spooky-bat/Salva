@@ -1,9 +1,23 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.6.1
+Aktualna wersja: 0.7.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.7.0] — 2026-12-18
+
+### Dodano
+- Kategoria **Deweloperskie** w Ustawieniach (wzorem opcji deweloperskich Horyzontu z menu Sys):
+  - przełącznik „Numery slotów paska bocznego” — pokazuje kody `S01..SNN` przy ikonach lewego paska modułów (kolejność w rejestrze),
+  - przełącznik „Podgląd menu kontekstowego” — wyświetla na mapie pierścieniowe menu podglądowe ze slotami `W1·x` (kategorie) i `W2·x.y` (opcje),
+  - wybór kształtu menu pierścieniowego: **Koła / Heksagon / Wycinki** (domyślnie wycinki koła).
+- Moduł `src/modules/dev/` z podglądem menu pierścieniowego wzorowanym na `MobileRadialContextMenu` z Horyzontu: 6 kategorii × 4 opcje w kolorach kategorii, aktywna ścieżka w górnym pasku, wycinki łukowe / heksagony / koła z promieniami, podświetlenie ścieżki, przycisk zamknięcia w środku, zamykanie klawiszem Esc i kliknięciem tła; wybór opcji pokazuje lokalny komunikat (bez akcji na mapie).
+- Nowe pole manifestu modułu `RootOverlay` (nakładka renderowana nad szufladą, pod lewym paskiem) oraz wspólny kontrakt `src/lib/contracts/dev.ts` (stan ulotny, niezapisywany).
+
+### Zmieniono
+- `LeftRail` przyjmuje `showSlotIndices` i oznacza przyciski atrybutami `data-rail-slot`.
+- `CHANGELOG.md`, `README.md`, `package.json` zsynchronizowane z wersją `0.7.0`.
 
 ## [0.6.1] — 2026-12-18
 

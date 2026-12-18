@@ -4,11 +4,13 @@ import type { SalvaModule } from '@/lib/modules/types';
 export function LeftRail({
   modules,
   activeId,
+  showSlotIndices = false,
   onSelect,
   onCloseAll,
 }: {
   modules: SalvaModule[];
   activeId: string | null;
+  showSlotIndices?: boolean;
   onSelect: (id: string) => void;
   onCloseAll: () => void;
 }) {
@@ -39,10 +41,11 @@ export function LeftRail({
       </div>
 
       <div className="flex min-h-0 w-full flex-1 flex-col items-center gap-1 overflow-y-auto py-1.5">
-        {modules.map((mod) => {
+        {modules.map((mod, idx) => {
           const active = mod.id === activeId;
           const label = t(mod.titleKey);
           const Icon = mod.icon;
+          const slotCode = `S${String(idx + 1).padStart(2, '0')}`;
           return (
             <button
               key={mod.id}
@@ -52,6 +55,7 @@ export function LeftRail({
               aria-label={label}
               aria-pressed={active}
               data-module-id={mod.id}
+              data-rail-slot={slotCode}
               className={`relative flex h-11 min-h-[44px] w-11 min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-[6px] border transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)] ${
                 active
                   ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-primary-fg)]'
@@ -59,6 +63,15 @@ export function LeftRail({
               }`}
             >
               <Icon className="h-4 w-4 shrink-0" />
+              {showSlotIndices && (
+                <span
+                  aria-hidden="true"
+                  data-rail-slot-badge={slotCode}
+                  className="pointer-events-none absolute bottom-0.5 right-0.5 rounded-[3px] border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-0.5 font-mono text-[8px] leading-tight tabular-nums text-[var(--text-primary)]"
+                >
+                  {slotCode}
+                </span>
+              )}
             </button>
           );
         })}

@@ -12,6 +12,7 @@ Mobilny symulator komputera balistycznego do ćwiczeń MILSIM / ASG / LARP. Dzia
 - Obszar celu: zielone półprzezroczyste koło z przerywaną obwódką i regulowanym promieniem.
 - „Ostrzał”: losuje punkt trafienia wewnątrz koła, rysuje linię od pozycji GPS i liczy odległość, azymut oraz przewyższenie. Bez fizyki toru.
 - Wysyłka: konfiguracja endpointu i nagłówka autoryzacji oraz lokalny dziennik. Protokół GET nie jest jeszcze ustalony — wpisy są na razie tylko lokalne (mock).
+- Opcje deweloperskie (Ustawienia → Deweloperskie): numery slotów lewego paska (`S01..SNN`) oraz podgląd pierścieniowego menu kontekstowego ze slotami `W1`/`W2` w trzech kształtach — koła, heksagon, wycinki koła.
 
 Wszystkie dane zostają na urządzeniu (localStorage). Brak chmury i synchronizacji.
 
@@ -47,7 +48,8 @@ src/
 │  ├─ draw/       # warstwy GeoJSON
 │  ├─ ballistic/  # obszar celu, ostrzał, geometria, historia salw
 │  ├─ uplink/     # konfiguracja i dziennik wysyłki
-│  └─ settings/   # wersja, język, motyw
+│  ├─ settings/   # siatki, ogólne, deweloperskie (wersja, język, motyw)
+│  └─ dev/        # podgląd slotów i pierścieniowego menu kontekstowego
 ├─ lib/           # platforma, i18n, runtime mapy, kontrakty, geometria
 ├─ components/    # shell (rail, szuflada, pasek wskazywania) i UI
 └─ styles/        # tokeny ciemnego motywu

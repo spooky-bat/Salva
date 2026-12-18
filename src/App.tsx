@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { modules, railModules } from '@/modules/registry';
 import { useMapRuntime } from '@/lib/map/runtime';
+import { useDevPrefsStore } from '@/lib/contracts/dev';
 import { LeftRail } from '@/components/LeftRail';
 import { ModuleDrawer } from '@/components/ModuleDrawer';
 import { PickBanner } from '@/components/PickBanner';
@@ -8,11 +9,13 @@ import { PickBanner } from '@/components/PickBanner';
 export default function App() {
   const [activeId, setActiveId] = useState<string | null>(null);
   const picking = useMapRuntime((s) => s.activePickId !== null);
+  const showRailSlots = useDevPrefsStore((s) => s.showRailSlots);
 
   const stageModule = modules.find((m) => m.Stage);
   const Stage = stageModule?.Stage;
   const overlays = modules.filter((m) => m.MapOverlay);
   const huds = modules.filter((m) => m.Hud);
+  const rootOverlays = modules.filter((m) => m.RootOverlay);
   const activeModule = railModules.find((m) => m.id === activeId) ?? null;
 
   return (
@@ -36,6 +39,7 @@ export default function App() {
       <LeftRail
         modules={railModules}
         activeId={activeModule?.id ?? null}
+        showSlotIndices={showRailSlots}
         onSelect={(id) =>
           setActiveId((prev) => (prev === id ? null : id))
         }
@@ -51,6 +55,12 @@ export default function App() {
       )}
 
       <PickBanner />
+
+      {/* Nakładki shellowe modułów (nad szufladą, pod lewym paskiem) */}
+      {rootOverlays.map((mod) => {
+        const Overlay = mod.RootOverlay;
+        return Overlay ? <Overlay key={mod.id} /> : null;
+      })}
     </div>
   );
 }

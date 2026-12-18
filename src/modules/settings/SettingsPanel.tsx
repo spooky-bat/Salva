@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Grid3X3, Settings2, type LucideIcon } from 'lucide-react';
+import { Grid3X3, Settings2, Wrench, type LucideIcon } from 'lucide-react';
 import { useI18n, type MessageKey } from '@/lib/i18n';
 import { cn } from '@/lib/cn';
 import { GridSettingsCategory } from './GridSettingsCategory';
 import { GeneralSettingsCategory } from './GeneralSettingsCategory';
+import { DevSettingsCategory } from './DevSettingsCategory';
 
-type CategoryId = 'grids' | 'general';
+type CategoryId = 'grids' | 'general' | 'dev';
 
 const CATEGORIES: Array<{
   id: CategoryId;
@@ -14,6 +15,7 @@ const CATEGORIES: Array<{
 }> = [
   { id: 'grids', labelKey: 'settings.category.grids', Icon: Grid3X3 },
   { id: 'general', labelKey: 'settings.category.general', Icon: Settings2 },
+  { id: 'dev', labelKey: 'settings.category.dev', Icon: Wrench },
 ];
 
 export function SettingsPanel() {
@@ -62,8 +64,10 @@ export function SettingsPanel() {
       >
         {category === 'grids' ? (
           <GridSettingsCategory />
-        ) : (
+        ) : category === 'general' ? (
           <GeneralSettingsCategory />
+        ) : (
+          <DevSettingsCategory />
         )}
       </div>
     </>
