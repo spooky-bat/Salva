@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.27.0
+Aktualna wersja: 0.27.1
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.27.1] — 2026-12-18 (gałąź `refactor/map-contract`)
+
+### Zmieniono
+- Przycisk „Wyjdź z trybu ostrzału” na mapie przebudowany na styl karty współrzędnych (**flat look**): prostokąt bez zaokrągleń, bez obramowania i bez cienia, ciemne półprzezroczyste tło z delikatnym blur; czerwona ikona X i biały tekst bez zmian, pole dotyku nadal 44 px.
 
 ## [0.27.0] — 2026-12-18 (gałąź `refactor/map-contract`)
 

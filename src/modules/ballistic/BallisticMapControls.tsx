@@ -71,7 +71,7 @@ export function BallisticMapControls() {
           title={t('ballistic.modeExit')}
           aria-label={t('ballistic.modeExit')}
           data-ballistic-exit
-          className="flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[6px] border border-[var(--border-subtle)] bg-[var(--surface-elevated)]/95 px-3 text-xs font-medium text-[var(--text-primary)] shadow-[var(--shadow-popover)] backdrop-blur transition-colors hover:border-[var(--border-hover)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)]"
+          className="flex min-h-[44px] cursor-pointer items-center gap-1.5 border-0 bg-[var(--surface-primary)]/85 px-2.5 text-xs font-medium text-[var(--text-primary)] backdrop-blur-sm transition-colors hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)]"
         >
           <X className="h-4 w-4 shrink-0 text-[var(--status-blocked)]" />
           {t('ballistic.modeExit')}
