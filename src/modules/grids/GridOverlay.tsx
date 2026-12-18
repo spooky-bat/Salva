@@ -196,12 +196,14 @@ export function GridOverlay() {
     update();
     map.on('move', schedule);
     map.on('resize', schedule);
+    map.on('terrain', schedule);
 
     return () => {
       unsubscribe();
       if (raf) cancelAnimationFrame(raf);
       map.off('move', schedule);
       map.off('resize', schedule);
+      map.off('terrain', schedule);
       for (const def of LAYER_DEFS) removeLayerSafe(map, def.id);
       removeSourceSafe(map, SOURCE_WGS84);
       removeSourceSafe(map, SOURCE_UTM);

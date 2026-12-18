@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
-import { Mountain, Navigation } from 'lucide-react';
+import { Mountain } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
 import {
   buildBaseStyle,
@@ -19,12 +19,27 @@ const INITIAL_CENTER: [number, number] = [21.0122, 52.2297];
 const INITIAL_ZOOM = 11;
 const PITCH_3D = 62;
 const BEARING_3D = -20;
+const TERRAIN_EXAGGERATION = 1.15;
 
 export function MapStage() {
   const { t } = useI18n();
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
-  const [is3d, setIs3d] = useState(false);
+  /** Widok 3D = teren włączony (siatki układają się po rzeźbie); 2D = płaska mapa. */
+  const [terrainOn, setTerrainOn] = useState(true);
+  const [tilted, setTilted] = useState(false);
+
+  const applyTerrain = (map: maplibregl.Map, on: boolean) => {
+    try {
+      map.setTerrain(
+        on
+          ? { source: 'terrarium-terrain', exaggeration: TERRAIN_EXAGGERATION }
+          : null
+      );
+    } catch {
+      // Brak DEM — mapa działa dalej jako 2D.
+    }
+  };
 
   useEffect(() => {
     const container = containerRef.current;
@@ -69,11 +84,7 @@ export function MapStage() {
     });
 
     map.on('load', () => {
-      try {
-        map.setTerrain({ source: 'terrarium-terrain', exaggeration: 1.15 });
-      } catch {
-        // Brak DEM — mapa działa dalej jako 2D.
-      }
+      applyTerrain(map, true);
       setMapInstance(map);
       setMapReady(true);
       updateReadout();
@@ -103,11 +114,16 @@ export function MapStage() {
     };
   }, []);
 
-  const handleToggle3d = () => {
+  const handleToggleTilt = () => {
     const map = mapRef.current;
     if (!map) return;
-    const next = !is3d;
-    setIs3d(next);
+    const next = !tilted;
+    // Przechył z płaskiego 2D automatycznie włącza widok 3D (teren).
+    if (next && !terrainOn) {
+      setTerrainOn(true);
+      applyTerrain(map, true);
+    }
+    setTilted(next);
     map.easeTo({
       pitch: next ? PITCH_3D : 0,
       bearing: next ? BEARING_3D : 0,
@@ -115,10 +131,15 @@ export function MapStage() {
     });
   };
 
-  const handleResetNorth = () => {
+  const handleToggleDimension = () => {
     const map = mapRef.current;
     if (!map) return;
-    setIs3d(false);
+    const nextTerrainOn = !terrainOn;
+    setTerrainOn(nextTerrainOn);
+    // Przejście do 2D: bez terenu, prosto z góry i na północ.
+    // Przejście do 3D: teren wraca, widok zostaje z góry (siatki po rzeźbie).
+    setTilted(false);
+    applyTerrain(map, nextTerrainOn);
     map.easeTo({ pitch: 0, bearing: 0, duration: 550 });
   };
 
@@ -131,12 +152,12 @@ export function MapStage() {
       <div className="pointer-events-auto absolute right-3 bottom-16 z-20 flex flex-col gap-2">
         <button
           type="button"
-          onClick={handleToggle3d}
+          onClick={handleToggleTilt}
           title={t('map.pitch3d')}
           aria-label={t('map.pitch3d')}
-          aria-pressed={is3d}
+          aria-pressed={tilted}
           className={`min-w-[44px] min-h-[44px] w-11 h-11 rounded-[6px] border flex items-center justify-center transition-colors cursor-pointer ${
-            is3d
+            tilted
               ? 'bg-[var(--accent-primary)] border-[var(--accent-primary)] text-[var(--accent-primary-fg)]'
               : 'bg-[var(--surface-elevated)]/90 backdrop-blur border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-hover)]'
           }`}
@@ -145,12 +166,18 @@ export function MapStage() {
         </button>
         <button
           type="button"
-          onClick={handleResetNorth}
-          title={t('map.resetNorth')}
-          aria-label={t('map.resetNorth')}
-          className="min-w-[44px] min-h-[44px] w-11 h-11 rounded-[6px] border bg-[var(--surface-elevated)]/90 backdrop-blur border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-hover)] flex items-center justify-center transition-colors cursor-pointer"
+          onClick={handleToggleDimension}
+          title={terrainOn ? t('map.switchTo2d') : t('map.switchTo3d')}
+          aria-label={terrainOn ? t('map.switchTo2d') : t('map.switchTo3d')}
+          aria-pressed={terrainOn}
+          data-map-mode={terrainOn ? '3d' : '2d'}
+          className={`min-w-[44px] min-h-[44px] w-11 h-11 rounded-[6px] border flex items-center justify-center font-mono text-xs font-semibold leading-none transition-colors cursor-pointer ${
+            terrainOn
+              ? 'bg-[var(--accent-primary)] border-[var(--accent-primary)] text-[var(--accent-primary-fg)]'
+              : 'bg-[var(--surface-elevated)]/90 backdrop-blur border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-hover)]'
+          }`}
         >
-          <Navigation className="w-4 h-4" />
+          {terrainOn ? t('map.mode3dShort') : t('map.mode2dShort')}
         </button>
       </div>
 

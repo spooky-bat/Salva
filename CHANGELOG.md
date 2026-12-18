@@ -1,9 +1,21 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.5.0
+Aktualna wersja: 0.6.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.6.0] — 2026-12-18
+
+### Dodano
+- Przełącznik widoku **2D / 3D** w miejsce przycisku „Północ / płasko” (ikona kursora) w prawym dolnym rogu mapy:
+  - **3D** (domyślnie) — teren Terrarium włączony, siatki i etykiety układają się po rzeźbie terenu; przycisk góry nadal przechyla kamerę (pitch 62°, bearing -20°), a ponowne kliknięcie wraca do widoku z góry nad terenem.
+  - **2D** — teren wyłączony, kamera ustawiona prosto z góry i na północ; siatki i etykiety są proste, nieodkształcone.
+- Przejście z płaskiego 2D przyciskiem góry automatycznie włącza widok 3D (teren) i przechyla kamerę; przejście do 2D z przechylonego 3D zeruje przechył i obrót.
+
+### Zmieniono
+- Moduł `map-core`: stan widoku (`terrainOn`, `tilted`) i sterowanie terenem przez `setTerrain`; nakładka siatek odświeża etykiety także po zdarzeniu `terrain`.
+- i18n: klucze `map.resetNorth` zastąpione opisami przełącznika 2D/3D (`map.switchTo2d`, `map.switchTo3d`, `map.mode2dShort`, `map.mode3dShort`).
 
 ## [0.5.0] — 2026-12-18
 

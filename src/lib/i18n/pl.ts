@@ -18,7 +18,10 @@ export const pl = {
   'map.description': 'Mapa bazowa OSM, teren 3D i siatki współrzędnych.',
   'map.attribution': '© OpenStreetMap · AWS Terrarium',
   'map.pitch3d': 'Przechył 3D',
-  'map.resetNorth': 'Północ / płasko',
+  'map.switchTo2d': 'Przełącz na widok 2D (płaski, bez terenu)',
+  'map.switchTo3d': 'Przełącz na widok 3D (teren)',
+  'map.mode2dShort': '2D',
+  'map.mode3dShort': '3D',
 
   'grids.title': 'Siatki',
   'grids.description': 'Automatyczne siatki MGRS, UTM i WGS84 oraz odczyt współrzędnych.',
