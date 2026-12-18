@@ -32,6 +32,7 @@ import {
 } from '@/lib/map/runtime';
 import { useBallisticStore } from './store';
 import { getFireSupportProfile, isInRange } from './fireSupport';
+import { FlightArcOverlay } from './FlightArcOverlay';
 
 const SOURCE_ID = 'salva-ballistic';
 const FLIGHT_SOURCE_ID = 'salva-ballistic-flight';
@@ -441,5 +442,5 @@ export function BallisticOverlay() {
     };
   }, [map, ready, flight]);
 
-  return null;
+  return <FlightArcOverlay />;
 }

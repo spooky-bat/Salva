@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.19.1
+Aktualna wersja: 0.20.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.20.0] — 2026-12-18 (gałąź `feature/parabola-3d`, prototyp)
+
+### Dodano
+- **Wizualna parabola lotu pocisku na pionowej zasłonie** (`FlightArcOverlay`, SVG nad mapą, bez nowych zależności): wzdłuż osi strzału stoi półprzezroczysta „zasłona” (gradient biało-błękitny), a na niej animowana jest parabola ruchu pocisku — przebyty ślad paraboli (przerywana linia), krótki jasny wiodący odcinek i świecący punkt pocisku. Rysowana wyłącznie do aktualnej pozycji pocisku, więc punkt trafienia pozostaje ukryty do uderzenia. Położenie rzutowane przez `map.project` w każdym kroku animacji, więc zasłona i parabola podążają za ruchem, zoomem, obrotem i przechyłem kamery (widoczna także w widoku 3D). Wysokość łuku skalowana względem długości toru na ekranie (35%, 48–280 px). To iluzja wizualna, nie symulacja balistyki — dotychczasowe zasady lotu, odliczania, blokady strzału i anulowania bez zmian.
 
 ## [0.19.1] — 2026-12-18
 
