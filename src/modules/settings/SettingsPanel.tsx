@@ -1,12 +1,19 @@
 import { useState } from 'react';
-import { Grid3X3, Settings2, Wrench, type LucideIcon } from 'lucide-react';
+import {
+  Grid3X3,
+  Send,
+  Settings2,
+  Wrench,
+  type LucideIcon,
+} from 'lucide-react';
 import { useI18n, type MessageKey } from '@/lib/i18n';
 import { cn } from '@/lib/cn';
 import { GridSettingsCategory } from './GridSettingsCategory';
 import { GeneralSettingsCategory } from './GeneralSettingsCategory';
+import { UplinkSettingsCategory } from './UplinkSettingsCategory';
 import { DevSettingsCategory } from './DevSettingsCategory';
 
-type CategoryId = 'grids' | 'general' | 'dev';
+type CategoryId = 'grids' | 'general' | 'uplink' | 'dev';
 
 const CATEGORIES: Array<{
   id: CategoryId;
@@ -15,6 +22,7 @@ const CATEGORIES: Array<{
 }> = [
   { id: 'grids', labelKey: 'settings.category.grids', Icon: Grid3X3 },
   { id: 'general', labelKey: 'settings.category.general', Icon: Settings2 },
+  { id: 'uplink', labelKey: 'settings.category.uplink', Icon: Send },
   { id: 'dev', labelKey: 'settings.category.dev', Icon: Wrench },
 ];
 
@@ -66,6 +74,8 @@ export function SettingsPanel() {
           <GridSettingsCategory />
         ) : category === 'general' ? (
           <GeneralSettingsCategory />
+        ) : category === 'uplink' ? (
+          <UplinkSettingsCategory />
         ) : (
           <DevSettingsCategory />
         )}

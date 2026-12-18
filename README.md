@@ -11,7 +11,7 @@ Mobilny symulator komputera balistycznego do ćwiczeń MILSIM / ASG / LARP. Dzia
 - Warstwy GeoJSON: zapis lokalny, podgląd, usuwanie, eksport pliku `.geojson`.
 - Obszar celu: zielone półprzezroczyste koło z przerywaną obwódką i regulowanym promieniem.
 - „Ostrzał”: losuje punkt trafienia wewnątrz koła, rysuje linię od pozycji GPS i liczy odległość, azymut oraz przewyższenie. Bez fizyki toru.
-- Wysyłka: konfiguracja endpointu i nagłówka autoryzacji oraz lokalny dziennik. Protokół GET nie jest jeszcze ustalony — wpisy są na razie tylko lokalne (mock).
+- Wysyłka (Ustawienia → Wysyłka): konfiguracja endpointu i nagłówka autoryzacji oraz lokalny dziennik. Protokół GET nie jest jeszcze ustalony — wpisy są na razie tylko lokalne (mock).
 - Opcje deweloperskie (Ustawienia → Deweloperskie): numery slotów lewego paska (`S01..SNN`), numery slotów menu kontekstowego (`W1`/`W2`) oraz podgląd menu na środku ekranu.
 - Menu kontekstowe (prawy przycisk myszy na mapie lub obiekcie mapowym): dwupierścieniowe menu w kształcie wycinków koła — 6 kategorii i po 4 opcje, wybór opcji pokazuje lokalny komunikat (akcje do podpięcia później).
 
@@ -48,8 +48,7 @@ src/
 │  ├─ tools/      # pomiar, kątomierz, znaczniki
 │  ├─ draw/       # warstwy GeoJSON
 │  ├─ ballistic/  # obszar celu, ostrzał, geometria, historia salw
-│  ├─ uplink/     # konfiguracja i dziennik wysyłki
-│  ├─ settings/   # siatki, ogólne, deweloperskie (wersja, język, motyw)
+│  ├─ settings/   # siatki, ogólne, wysyłka, deweloperskie (wersja, język, motyw)
 │  └─ (menu kontekstowe: src/components/RadialContextMenu.tsx + src/lib/contracts/contextMenu.ts)
 ├─ lib/           # platforma, i18n, runtime mapy, kontrakty, geometria
 ├─ components/    # shell (rail, szuflada, pasek wskazywania) i UI

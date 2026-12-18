@@ -1,9 +1,17 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.8.2
+Aktualna wersja: 0.9.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.9.0] — 2026-12-18
+
+### Zmieniono
+- Moduł **Wysyłka (GET)** przeniesiony z lewego paska modułów do Ustawień jako nowa boczna zakładka **„Wysyłka”** (ikona samolocika, obok Siatki / Ogólne / Deweloperskie).
+- Ekran wysyłki przerobiony na płaską listę wierszy oddzielonych pojedynczą linią (pola endpointu i nagłówka, zapis, dziennik wysyłek bez kart); układ i logika zapisu pozostały bez zmian.
+- Usunięto moduł `src/modules/uplink/` z rejestru; kontrakt `src/lib/contracts/uplink.ts` i port `UplinkPort` bez zmian.
+- Lewy pasek ma teraz 5 slotów: `S01` ballistic, `S02` location, `S03` tools, `S04` draw, `S05` settings.
 
 ## [0.8.2] — 2026-12-18
 

@@ -123,7 +123,6 @@ export const pl = {
   'draw.kind.polygon': 'Obszar',
   'draw.kind.other': 'Obiekt',
 
-  'uplink.title': 'Wysyłka (GET)',
   'uplink.description':
     'Konfiguracja endpointu i nagłówka autoryzacji. Protokół ramki GET nie jest jeszcze ustalony — wysyłka działa jako lokalny mock, gotowy do podmiany adaptera.',
   'uplink.endpoint': 'Adres endpointu (URL)',
@@ -146,6 +145,7 @@ export const pl = {
   'settings.categoriesLabel': 'Kategorie ustawień',
   'settings.category.grids': 'Siatki',
   'settings.category.general': 'Ogólne',
+  'settings.category.uplink': 'Wysyłka',
   'settings.category.dev': 'Deweloperskie',
   'settings.version': 'Wersja aplikacji',
   'settings.language': 'Język',
