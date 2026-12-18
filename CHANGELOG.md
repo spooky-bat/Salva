@@ -1,9 +1,15 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.18.1
+Aktualna wersja: 0.18.2
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.18.2] — 2026-12-18
+
+### Zmieniono
+- Ręczne wskazywanie pozycji (mock GPS) — z panelu Ostrzał („Ustaw ręcznie na mapie (mock GPS)”) oraz z opcji deweloperskich — używa teraz tego samego **celownika ekranowego** co oznaczanie celu: tryb `center`, przesuwanie mapy pod celownikiem, zatwierdzenie „Zatwierdź” lub „Anuluj” w pasku wskazywania (`PickBanner`). Po zakończeniu wraca zawieszony trwały celownik Ostrzału (jeśli tryb był aktywny), z nową pozycją i walidacją zasięgu.
+- Zaktualizowane podpowiedzi: „Przesuń mapę, aby ustawić stanowisko w celowniku” (Ostrzał) i „Przesuń mapę, aby ustawić ręczną lokalizację w celowniku” (Deweloperskie).
 
 ## [0.18.1] — 2026-12-18
 

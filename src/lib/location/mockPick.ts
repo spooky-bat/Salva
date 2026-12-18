@@ -1,18 +1,19 @@
 import { useLocationStore } from '@/lib/contracts/location';
-import { clearPickHandler, setPickHandler } from '@/lib/map/runtime';
+import { setPickHandler } from '@/lib/map/runtime';
 
 /**
  * Wspólny tryb wskazania ręcznej lokalizacji (mock GPS) na mapie.
- * Dotknięcie mapy ustawia pozycję w kontrakcie lokalizacji i kończy wskazywanie.
- * Używany z opcji deweloperskich oraz z panelu Ostrzał (brak pozycji GPS).
+ * Używa tego samego celownika ekranowego co oznaczanie celu (tryb `center`):
+ * mapę przesuwa się pod celownikiem, a wybór zatwierdza się w PickBanner
+ * („Zatwierdź”) lub anuluje („Anuluj”). Potwierdzenie obsługuje runtime,
+ * który przywraca ewentualny zawieszony trwały pick (np. Ostrzał).
  */
 export function startMockLocationPick(id: string, hint: string): void {
   setPickHandler(
     id,
     (lat, lon, elevM) => {
       useLocationStore.getState().setMockPosition(lat, lon, elevM);
-      clearPickHandler(id);
     },
-    { hint }
+    { hint, mode: 'center' }
   );
 }
