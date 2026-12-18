@@ -1,6 +1,12 @@
-import { useAppearanceStore } from '@/lib/contracts/appearance';
+import {
+  CROSSHAIR_COLOR_HEX,
+  useAppearanceStore,
+} from '@/lib/contracts/appearance';
 import { useI18n } from '@/lib/i18n';
 import { useMapRuntime } from '@/lib/map/runtime';
+
+/** Cyfry stopni na ciemnym chipie — kontrastowe, gdy celownik jest czarny. */
+const BLACK_LABEL_COLOR = '#f2f2f2';
 
 /** Szerokość widocznego okna skali (px). */
 const SCALE_WIDTH_PX = 260;
@@ -39,6 +45,10 @@ export function AzimuthScale({
 
   // Azymut wskazywany przez górę ekranu = kierunek mapy (bearing) 0..360.
   const azimuth = ((bearing % 360) + 360) % 360;
+  const labelColor =
+    color.toLowerCase() === CROSSHAIR_COLOR_HEX.black
+      ? BLACK_LABEL_COLOR
+      : color;
 
   const ticks: Array<{ x: number; major: boolean; label?: string }> = [];
   const start = Math.ceil((azimuth - HALF_RANGE_DEG) / 5) * 5;
@@ -53,19 +63,19 @@ export function AzimuthScale({
     });
   }
 
-  // Na wąskiej mapie (telefon) skala schodzi pod kartę HUD; na szerokiej
-  // siedzi przy górnej krawędzi, na wysokości linii celownika.
+  // Skala jest obniżona względem górnej krawędzi (żeby nie nachodzić na
+  // górne etykiety siatki); na wąskiej mapie (telefon) schodzi pod kartę HUD.
   const top =
     mapWidth < 720
-      ? 'calc(env(safe-area-inset-top, 0px) + 64px)'
-      : 'calc(env(safe-area-inset-top, 0px) + 8px)';
+      ? 'calc(env(safe-area-inset-top, 0px) + 72px)'
+      : 'calc(env(safe-area-inset-top, 0px) + 22px)';
 
   return (
     <div
       data-azimuth-scale
       data-azimuth={normalizeAzimuth(azimuth)}
       aria-label={t('crosshair.azimuthScale')}
-      className="pointer-events-none absolute left-1/2 h-[46px] w-[260px] max-w-full -translate-x-1/2 select-none overflow-hidden"
+      className="pointer-events-auto absolute left-1/2 z-20 h-[46px] w-[260px] max-w-full -translate-x-1/2 select-none overflow-hidden"
       style={{ top }}
     >
       <div className="absolute left-1/2 top-0 h-[46px] w-[260px] -translate-x-1/2">
@@ -103,28 +113,19 @@ export function AzimuthScale({
               />
             );
           })}
-          {/* Wskaźnik środka = pionowa linia celownika */}
-          <line
-            x1={CENTER_X}
-            y1={BASELINE_Y + 2}
-            x2={CENTER_X}
-            y2={BASELINE_Y - 12}
-            stroke={color}
-            strokeWidth={1.5}
-          />
         </svg>
 
-        {/* Azymuty w stopniach — styl etykiet siatki mapy */}
+        {/* Azymuty w stopniach — styl etykiet siatki mapy; nad linią celownika */}
         {ticks.map((tick) =>
           tick.label ? (
             <span
               key={tick.x}
-              className="absolute top-0 whitespace-nowrap rounded-[2px] px-[3px] font-mono text-[10px] leading-[14px] tabular-nums"
+              className="absolute top-0 z-10 whitespace-nowrap rounded-[2px] px-[3px] font-mono text-[10px] leading-[14px] tabular-nums"
               style={{
                 left: tick.x,
                 transform: 'translateX(-50%)',
-                color,
-                backgroundColor: 'rgba(10, 10, 10, 0.82)',
+                color: labelColor,
+                backgroundColor: 'rgba(10, 10, 10, 0.9)',
               }}
             >
               {tick.label}

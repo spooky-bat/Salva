@@ -1,9 +1,17 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.26.0
+Aktualna wersja: 0.26.1
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.26.1] — 2026-12-18 (gałąź `refactor/map-contract`)
+
+### Poprawiono
+- Skala azymutu: obniżona względem górnej krawędzi mapy (22 px; na wąskiej mapie 72 px), żeby nie nachodzić na górne etykiety siatki.
+- Etykiety skali rysowane są **nad pionową linią celownika** (skala montowana po liniach celownika, własna warstwa `z-20`, nieprzezroczysty chip), a zdublowany wskaźnik środka skali usunięty — zniknął artefakt na przecięciu skali i linii celownika.
+- Gdy celownik ma kolor czarny, **cyfry stopni skali są białe** (`#f2f2f2`); kreski skali pozostają w kolorze celownika. Przy blokadzie poza zasięgiem (celownik czerwony) etykiety są czerwone.
+- Warstwa celownika podniesiona do `z-[25]`, a pasek skali ma `pointer-events-auto` — nie jest już „przeklikiwany” do canvasu mapy (celownik nadal pozostaje `pointer-events-none`, żeby można było przesuwać mapę pod spodem).
 
 ## [0.26.0] — 2026-12-18 (gałąź `refactor/map-contract`)
 

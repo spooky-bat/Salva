@@ -81,10 +81,8 @@ export function CenterPickCrosshair() {
       data-shell="center-pick-crosshair"
       data-crosshair-color={crosshairColor}
       data-crosshair-valid={valid ? 'true' : 'false'}
-      className="pointer-events-none absolute inset-0 z-[15] overflow-hidden"
+      className="pointer-events-none absolute inset-0 z-[25] overflow-hidden"
     >
-      {ready && <AzimuthScale color={color} mapWidth={w} />}
-
       {ready && (
         <div
           key={rejectTick}
@@ -189,6 +187,9 @@ export function CenterPickCrosshair() {
           )}
         </div>
       )}
+
+      {/* Skala azymutu nad liniami celownika (rysowana po nich, własna warstwa) */}
+      {ready && <AzimuthScale color={color} mapWidth={w} />}
     </div>
   );
 }
