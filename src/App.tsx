@@ -1,0 +1,56 @@
+import { useState } from 'react';
+import { modules, railModules } from '@/modules/registry';
+import { useMapRuntime } from '@/lib/map/runtime';
+import { LeftRail } from '@/components/LeftRail';
+import { ModuleDrawer } from '@/components/ModuleDrawer';
+import { PickBanner } from '@/components/PickBanner';
+
+export default function App() {
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const picking = useMapRuntime((s) => s.activePickId !== null);
+
+  const stageModule = modules.find((m) => m.Stage);
+  const Stage = stageModule?.Stage;
+  const overlays = modules.filter((m) => m.MapOverlay);
+  const huds = modules.filter((m) => m.Hud);
+  const activeModule = railModules.find((m) => m.id === activeId) ?? null;
+
+  return (
+    <div className="relative h-dvh w-screen overflow-hidden bg-[var(--canvas-bg)] text-[var(--text-primary)]">
+      {Stage && <Stage />}
+
+      {/* Nakładki mapowe modułów (rysują wyłącznie wewnątrz MapLibre) */}
+      <div className="pointer-events-none absolute inset-0 z-10">
+        {overlays.map((mod) => {
+          const Overlay = mod.MapOverlay;
+          return Overlay ? <Overlay key={mod.id} /> : null;
+        })}
+      </div>
+
+      {/* HUDy modułów */}
+      {huds.map((mod) => {
+        const Hud = mod.Hud;
+        return Hud ? <Hud key={mod.id} /> : null;
+      })}
+
+      <LeftRail
+        modules={railModules}
+        activeId={activeModule?.id ?? null}
+        onSelect={(id) =>
+          setActiveId((prev) => (prev === id ? null : id))
+        }
+        onCloseAll={() => setActiveId(null)}
+      />
+
+      {activeModule && (
+        <ModuleDrawer
+          module={activeModule}
+          hidden={picking}
+          onClose={() => setActiveId(null)}
+        />
+      )}
+
+      <PickBanner />
+    </div>
+  );
+}

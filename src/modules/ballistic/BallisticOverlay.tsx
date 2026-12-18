@@ -1,0 +1,206 @@
+import { useEffect } from 'react';
+import type {
+  Feature,
+  FeatureCollection,
+  LineString,
+  Point,
+  Polygon,
+} from 'geojson';
+import type { LayerSpecification } from 'maplibre-gl';
+import { useLocationStore } from '@/lib/contracts/location';
+import { circleBounds, circlePolygonRing } from '@/lib/geo/geometry';
+import { t } from '@/lib/i18n';
+import {
+  EMPTY_FC,
+  removeLayerSafe,
+  removeSourceSafe,
+  upsertGeoJsonSource,
+} from '@/lib/map/layers';
+import {
+  clearPickHandler,
+  setPickHandler,
+  useMapRuntime,
+} from '@/lib/map/runtime';
+import { useBallisticStore } from './store';
+
+const SOURCE_ID = 'salva-ballistic';
+
+const LAYERS: LayerSpecification[] = [
+  {
+    id: 'salva-ballistic-area-fill',
+    type: 'fill',
+    source: SOURCE_ID,
+    filter: ['==', ['get', 'kind'], 'target-area'],
+    paint: { 'fill-color': '#3fb950', 'fill-opacity': 0.18 },
+  },
+  {
+    id: 'salva-ballistic-area-outline',
+    type: 'line',
+    source: SOURCE_ID,
+    filter: ['==', ['get', 'kind'], 'target-outline'],
+    paint: {
+      'line-color': '#3fb950',
+      'line-opacity': 0.9,
+      'line-width': 1.6,
+      'line-dasharray': [3, 2],
+    },
+  },
+  {
+    id: 'salva-ballistic-shot-line',
+    type: 'line',
+    source: SOURCE_ID,
+    filter: ['==', ['get', 'kind'], 'shot-line'],
+    paint: {
+      'line-color': '#ededed',
+      'line-opacity': 0.9,
+      'line-width': 2,
+      'line-dasharray': [1.6, 1.2],
+    },
+  },
+  {
+    id: 'salva-ballistic-center',
+    type: 'circle',
+    source: SOURCE_ID,
+    filter: ['==', ['get', 'kind'], 'target-center'],
+    paint: {
+      'circle-radius': 4,
+      'circle-color': '#3fb950',
+      'circle-stroke-color': '#0a0a0a',
+      'circle-stroke-width': 1.5,
+    },
+  },
+  {
+    id: 'salva-ballistic-impact',
+    type: 'circle',
+    source: SOURCE_ID,
+    filter: ['==', ['get', 'kind'], 'impact'],
+    paint: {
+      'circle-radius': 6.5,
+      'circle-color': '#f87171',
+      'circle-stroke-color': '#0a0a0a',
+      'circle-stroke-width': 2,
+    },
+  },
+];
+
+export function BallisticOverlay() {
+  const map = useMapRuntime((s) => s.map);
+  const ready = useMapRuntime((s) => s.ready);
+  const pickMode = useBallisticStore((s) => s.pickMode);
+  const target = useBallisticStore((s) => s.target);
+  const radiusM = useBallisticStore((s) => s.radiusM);
+  const latest = useBallisticStore((s) => s.salvos[0] ?? null);
+
+  useEffect(() => {
+    if (!pickMode) {
+      clearPickHandler('ballistic');
+      return;
+    }
+    setPickHandler(
+      'ballistic',
+      (lat, lon) => {
+        useBallisticStore.getState().setTarget({ lat, lon });
+        useBallisticStore.getState().setPickMode(false);
+
+        // Pokaż obszar celu (i stanowisko, jeśli jest bliżej) w jednym widoku.
+        const currentMap = useMapRuntime.getState().map;
+        if (currentMap) {
+          const area = circleBounds(
+            { lat, lon },
+            useBallisticStore.getState().radiusM
+          );
+          const shooter = useLocationStore.getState().position;
+          const west = Math.min(area.west, shooter?.lon ?? area.west);
+          const east = Math.max(area.east, shooter?.lon ?? area.east);
+          const south = Math.min(area.south, shooter?.lat ?? area.south);
+          const north = Math.max(area.north, shooter?.lat ?? area.north);
+          currentMap.fitBounds(
+            [
+              [west, south],
+              [east, north],
+            ],
+            {
+              padding: { top: 88, bottom: 88, left: 80, right: 80 },
+              maxZoom: 17,
+              duration: 650,
+            }
+          );
+        }
+      },
+      {
+        hint: t('ballistic.targetPickActive'),
+        onCancel: () => useBallisticStore.getState().setPickMode(false),
+      }
+    );
+    return () => clearPickHandler('ballistic');
+  }, [pickMode]);
+
+  useEffect(() => {
+    if (!map || !ready) return;
+    upsertGeoJsonSource(map, SOURCE_ID, EMPTY_FC);
+    for (const layer of LAYERS) {
+      if (!map.getLayer(layer.id)) map.addLayer(layer);
+    }
+    return () => {
+      for (const layer of LAYERS) removeLayerSafe(map, layer.id);
+      removeSourceSafe(map, SOURCE_ID);
+    };
+  }, [map, ready]);
+
+  useEffect(() => {
+    if (!map || !ready) return;
+    const features: Array<
+      Feature<Point | LineString | Polygon, { kind: string }>
+    > = [];
+
+    if (target) {
+      const ring = circlePolygonRing(target, radiusM, 64);
+      features.push({
+        type: 'Feature',
+        properties: { kind: 'target-area' },
+        geometry: { type: 'Polygon', coordinates: [ring] },
+      });
+      features.push({
+        type: 'Feature',
+        properties: { kind: 'target-outline' },
+        geometry: { type: 'LineString', coordinates: ring },
+      });
+      features.push({
+        type: 'Feature',
+        properties: { kind: 'target-center' },
+        geometry: {
+          type: 'Point',
+          coordinates: [target.lon, target.lat],
+        },
+      });
+    }
+
+    if (latest) {
+      features.push({
+        type: 'Feature',
+        properties: { kind: 'shot-line' },
+        geometry: {
+          type: 'LineString',
+          coordinates: [
+            [latest.shooter.lon, latest.shooter.lat],
+            [latest.impact.lon, latest.impact.lat],
+          ],
+        },
+      });
+      features.push({
+        type: 'Feature',
+        properties: { kind: 'impact' },
+        geometry: {
+          type: 'Point',
+          coordinates: [latest.impact.lon, latest.impact.lat],
+        },
+      });
+    }
+
+    const fc: FeatureCollection<Point | LineString | Polygon, { kind: string }> =
+      { type: 'FeatureCollection', features };
+    upsertGeoJsonSource(map, SOURCE_ID, fc);
+  }, [map, ready, target, radiusM, latest]);
+
+  return null;
+}

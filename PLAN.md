@@ -1,42 +1,78 @@
 # Salva — PLAN
 
-> Miejsce na plan i specyfikację. Uzupełniane przez użytkownika; agenci dopisują tu ustalenia po każdej decyzji.
-
 ## 1. Cel aplikacji
 
-_(do uzupełnienia — co dokładnie robi komputer balistyczny Salva, jakie ma wejścia/wyjścia i jak współpracuje z serwerem)_
+Salva to prosty, mobilny symulator komputera balistycznego dla ćwiczeń wojskowych / MILSIM / ASG / LARP. Operator na urządzeniu mobilnym:
 
-## 2. Moduły i funkcje
+1. Widzi mapę z siatkami MGRS / UTM / WGS84 i własną pozycją GPS.
+2. Wskazuje na mapie **obszar celu** (początkowo koło: środek + promień).
+3. Uruchamia symulowany ostrzał: aplikacja **losuje punkt trafienia** z obszaru celu.
+4. Rysuje linię od pozycji użytkownika do wylosowanego punktu i pokazuje geometrię (odległość, azymut, przewyższenie).
+5. Wysyła informacje o punkcie (WGS84) zapytaniem GET na skonfigurowany endpoint serwera.
 
-_(do uzupełnienia — lista modułów, panele, kolejność pracy operatora)_
+Drugą częścią systemu (poza tym repo) jest aplikacja mobilna odbierająca zdarzenia z serwera i informująca trafionych.
 
-## 3. Protokół serwera / wysyłka wyniku
+## 2. Ustalenia z użytkownikiem
 
-_(do uzupełnienia — URL, metoda GET, parametry, moment wysłania, uwierzytelnienie, odpowiedź, obsługa błędów/offline)_
+- Mobile-only; jeden docelowy wygląd (ciemny motyw, wzorowany na mobilnym shellu Horyzontu).
+- Stack: **Vite + React + TS + Tailwind v4 + MapLibre GL + Zustand + vite-plugin-pwa** dla instalowalnej PWA.
+- Kod pisany z myślą o późniejszym opakowaniu Capacitorem/Tauri lub przepisaniu na natywny Android (porty platformy, domena w czystym TS).
+- Język: tylko polski, ale wszystkie teksty przez i18n ze słownikiem PL gotowym do tłumaczeń.
+- Wersjonowanie: jedno źródło prawdy w `CHANGELOG.md` (wersja + changelog po polsku), start od `0.1.0`.
+- Zapis tylko lokalny (IndexedDB/localStorage); bez Google Drive i sync.
 
-## 4. Mapa i siatki
+### Mapa
+- MapLibre GL, kafle OSM raster (`tile.openstreetmap.org`), DEM Terrarium + hillshade + terrain 3D, przechył i obrót dotykiem.
+- Siatki **MGRS, UTM, WGS84** widoczne automatycznie od startu (matematyka na wzór `Horyzont/lib/grid/`).
+- PMTiles / offline kafle — późniejszy etap.
+- PWA instalowalna od startu (manifest, ikony, service worker cache shella); kafle mapy na start online.
 
-- MapLibre, tło kafli, 3D/terrain: _(do ustalenia)_
-- Siatki: MGRS, UTM, WGS84 — wzorzec z Horyzontu `lib/grid/`
-- Rysowanie: warstwy GeoJSON
-- Offline / PMTiles: _(do ustalenia)_
+### GPS
+- Pozycja urządzenia pobierana przez `navigator.geolocation.watchPosition` za portem platformy.
+- Wyświetlana jako marker/znacznik pozycji z dokładnością; stanowisko strzelającego = pozycja GPS (z możliwością wskazania ręcznego, jeśli brak GPS).
 
-## 5. Wygląd i shell
+### Narzędzia (minimum)
+- Pomiar odległości, wysokość n.p.m. (z DEM), kątomierz, drobne znaczniki/notatki.
+- Minimalny zapis warstw GeoJSON lokalnie.
 
-- Mobile-only; wzorzec wizualny: mobilny shell Horyzontu (lewy rail, szuflady, panel frame)
-- Tokeny, fonty, motyw, język: _(do ustalenia)_
+### Obszar celu i ostrzał (pierwszy prototyp — bez fizyki)
+- Tap na mapie ustawia środek celu; obszar = **koło** o edytowalnym promieniu (domyślnie np. 100 m).
+- Styl koła: zielone, półprzezroczyste wypełnienie (widać mapę pod spodem) + przerywana obwódka; znacznik środka.
+- Przycisk „Ostrzał” losuje punkt trafienia jednostajnie z wnętrza koła.
+- Rysowana linia od pozycji użytkownika do wylosowanego punktu; odczyt: odległość, azymut, przewyższenie.
+- **Bez symulacji toru parabolicznego** i **bez fizyki** na tym etapie — tylko geometria i losowanie punktu. Docelowo: elipsa rozrzutu (później), liczba pocisków w salwie, animacja/symulacja toru.
 
-## 6. Założenia techniczne
+### Wysyłka (protokół otwarty)
+- Konkretny kształt ramki GET nie jest jeszcze ustalony — serwer i protokół powstaną później (wysyłka w WGS84, dokładny punkt trafienia).
+- Na teraz: port `UplinkPort` + adapter-placeholder z lokalnym logiem oraz panel konfiguracji endpointu/nagłówka w Opcjach. Konkretny adapter GET wpinamy po ustaleniu protokołu.
 
-- Next.js + React + TypeScript + Tailwind v4 + MapLibre GL
-- npm + `package-lock.json`, lokalny git
-- Zapis lokalny (IndexedDB/localStorage), bez Google Drive, bez sync
-- GPS: pobieranie pozycji przez aplikację
-- PWA/offline: _(do ustalenia)_
+## 3. Moduły (samodzielne, `src/modules/<id>/`)
 
-## 7. Status / kamienie milowe
+1. `map-core` — mapa bazowa, OSM, Terrarium/DEM, hillshade, terrain 3D, gesty dotykowe.
+2. `grids` — MGRS / UTM / WGS84: konwersje + nakładka siatek na mapie i odczyt współrzędnych.
+3. `location` — GPS urządzenia (port), marker pozycji, dokładność, stanowisko.
+4. `tools` — pomiar odległości, wysokość n.p.m., kątomierz, znaczniki/notatki.
+5. `draw` — minimalne warstwy GeoJSON (zapis lokalny).
+6. `ballistic` — obszar celu (zielone koło), losowanie punktu, linia do celu, geometria, przycisk „Ostrzał”, log salw.
+7. `uplink` — konfiguracja endpointu/nagłówka, adapter wysyłki (placeholder), log wysyłek.
+8. `settings` — język (PL), informacje o wersji, konfiguracja połączenia.
 
-- [ ] specyfikacja od użytkownika
-- [ ] szkielet repo i aplikacji
-- [ ] mapa + siatki
-- [ ] moduły i protokół wysyłki
+Każdy moduł: `index.ts` z manifestem `SalvaModule` (`id`, `titleKey`, `descriptionKey?`, `icon`, `order`, `rail?`, `Stage?`, `Panel?`, `MapOverlay?`, `Hud?`), własny store, własne komponenty. Rejestr w `src/modules/registry.ts`. Moduły nie importują swojego wnętrza — korzystają wyłącznie z `src/lib/` (kontrakty, porty, i18n, runtime mapy).
+
+## 4. Architektura
+
+- `src/lib/platform/` — porty: `StoragePort`, `GeoPort`, `HttpPort`, `ClockPort` + adaptery webowe.
+- `src/lib/i18n/` — słownik PL (`pl.ts`) i struktura pod kolejne języki.
+- `src/components/` — shell mobilny: boczny rail, szuflada panelu, nagłówek, warstwa mapy, toasty.
+- `src/modules/` — moduły.
+- `CHANGELOG.md` — źródło wersji (Vite `define` wstrzykuje wersję do UI; `package.json` synchronizowany skryptem).
+
+## 5. Kamienie milowe
+
+- [x] Repo + dokumentacja (`AGENTS.md`, `PLAN.md`, `CHANGELOG.md` 0.1.0)
+- [x] Szkielet Vite/React/TS/Tailwind + shell mobilny + instalowalna PWA
+- [x] Mapa + 3D teren + siatki MGRS/UTM/WGS84 + GPS
+- [x] Narzędzia pomiarowe + minimalny GeoJSON
+- [x] Obszar celu (koło) + losowanie punktu + linia + geometria + „Ostrzał” + mock uplink
+- [ ] Adapter GET pod właściwy serwer (po ustaleniu protokołu)
+- [ ] Później: PMTiles/offline, elipsa rozrzutu, salwy, trajektoria

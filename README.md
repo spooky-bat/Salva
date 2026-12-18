@@ -1,0 +1,60 @@
+# Salva
+
+Mobilny symulator komputera balistycznego do ćwiczeń MILSIM / ASG / LARP. Działa jako instalowalna PWA (ciemny motyw, interfejs po polsku).
+
+## Co potrafi
+
+- Mapa MapLibre: OSM, DEM Terrarium, hillshade, teren 3D, przechył i obrót dotykiem.
+- Automatyczne siatki **MGRS / UTM / WGS84** i HUD ze współrzędnymi oraz wysokością.
+- Lokalizacja GPS urządzenia (znacznik + pierścień dokładności).
+- Narzędzia: pomiar odległości i azymutu, odczyty wysokości, znaczniki z etykietą.
+- Warstwy GeoJSON: zapis lokalny, podgląd, usuwanie, eksport pliku `.geojson`.
+- Obszar celu: zielone półprzezroczyste koło z przerywaną obwódką i regulowanym promieniem.
+- „Ostrzał”: losuje punkt trafienia wewnątrz koła, rysuje linię od pozycji GPS i liczy odległość, azymut oraz przewyższenie. Bez fizyki toru.
+- Wysyłka: konfiguracja endpointu i nagłówka autoryzacji oraz lokalny dziennik. Protokół GET nie jest jeszcze ustalony — wpisy są na razie tylko lokalne (mock).
+
+Wszystkie dane zostają na urządzeniu (localStorage). Brak chmury i synchronizacji.
+
+## Uruchomienie
+
+Wymagania: Node.js + npm.
+
+```bash
+npm install
+npm run dev
+```
+
+Przydatne skrypty:
+
+```bash
+npm run build       # typecheck + build produkcyjny do dist/
+npm run preview     # podgląd builda
+npm run typecheck   # sama kontrola typów
+npm run version:sync # synchronizacja package.json z CHANGELOG.md
+```
+
+PWA najlepiej testować na buildzie z `npm run preview` (na `localhost`). GPS i instalacja PWA wymagają bezpiecznego kontekstu — `localhost` lub HTTPS. Wejście przez `http://<adres-LAN>` w telefonie może zablokować geolokalizację.
+
+## Struktura
+
+```
+src/
+├─ modules/       # samodzielne moduły (manifest, store, UI, logika)
+│  ├─ map-core/   # mapa bazowa, DEM, 3D
+│  ├─ grids/      # MGRS/UTM/WGS84 (matematyka + nakładka + HUD)
+│  ├─ location/   # GPS
+│  ├─ tools/      # pomiar, kątomierz, znaczniki
+│  ├─ draw/       # warstwy GeoJSON
+│  ├─ ballistic/  # obszar celu, ostrzał, geometria, historia salw
+│  ├─ uplink/     # konfiguracja i dziennik wysyłki
+│  └─ settings/   # wersja, język, motyw
+├─ lib/           # platforma, i18n, runtime mapy, kontrakty, geometria
+├─ components/    # shell (rail, szuflada, pasek wskazywania) i UI
+└─ styles/        # tokeny ciemnego motywu
+```
+
+Zasady pracy i wersjonowania: `AGENTS.md`. Plan i specyfikacja: `PLAN.md`. Wersja i historia zmian: `CHANGELOG.md` (jedyne źródło prawdy).
+
+## Wysyłka — co dalej
+
+Protokół ramki GET po stronie serwera nie jest jeszcze ustalony. Miejsce na właściwy adapter to port `UplinkPort` (`src/lib/platform/ports.ts`) z obecnym adapterem-mockiem w `src/lib/platform/web.ts`; punkt trafienia jest już przekazywany w WGS84 (dodatkowo MGRS i znacznik czasu). Po ustaleniu protokołu wystarczy podmienić adapter (np. na wywołanie `platform.http.get`) — moduł ostrzału i dziennik wysyłek zostają bez zmian.

@@ -1,0 +1,68 @@
+import { useI18n } from '@/lib/i18n';
+import type { SalvaModule } from '@/lib/modules/types';
+
+export function LeftRail({
+  modules,
+  activeId,
+  onSelect,
+  onCloseAll,
+}: {
+  modules: SalvaModule[];
+  activeId: string | null;
+  onSelect: (id: string) => void;
+  onCloseAll: () => void;
+}) {
+  const { t } = useI18n();
+
+  return (
+    <nav
+      aria-label={t('rail.ariaLabel')}
+      data-shell="left-rail"
+      className="fixed inset-y-0 left-0 z-40 flex w-[54px] shrink-0 select-none flex-col items-center border-r border-[var(--border-subtle)] bg-[var(--canvas-bg)]"
+      style={{
+        paddingTop: 'env(safe-area-inset-top, 0px)',
+        paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+      }}
+    >
+      <div className="flex w-full shrink-0 flex-col items-center border-b border-[var(--border-subtle)] pb-1.5 pt-1">
+        <button
+          type="button"
+          onClick={onCloseAll}
+          title={t('app.name')}
+          aria-label={t('app.name')}
+          className="flex h-11 min-h-[44px] w-11 min-w-[44px] cursor-pointer items-center justify-center rounded-[6px] border border-transparent transition-colors hover:border-[var(--border-subtle)] hover:bg-[var(--surface-hover)]"
+        >
+          <span className="font-display text-[19px] font-semibold leading-none tracking-[-0.03em] text-[var(--text-primary)]">
+            S
+          </span>
+        </button>
+      </div>
+
+      <div className="flex min-h-0 w-full flex-1 flex-col items-center gap-1 overflow-y-auto py-1.5">
+        {modules.map((mod) => {
+          const active = mod.id === activeId;
+          const label = t(mod.titleKey);
+          const Icon = mod.icon;
+          return (
+            <button
+              key={mod.id}
+              type="button"
+              onClick={() => onSelect(mod.id)}
+              title={label}
+              aria-label={label}
+              aria-pressed={active}
+              data-module-id={mod.id}
+              className={`relative flex h-11 min-h-[44px] w-11 min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-[6px] border transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)] ${
+                active
+                  ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-primary-fg)]'
+                  : 'border-transparent bg-transparent text-[var(--text-muted)] hover:border-[var(--border-subtle)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              <Icon className="h-4 w-4 shrink-0" />
+            </button>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}
