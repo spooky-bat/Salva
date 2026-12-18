@@ -1,25 +1,63 @@
+import { useEffect, useState } from 'react';
 import { useMapRuntime } from '@/lib/map/runtime';
 
 /** Pusty kwadracik w środku celownika (px). */
 const CENTER_GAP_PX = 5;
 /** Grubość ramion krzyżyka (px). */
 const CROSS_STROKE_PX = 5;
-/** Połowa całkowitej szerokości krzyżyka (px) — 44 × 44 px. */
-const CROSS_HALF_PX = 22;
+/**
+ * Całkowity rozmiar krzyżyka (px) — nieparzysty, żeby przy 5-pikselowej luce
+ * i 5-pikselowych ramionach wszystkie krawędzie wypadały na pełnych pikselach:
+ * 20 + 5 + 20 = 45.
+ */
+const CROSS_SIZE_PX = 45;
 /** Długość jednego ramienia krzyżyka (px). */
-const CROSS_ARM_PX = CROSS_HALF_PX - CENTER_GAP_PX / 2;
+const CROSS_ARM_PX = (CROSS_SIZE_PX - CENTER_GAP_PX) / 2;
+
+function useViewportSize() {
+  const [size, setSize] = useState(() => ({
+    w: typeof window !== 'undefined' ? window.innerWidth : 800,
+    h: typeof window !== 'undefined' ? window.innerHeight : 600,
+  }));
+  useEffect(() => {
+    const onResize = () =>
+      setSize({ w: window.innerWidth, h: window.innerHeight });
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+  return size;
+}
 
 /**
  * Statyczny celownik w środku widoku mapy — pokazywany wyłącznie w trybie
  * wskazywania `center` (mapę przesuwa się pod celownikiem).
- * Linie wiodące do krawędzi mapy są włosowe (1 px, czarne). W środku jest
- * krzyżyk 44 × 44 px o ramionach 5 px z pustym kwadracikiem 5 × 5 px.
+ * Linie wiodące do krawędzi mapy są włosowe (1 px, czarne) i mają przerwę
+ * na środkowy kwadracik. Krzyżyk ma 45 × 45 px, ramiona 5 px i pusty
+ * kwadracik 5 × 5 px. Wszystkie pozycje są liczone w pełnych pikselach
+ * (bez połówek) na podstawie rozmiaru okna.
  */
 export function CenterPickCrosshair() {
   const active = useMapRuntime((s) => s.activePickMode === 'center');
+  const { w, h } = useViewportSize();
+
   if (!active) return null;
 
-  const gapOffset = `calc(50% + ${CENTER_GAP_PX / 2}px)`;
+  // Lewy/górny piksel włosowej linii (1 px) dokładnie w środku okna.
+  const cx = Math.floor((w - 1) / 2);
+  const cy = Math.floor((h - 1) / 2);
+
+  // Krzyżyk (45 px, nieparzysty) wyrównany do tego samego środkowego piksela.
+  const half = (CROSS_SIZE_PX - 1) / 2; // 22
+  const boxLeft = cx - half;
+  const boxTop = cy - half;
+  // Położenie ramienia w poprzek osi: (45 − 5) / 2 = 20 (pełny piksel).
+  const armOffset = (CROSS_SIZE_PX - CROSS_STROKE_PX) / 2;
+
+  // Przerwa na środkowy kwadracik 5 × 5 px (pełne piksele).
+  const gapLeft = boxLeft + CROSS_ARM_PX; // cx - 2
+  const gapRight = gapLeft + CENTER_GAP_PX; // cx + 3
+  const gapTop = boxTop + CROSS_ARM_PX;
+  const gapBottom = gapTop + CENTER_GAP_PX;
 
   return (
     <div
@@ -29,43 +67,68 @@ export function CenterPickCrosshair() {
     >
       {/* Włosowe linie wiodące do krawędzi mapy (1 px, czarne), z przerwą na środkowy kwadracik */}
       <div
-        className="absolute top-1/2 h-px -translate-y-1/2 bg-black"
-        style={{ left: 0, right: gapOffset }}
+        style={{ left: 0, top: cy, width: gapLeft, height: 1 }}
+        className="absolute bg-black"
       />
       <div
-        className="absolute top-1/2 h-px -translate-y-1/2 bg-black"
-        style={{ left: gapOffset, right: 0 }}
+        style={{ left: gapRight, top: cy, width: w - gapRight, height: 1 }}
+        className="absolute bg-black"
       />
       <div
-        className="absolute left-1/2 w-px -translate-x-1/2 bg-black"
-        style={{ top: 0, bottom: gapOffset }}
+        style={{ left: cx, top: 0, width: 1, height: gapTop }}
+        className="absolute bg-black"
       />
       <div
-        className="absolute left-1/2 w-px -translate-x-1/2 bg-black"
-        style={{ top: gapOffset, bottom: 0 }}
+        style={{ left: cx, top: gapBottom, width: 1, height: h - gapBottom }}
+        className="absolute bg-black"
       />
 
-      {/* Krzyżyk 44 × 44 px: ramiona 5 px, pusty kwadracik 5 × 5 px */}
+      {/* Krzyżyk 45 × 45 px: ramiona 20 × 5 px, pusty kwadracik 5 × 5 px */}
       <div
         data-crosshair-center
-        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
-        style={{ width: CROSS_HALF_PX * 2, height: CROSS_HALF_PX * 2 }}
+        className="absolute"
+        style={{
+          left: boxLeft,
+          top: boxTop,
+          width: CROSS_SIZE_PX,
+          height: CROSS_SIZE_PX,
+        }}
       >
         <div
-          className="absolute left-0 top-1/2 -translate-y-1/2 bg-black"
-          style={{ height: CROSS_STROKE_PX, width: CROSS_ARM_PX }}
+          className="absolute bg-black"
+          style={{
+            left: 0,
+            top: armOffset,
+            width: CROSS_ARM_PX,
+            height: CROSS_STROKE_PX,
+          }}
         />
         <div
-          className="absolute right-0 top-1/2 -translate-y-1/2 bg-black"
-          style={{ height: CROSS_STROKE_PX, width: CROSS_ARM_PX }}
+          className="absolute bg-black"
+          style={{
+            left: gapRight - boxLeft,
+            top: armOffset,
+            width: CROSS_ARM_PX,
+            height: CROSS_STROKE_PX,
+          }}
         />
         <div
-          className="absolute left-1/2 top-0 -translate-x-1/2 bg-black"
-          style={{ width: CROSS_STROKE_PX, height: CROSS_ARM_PX }}
+          className="absolute bg-black"
+          style={{
+            left: armOffset,
+            top: 0,
+            width: CROSS_STROKE_PX,
+            height: CROSS_ARM_PX,
+          }}
         />
         <div
-          className="absolute bottom-0 left-1/2 -translate-x-1/2 bg-black"
-          style={{ width: CROSS_STROKE_PX, height: CROSS_ARM_PX }}
+          className="absolute bg-black"
+          style={{
+            left: armOffset,
+            top: gapBottom - boxTop,
+            width: CROSS_STROKE_PX,
+            height: CROSS_ARM_PX,
+          }}
         />
       </div>
     </div>

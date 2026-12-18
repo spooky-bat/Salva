@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.11.5
+Aktualna wersja: 0.11.6
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.11.6] — 2026-12-18
+
+### Zmieniono
+- Celownik wskazywania (`CenterPickCrosshair`): geometria wyrównana do pełnych pikseli — krzyżyk 45 × 45 px (zamiast 44 × 44 px, bo przy 5-pikselowej luce dawało to ramiona po 19,5 px), ramiona 20 × 5 px, pusty kwadracik 5 × 5 px, linie wiodące 1 px z przerwą 5 px; pozycje liczone w całych pikselach na podstawie rozmiaru okna (aktualizowane przy resize), bez transformacji i połówek pikseli.
 
 ## [0.11.5] — 2026-12-18
 
