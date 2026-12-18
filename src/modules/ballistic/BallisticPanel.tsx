@@ -16,6 +16,7 @@ import {
   formatElevM,
 } from '@/lib/geo/geometry';
 import { useMapRuntime } from '@/lib/map/runtime';
+import { startMockLocationPick } from '@/lib/location/mockPick';
 import {
   ActionButton,
   Notice,
@@ -77,6 +78,13 @@ export function BallisticPanel() {
         resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       });
     }
+  };
+
+  const handleManualPosition = () => {
+    startMockLocationPick(
+      'ballistic-manual-location',
+      t('ballistic.manualPickHint')
+    );
   };
 
   return (
@@ -210,7 +218,16 @@ export function BallisticPanel() {
             />
           </div>
         ) : (
-          <Notice tone="warn">{t('ballistic.shooterNone')}</Notice>
+          <div className="space-y-2">
+            <Notice tone="warn">{t('ballistic.shooterNone')}</Notice>
+            <ActionButton
+              onClick={handleManualPosition}
+              disabled={!mapReady}
+            >
+              <Crosshair className="h-4 w-4" />
+              {t('ballistic.shooterManual')}
+            </ActionButton>
+          </div>
         )}
       </SectionCard>
 

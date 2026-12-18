@@ -4,10 +4,9 @@ import { openContextMenu } from '@/lib/contracts/contextMenu';
 import { useDevPrefsStore } from '@/lib/contracts/dev';
 import { useLocationStore } from '@/lib/contracts/location';
 import { formatMgrs, formatWgs84 } from '@/lib/geo/coords';
+import { startMockLocationPick } from '@/lib/location/mockPick';
 import {
-  clearPickHandler,
   queryElevation,
-  setPickHandler,
   useMapRuntime,
 } from '@/lib/map/runtime';
 import { ReadoutRow } from '@/components/ui';
@@ -38,14 +37,7 @@ export function DevSettingsCategory() {
   };
 
   const startMockPick = () => {
-    setPickHandler(
-      MOCK_PICK_ID,
-      (lat, lon, elevM) => {
-        useLocationStore.getState().setMockPosition(lat, lon, elevM);
-        clearPickHandler(MOCK_PICK_ID);
-      },
-      { hint: t('dev.mockPickHint') }
-    );
+    startMockLocationPick(MOCK_PICK_ID, t('dev.mockPickHint'));
   };
 
   const handleMockToggle = (next: boolean) => {

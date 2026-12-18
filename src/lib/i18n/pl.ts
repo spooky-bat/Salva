@@ -75,6 +75,8 @@ export const pl = {
   'ballistic.radiusUnit': 'm',
   'ballistic.shooterSection': 'Stanowisko (GPS)',
   'ballistic.shooterNone': 'Brak pozycji GPS — włącz lokalizację.',
+  'ballistic.shooterManual': 'Ustaw ręcznie na mapie (mock GPS)',
+  'ballistic.manualPickHint': 'Dotknij mapy, aby ustawić stanowisko ręcznie',
   'ballistic.fire': 'Ostrzał',
   'ballistic.fireHint': 'Wymagany cel i pozycja GPS.',
   'ballistic.fireSupportLabel': 'Rodzaj wsparcia ogniowego',

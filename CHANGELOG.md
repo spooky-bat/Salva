@@ -1,9 +1,15 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.14.3
+Aktualna wersja: 0.15.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.15.0] — 2026-12-18
+
+### Dodano
+- Panel Ostrzał → „Stanowisko (GPS)”: przy braku pozycji GPS oprócz komunikatu pojawia się przycisk **„Ustaw ręcznie na mapie (mock GPS)”** — dotknięcie mapy ustawia stanowisko ręcznie (ten sam mechanizm co w opcjach deweloperskich), działa bez internetu i bez działającego GPS; „Anuluj” nic nie zmienia.
+- Wspólny helper `src/lib/location/mockPick.ts` (`startMockLocationPick`) używany zarówno przez opcje deweloperskie, jak i przez panel Ostrzał.
 
 ## [0.14.3] — 2026-12-18
 
