@@ -18,6 +18,13 @@ const HALF_RANGE_DEG = SCALE_WIDTH_PX / 2 / PX_PER_DEGREE;
 const SCALE_HEIGHT_PX = 46;
 const BASELINE_Y = 40;
 const CENTER_X = SCALE_WIDTH_PX / 2;
+const MINOR_TICK_PX = 5;
+const MAJOR_TICK_PX = 9;
+const LABEL_LINE_HEIGHT_PX = 14;
+const LABEL_GAP_PX = 2;
+/** Etykiety tuż nad najdłuższymi kreskami (bez pustej przerwy). */
+const LABEL_TOP_PX =
+  BASELINE_Y - MAJOR_TICK_PX - LABEL_LINE_HEIGHT_PX - LABEL_GAP_PX;
 
 function normalizeAzimuth(deg: number): number {
   return ((Math.round(deg) % 360) + 360) % 360;
@@ -99,7 +106,7 @@ export function AzimuthScale({
           />
           {/* Kreski włosowe co 5°, dłuższe co 10° */}
           {ticks.map((tick) => {
-            const length = tick.major ? 9 : 5;
+            const length = tick.major ? MAJOR_TICK_PX : MINOR_TICK_PX;
             return (
               <line
                 key={tick.x}
@@ -120,8 +127,9 @@ export function AzimuthScale({
           tick.label ? (
             <span
               key={tick.x}
-              className="absolute top-0 z-10 whitespace-nowrap rounded-[2px] px-[3px] font-mono text-[10px] leading-[14px] tabular-nums"
+              className="absolute z-10 whitespace-nowrap rounded-[2px] px-[3px] font-mono text-[10px] leading-[14px] tabular-nums"
               style={{
+                top: LABEL_TOP_PX,
                 left: tick.x,
                 transform: 'translateX(-50%)',
                 color: labelColor,
