@@ -39,6 +39,7 @@ Drugą częścią systemu (poza tym repo) jest aplikacja mobilna odbierająca zd
 - Wskazywanie środka celu: tryb `center` — statyczny celownik w środku widoku, mapę przesuwa się pod spodem, wybór zatwierdza się przyciskiem „Zatwierdź” (dotknięcie mapy nie wybiera celu); pomiar i znaczniki nadal działają przez dotknięcie mapy (tryb `tap`). Obszar = **koło** o edytowalnym promieniu (domyślnie np. 100 m).
 - Styl koła: zielone, półprzezroczyste wypełnienie (widać mapę pod spodem) + przerywana obwódka; znacznik środka.
 - Rodzaj wsparcia ogniowego: przełącznik na górze panelu Ostrzał (pod nagłówkiem) — **moździerz** (domyślnie), **artyleria klasyczna**, **artyleria rakietowa**. Każdy profil w `src/modules/ballistic/fireSupport.ts` ma własny zasięg minimalny, optymalny i maksymalny; odległość liczona jest od stanowiska do środka celu, a ostrzał poza zasięgiem jest blokowany z komunikatem.
+- W trybie celowania rysowany jest **pierścień zasięgu** wokół pozycji własnej (GPS albo ręczna lokalizacja mock): dwie ciemne linie (promień min i max) z półprzezroczystym wypełnieniem pierścienia; zmienia się na żywo z wyborem środka i pozycją, a poza celowaniem znika.
 - Przycisk „Ostrzał” losuje punkt trafienia jednostajnie z wnętrza koła (gdy cel jest w zasięgu wybranego środka).
 - Rysowana linia od pozycji użytkownika do wylosowanego punktu; odczyt: odległość, azymut, przewyższenie.
 - **Bez symulacji toru parabolicznego** i **bez fizyki** na tym etapie — tylko geometria i losowanie punktu. Docelowo: elipsa rozrzutu (później), liczba pocisków w salwie, animacja/symulacja toru.
@@ -61,6 +62,7 @@ Każdy moduł: `index.ts` z manifestem `SalvaModule` (`id`, `titleKey`, `icon`, 
 
 ## 4. Architektura
 
+- `src/lib/location/` — neutralny bootstrap nasłuchu GPS (`startGpsWatch`), niezależny od modułu lokalizacji.
 - `src/lib/platform/` — porty: `StoragePort`, `GeoPort`, `HttpPort`, `UplinkPort`, `ClockPort` + adaptery webowe.
 - `src/lib/i18n/` — słownik PL (`pl.ts`) i struktura pod kolejne języki.
 - `src/components/` — shell mobilny: boczny rail, szuflada panelu, pasek wskazywania, celownik środkowy, menu kontekstowe (wycinki koła), wspólne UI.

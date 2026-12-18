@@ -22,10 +22,42 @@ import {
   useMapRuntime,
 } from '@/lib/map/runtime';
 import { useBallisticStore } from './store';
+import { getFireSupportProfile } from './fireSupport';
 
 const SOURCE_ID = 'salva-ballistic';
+const RANGE_OUTER_STEPS = 128;
+const RANGE_INNER_STEPS = 96;
 
 const LAYERS: LayerSpecification[] = [
+  {
+    id: 'salva-ballistic-range-fill',
+    type: 'fill',
+    source: SOURCE_ID,
+    filter: ['==', ['get', 'kind'], 'range-fill'],
+    paint: { 'fill-color': '#0a0a0a', 'fill-opacity': 0.22 },
+  },
+  {
+    id: 'salva-ballistic-range-outer',
+    type: 'line',
+    source: SOURCE_ID,
+    filter: ['==', ['get', 'kind'], 'range-outer'],
+    paint: {
+      'line-color': '#000000',
+      'line-opacity': 0.9,
+      'line-width': 2,
+    },
+  },
+  {
+    id: 'salva-ballistic-range-inner',
+    type: 'line',
+    source: SOURCE_ID,
+    filter: ['==', ['get', 'kind'], 'range-inner'],
+    paint: {
+      'line-color': '#000000',
+      'line-opacity': 0.9,
+      'line-width': 2,
+    },
+  },
   {
     id: 'salva-ballistic-area-fill',
     type: 'fill',
@@ -89,7 +121,9 @@ export function BallisticOverlay() {
   const pickMode = useBallisticStore((s) => s.pickMode);
   const target = useBallisticStore((s) => s.target);
   const radiusM = useBallisticStore((s) => s.radiusM);
+  const fireSupport = useBallisticStore((s) => s.fireSupport);
   const latest = useBallisticStore((s) => s.salvos[0] ?? null);
+  const position = useLocationStore((s) => s.position);
 
   useEffect(() => {
     if (!pickMode) {
@@ -154,6 +188,41 @@ export function BallisticOverlay() {
       Feature<Point | LineString | Polygon, { kind: string }>
     > = [];
 
+    // Pierścień zasięgu w trybie celowania: centrum = pozycja własna z kontraktu
+    // lokalizacji (GPS albo ręczna lokalizacja mock). Promienie z profilu
+    // wybranego środka ogniowego.
+    if (pickMode && position) {
+      const profile = getFireSupportProfile(fireSupport);
+      const outer = circlePolygonRing(
+        position,
+        profile.maxRangeM,
+        RANGE_OUTER_STEPS
+      );
+      const inner = circlePolygonRing(
+        position,
+        profile.minRangeM,
+        RANGE_INNER_STEPS
+      );
+      features.push({
+        type: 'Feature',
+        properties: { kind: 'range-fill' },
+        geometry: {
+          type: 'Polygon',
+          coordinates: [outer, [...inner].reverse()],
+        },
+      });
+      features.push({
+        type: 'Feature',
+        properties: { kind: 'range-outer' },
+        geometry: { type: 'LineString', coordinates: outer },
+      });
+      features.push({
+        type: 'Feature',
+        properties: { kind: 'range-inner' },
+        geometry: { type: 'LineString', coordinates: inner },
+      });
+    }
+
     if (target) {
       const ring = circlePolygonRing(target, radiusM, 64);
       features.push({
@@ -201,7 +270,7 @@ export function BallisticOverlay() {
     const fc: FeatureCollection<Point | LineString | Polygon, { kind: string }> =
       { type: 'FeatureCollection', features };
     upsertGeoJsonSource(map, SOURCE_ID, fc);
-  }, [map, ready, target, radiusM, latest]);
+  }, [map, ready, target, radiusM, latest, pickMode, position, fireSupport]);
 
   return null;
 }

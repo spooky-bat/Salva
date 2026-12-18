@@ -10,7 +10,6 @@ import {
   upsertGeoJsonSource,
 } from '@/lib/map/layers';
 import { useMapRuntime } from '@/lib/map/runtime';
-import { platform } from '@/lib/platform';
 
 const SOURCE_ID = 'salva-location';
 
@@ -43,25 +42,10 @@ const LAYERS: LayerSpecification[] = [
 export function LocationOverlay() {
   const map = useMapRuntime((s) => s.map);
   const ready = useMapRuntime((s) => s.ready);
-  const enabled = useLocationStore((s) => s.enabled);
   const position = useLocationStore((s) => s.position);
 
-  // Nasłuch GPS przez port platformy (web teraz, natywny adapter później).
-  useEffect(() => {
-    const store = useLocationStore.getState();
-    if (!enabled) {
-      store.markOff();
-      return;
-    }
-    store.markConnecting();
-    const stop = platform.geo.watch(
-      (fix) => useLocationStore.getState().applyFix(fix),
-      (reason) => useLocationStore.getState().applyError(reason)
-    );
-    return () => {
-      stop();
-    };
-  }, [enabled]);
+  // Nasłuch GPS jest uruchamiany neutralnie w shellu (`startGpsWatch`),
+  // niezależnie od tego, czy moduł lokalizacji jest włączony.
 
   useEffect(() => {
     if (!map || !ready) return;

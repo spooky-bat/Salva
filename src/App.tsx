@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { modules, railModules } from '@/modules/registry';
 import { useMapRuntime } from '@/lib/map/runtime';
 import { useDevPrefsStore } from '@/lib/contracts/dev';
+import { startGpsWatch } from '@/lib/location/gpsWatch';
 import { LeftRail } from '@/components/LeftRail';
 import { ModuleDrawer } from '@/components/ModuleDrawer';
 import { PickBanner } from '@/components/PickBanner';
@@ -12,6 +13,9 @@ export default function App() {
   const [activeId, setActiveId] = useState<string | null>(null);
   const picking = useMapRuntime((s) => s.activePickId !== null);
   const showRailSlots = useDevPrefsStore((s) => s.showRailSlots);
+
+  // Nasłuch GPS działa niezależnie od modułu lokalizacji i jego UI.
+  useEffect(() => startGpsWatch(), []);
 
   const stageModule = modules.find((m) => m.Stage);
   const Stage = stageModule?.Stage;

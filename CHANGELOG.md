@@ -1,9 +1,18 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.13.0
+Aktualna wersja: 0.14.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.14.0] — 2026-12-18
+
+### Dodano
+- **Pierścień zasięgu w trybie celowania** (nakładka modułu ostrzału): wokół pozycji własnej rysowane są dwa okręgi wyznaczone przez profil wybranego środka ogniowego (promień wewnętrzny = zasięg minimalny, zewnętrzny = maksymalny) — dwie ciemne linie (`#000000`) oraz półprzezroczyste wypełnienie samego pierścienia (`#0a0a0a`, 22%), bez wypełniania środka poniżej minimalnego zasięgu.
+- Centrum pierścienia pochodzi z kontraktu lokalizacji (`useLocationStore.position`): działa zarówno dla GPS, jak i dla ręcznej lokalizacji (mock GPS) — również gdy GPS jest wyłączony lub zwraca błąd. Pierścień aktualizuje się na żywo przy zmianie pozycji i środka ogniowego (moździerz 100 m–7 km, artyleria 1–24 km, rakiety 3–40 km), a poza trybem celowania znika.
+
+### Zmieniono
+- Nasłuch GPS przeniesiony z modułu lokalizacji do neutralnego bootstrapu `src/lib/location/gpsWatch.ts` uruchamianego w shellu (`App`); moduł lokalizacji odpowiada już tylko za panel i znacznik na mapie, więc jego wyłączenie nie zatrzymuje pobierania pozycji GPS, a mock GPS działa niezależnie od GPS i modułu lokalizacji.
 
 ## [0.13.0] — 2026-12-18
 
