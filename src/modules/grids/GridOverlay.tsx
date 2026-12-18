@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import type { LayerSpecification } from 'maplibre-gl';
 import {
   EMPTY_FC,
@@ -12,7 +12,12 @@ import {
   useGridPrefsStore,
   type GridPrefs,
 } from '@/lib/contracts/grids';
-import { buildGrids } from './gridMath';
+import { buildViewportGrid } from './viewportGrid';
+import type {
+  GridEdgeTick,
+  GridSquareLabel,
+  GridSystemId,
+} from './types';
 
 const SOURCE_WGS84 = 'salva-grid-wgs84';
 const SOURCE_UTM = 'salva-grid-utm';
@@ -21,35 +26,55 @@ const SOURCE_MGRS = 'salva-grid-mgrs';
 interface GridLayerDef {
   id: string;
   source: string;
-  /** Mnożnik krycia względem bazowego 0.46 (jak w Horyzoncie). */
-  opacityFactor: number;
-  dash?: number[];
 }
 
 const LAYER_DEFS: GridLayerDef[] = [
-  {
-    id: 'salva-grid-wgs84-line',
-    source: SOURCE_WGS84,
-    opacityFactor: 0.7,
-  },
-  {
-    id: 'salva-grid-utm-line',
-    source: SOURCE_UTM,
-    opacityFactor: 1,
-  },
-  {
-    id: 'salva-grid-mgrs-line',
-    source: SOURCE_MGRS,
-    opacityFactor: 1,
-    dash: [4, 4],
-  },
+  { id: 'salva-grid-wgs84-line', source: SOURCE_WGS84 },
+  { id: 'salva-grid-utm-line', source: SOURCE_UTM },
+  { id: 'salva-grid-mgrs-line', source: SOURCE_MGRS },
 ];
 
-const BASE_OPACITY = 0.46;
-
-function lineOpacity(def: GridLayerDef, factor: number): number {
-  return Number((BASE_OPACITY * factor * def.opacityFactor).toFixed(3));
+interface GridLabelState {
+  system: GridSystemId;
+  edgeTicks: GridEdgeTick[];
+  squareLabels: GridSquareLabel[];
 }
+
+function opacityFactorByKind(
+  kind: string | undefined
+): number {
+  if (kind === 'gzd') return 0.92;
+  if (kind === 'major') return 0.82;
+  return 0.46;
+}
+
+function widthByKind(kind: string | undefined): number {
+  if (kind === 'gzd') return 2;
+  if (kind === 'major') return 1.5;
+  return 1;
+}
+
+function lineOpacityExpr(factor: number): unknown[] {
+  return [
+    'match',
+    ['get', 'kind'],
+    'gzd',
+    Number((opacityFactorByKind('gzd') * factor).toFixed(3)),
+    'major',
+    Number((opacityFactorByKind('major') * factor).toFixed(3)),
+    Number((opacityFactorByKind('minor') * factor).toFixed(3)),
+  ];
+}
+
+const LINE_WIDTH_EXPR = [
+  'match',
+  ['get', 'kind'],
+  'gzd',
+  widthByKind('gzd'),
+  'major',
+  widthByKind('major'),
+  widthByKind('minor'),
+];
 
 function initialLayer(def: GridLayerDef): LayerSpecification {
   const appearance = resolveGridAppearance(useGridPrefsStore.getState());
@@ -59,14 +84,16 @@ function initialLayer(def: GridLayerDef): LayerSpecification {
     source: def.source,
     paint: {
       'line-color': appearance.color,
-      'line-opacity': lineOpacity(def, appearance.factor),
-      'line-width': 1,
-      ...(def.dash ? { 'line-dasharray': def.dash } : {}),
+      'line-opacity': lineOpacityExpr(appearance.factor) as never,
+      'line-width': LINE_WIDTH_EXPR as never,
     },
   };
 }
 
-function applyPaint(map: NonNullable<ReturnType<typeof useMapRuntime.getState>['map']>, prefs: GridPrefs) {
+function applyPaint(
+  map: NonNullable<ReturnType<typeof useMapRuntime.getState>['map']>,
+  prefs: GridPrefs
+) {
   const appearance = resolveGridAppearance(prefs);
   for (const def of LAYER_DEFS) {
     if (!map.getLayer(def.id)) continue;
@@ -74,7 +101,7 @@ function applyPaint(map: NonNullable<ReturnType<typeof useMapRuntime.getState>['
     map.setPaintProperty(
       def.id,
       'line-opacity',
-      lineOpacity(def, appearance.factor)
+      lineOpacityExpr(appearance.factor) as never
     );
   }
 }
@@ -82,6 +109,12 @@ function applyPaint(map: NonNullable<ReturnType<typeof useMapRuntime.getState>['
 export function GridOverlay() {
   const map = useMapRuntime((s) => s.map);
   const ready = useMapRuntime((s) => s.ready);
+  const [labels, setLabels] = useState<GridLabelState | null>(null);
+
+  const system = useGridPrefsStore((s) => s.system);
+  const highlightColor = useGridPrefsStore((s) => s.highlightColor);
+  const brightness = useGridPrefsStore((s) => s.brightness);
+  const autoContrast = useGridPrefsStore((s) => s.autoContrast);
 
   useEffect(() => {
     if (!map || !ready) return;
@@ -110,31 +143,45 @@ export function GridOverlay() {
 
       const b = map.getBounds();
       const c = map.getCenter();
-      const grids = buildGrids(
-        {
+      const canvas = map.getCanvas();
+      const result = buildViewportGrid(prefs.system, {
+        bounds: {
           west: b.getWest(),
-          east: b.getEast(),
           south: b.getSouth(),
+          east: b.getEast(),
           north: b.getNorth(),
         },
-        c.lat,
-        c.lng
-      );
+        zoom: map.getZoom(),
+        centerLat: c.lat,
+        widthPx: canvas.clientWidth || 800,
+        heightPx: canvas.clientHeight || 600,
+        project: (lon, lat) => {
+          const p = map.project([lon, lat]);
+          return { x: p.x, y: p.y };
+        },
+      });
+
       upsertGeoJsonSource(
         map,
         SOURCE_WGS84,
-        prefs.enabled.wgs84 ? grids.wgs84 : EMPTY_FC
+        prefs.system === 'wgs84' ? result.geoJson : EMPTY_FC
       );
       upsertGeoJsonSource(
         map,
         SOURCE_UTM,
-        prefs.enabled.utm ? grids.metric : EMPTY_FC
+        prefs.system === 'utm' ? result.geoJson : EMPTY_FC
       );
       upsertGeoJsonSource(
         map,
         SOURCE_MGRS,
-        prefs.enabled.mgrs ? grids.metric : EMPTY_FC
+        prefs.system === 'mgrs' ? result.geoJson : EMPTY_FC
       );
+
+      setLabels({
+        system: prefs.system,
+        edgeTicks: result.edgeTicks,
+        squareLabels: result.squareLabels,
+      });
     };
 
     const schedule = () => {
@@ -162,5 +209,76 @@ export function GridOverlay() {
     };
   }, [map, ready]);
 
-  return null;
+  if (!labels || labels.system !== system || !ready) return null;
+
+  const appearance = resolveGridAppearance({
+    highlightColor,
+    brightness,
+    autoContrast,
+  });
+  const labelColor =
+    highlightColor === 'neutral'
+      ? 'var(--text-primary)'
+      : appearance.color;
+  const squareOpacity = Math.max(0.35, appearance.factor);
+  const tickOpacity = Math.max(0.45, appearance.factor);
+
+  return (
+    <div
+      aria-hidden="true"
+      data-grid-labels={system}
+      className="pointer-events-none absolute inset-0 select-none overflow-hidden"
+    >
+      {labels.squareLabels.map((sq) => (
+        <div
+          key={sq.id}
+          data-grid-square-label
+          style={{
+            left: `${Math.round(sq.xPx)}px`,
+            top: `${Math.round(sq.yPx)}px`,
+            transform: 'translate(-50%, -50%)',
+            opacity: squareOpacity,
+            color: labelColor,
+          }}
+          className={`absolute rounded-[4px] border border-[var(--border-subtle)] bg-[var(--surface-elevated)]/80 px-1.5 py-0.5 font-mono tabular-nums tracking-wider ${
+            sq.kind === 'gzd'
+              ? 'text-[11px] font-semibold'
+              : 'text-[10px] font-medium'
+          }`}
+        >
+          {sq.label}
+        </div>
+      ))}
+
+      {labels.edgeTicks.map((tick) => {
+        const isTop = tick.side === 'top';
+        const isBottom = tick.side === 'bottom';
+        const isLeft = tick.side === 'left';
+        const posStyle: React.CSSProperties = isTop
+          ? { left: `${Math.round(tick.posPx)}px`, top: '4px', transform: 'translateX(-50%)' }
+          : isBottom
+            ? { left: `${Math.round(tick.posPx)}px`, bottom: '4px', transform: 'translateX(-50%)' }
+            : isLeft
+              ? { left: '58px', top: `${Math.round(tick.posPx)}px`, transform: 'translateY(-50%)' }
+              : { right: '4px', top: `${Math.round(tick.posPx)}px`, transform: 'translateY(-50%)' };
+
+        return (
+          <div
+            key={tick.id}
+            data-grid-edge-label={tick.side}
+            style={{
+              ...posStyle,
+              opacity: tickOpacity,
+              color: labelColor,
+            }}
+            className={`absolute rounded-[4px] border border-[var(--border-subtle)] bg-[var(--surface-elevated)]/90 px-1 py-0.5 font-mono text-[10px] leading-none tabular-nums shadow-xs ${
+              tick.kind === 'major' ? 'font-semibold' : 'font-normal'
+            }`}
+          >
+            {tick.label}
+          </div>
+        );
+      })}
+    </div>
+  );
 }

@@ -29,9 +29,15 @@ export const GRID_HIGHLIGHT_SWATCH: Record<GridHighlightColorId, string> = {
 };
 
 export interface GridPrefs {
-  enabled: Record<GridSystemId, boolean>;
+  /** Na raz rysowana jest tylko jedna siatka. */
+  system: GridSystemId;
   highlightColor: GridHighlightColorId;
   brightness: GridBrightnessLevel;
+  /**
+   * Zarezerwowane pod przyszłą jasną mapę: automatycznie dobiera jasność
+   * (i docelowo wariant koloru) do tła mapy. W tym momencie nie ma przełącznika
+   * w UI, bo aplikacja ma wyłącznie ciemną mapę.
+   */
   autoContrast: boolean;
 }
 
@@ -41,14 +47,19 @@ export interface GridAppearance {
   factor: number;
 }
 
-const STORAGE_KEY = 'salva.grids.prefs.v1';
+const STORAGE_KEY = 'salva.grids.prefs.v2';
+const LEGACY_STORAGE_KEY = 'salva.grids.prefs.v1';
 
 const DEFAULT_PREFS: GridPrefs = {
-  enabled: { mgrs: true, utm: true, wgs84: true },
+  system: 'mgrs',
   highlightColor: 'teal',
   brightness: 50,
   autoContrast: true,
 };
+
+function isSystem(value: unknown): value is GridSystemId {
+  return value === 'mgrs' || value === 'utm' || value === 'wgs84';
+}
 
 function isColor(value: unknown): value is GridHighlightColorId {
   return (
@@ -66,16 +77,8 @@ function isBrightness(value: unknown): value is GridBrightnessLevel {
 function sanitize(raw: unknown): GridPrefs {
   if (!raw || typeof raw !== 'object') return DEFAULT_PREFS;
   const obj = raw as Record<string, unknown>;
-  const en =
-    obj.enabled && typeof obj.enabled === 'object'
-      ? (obj.enabled as Record<string, unknown>)
-      : {};
   return {
-    enabled: {
-      mgrs: typeof en.mgrs === 'boolean' ? en.mgrs : true,
-      utm: typeof en.utm === 'boolean' ? en.utm : true,
-      wgs84: typeof en.wgs84 === 'boolean' ? en.wgs84 : true,
-    },
+    system: isSystem(obj.system) ? obj.system : DEFAULT_PREFS.system,
     highlightColor: isColor(obj.highlightColor)
       ? obj.highlightColor
       : DEFAULT_PREFS.highlightColor,
@@ -87,6 +90,25 @@ function sanitize(raw: unknown): GridPrefs {
         ? obj.autoContrast
         : DEFAULT_PREFS.autoContrast,
   };
+}
+
+/** Stare preferencje v1 miały trzy niezależne przełączniki — wybieramy pierwszą włączoną siatkę. */
+function migrateLegacy(raw: unknown): GridPrefs {
+  if (!raw || typeof raw !== 'object') return DEFAULT_PREFS;
+  const obj = raw as Record<string, unknown>;
+  const en =
+    obj.enabled && typeof obj.enabled === 'object'
+      ? (obj.enabled as Record<string, unknown>)
+      : {};
+  const system = GRID_SYSTEMS.find((id) => en[id] === true) ?? DEFAULT_PREFS.system;
+  return sanitize({ ...obj, system });
+}
+
+function loadInitial(): GridPrefs {
+  const current = loadStored<unknown>(STORAGE_KEY, null);
+  if (current) return sanitize(current);
+  const legacy = loadStored<unknown>(LEGACY_STORAGE_KEY, null);
+  return legacy ? migrateLegacy(legacy) : DEFAULT_PREFS;
 }
 
 /**
@@ -114,37 +136,27 @@ export function resolveGridAppearance(
 }
 
 interface GridPrefsState extends GridPrefs {
-  setGridEnabled: (id: GridSystemId, enabled: boolean) => void;
-  toggleGrid: (id: GridSystemId) => void;
+  setSystem: (system: GridSystemId) => void;
   setHighlightColor: (color: GridHighlightColorId) => void;
   setBrightness: (brightness: GridBrightnessLevel) => void;
   setAutoContrast: (autoContrast: boolean) => void;
 }
 
-function snapshot(state: GridPrefsState): GridPrefs {
-  return {
-    enabled: state.enabled,
+function persist(state: GridPrefsState): void {
+  saveStored(STORAGE_KEY, {
+    system: state.system,
     highlightColor: state.highlightColor,
     brightness: state.brightness,
     autoContrast: state.autoContrast,
-  };
-}
-
-function persist(state: GridPrefsState): void {
-  saveStored(STORAGE_KEY, snapshot(state));
+  });
 }
 
 export const useGridPrefsStore = create<GridPrefsState>((set, get) => ({
-  ...sanitize(loadStored<unknown>(STORAGE_KEY, null)),
+  ...loadInitial(),
 
-  setGridEnabled: (id, enabled) => {
-    set({ enabled: { ...get().enabled, [id]: enabled } });
-    persist(get());
-  },
-
-  toggleGrid: (id) => {
-    const enabled = get().enabled;
-    set({ enabled: { ...enabled, [id]: !enabled[id] } });
+  setSystem: (system) => {
+    if (!isSystem(system)) return;
+    set({ system });
     persist(get());
   },
 

@@ -32,16 +32,12 @@ export function GridHud() {
   const { t } = useI18n();
   const center = useMapRuntime((s) => s.center);
   const elevM = useMapRuntime((s) => s.centerElevM);
-  const enabled = useGridPrefsStore((s) => s.enabled);
+  const system = useGridPrefsStore((s) => s.system);
   const highlightColor = useGridPrefsStore((s) => s.highlightColor);
   const brightness = useGridPrefsStore((s) => s.brightness);
   const autoContrast = useGridPrefsStore((s) => s.autoContrast);
 
   if (!center) return null;
-
-  const hasAnyRow =
-    enabled.mgrs || enabled.utm || enabled.wgs84 || elevM !== null;
-  if (!hasAnyRow) return null;
 
   const { color } = resolveGridAppearance({
     highlightColor,
@@ -57,21 +53,21 @@ export function GridHud() {
         left: '62px',
       }}
     >
-      {enabled.mgrs && (
+      {system === 'mgrs' && (
         <Row
           label={t('grids.mgrs')}
           value={formatMgrs(center.lat, center.lon, 1)}
           color={color}
         />
       )}
-      {enabled.utm && (
+      {system === 'utm' && (
         <Row
           label={t('grids.utm')}
           value={formatUtm(center.lat, center.lon)}
           color={color}
         />
       )}
-      {enabled.wgs84 && (
+      {system === 'wgs84' && (
         <Row
           label={t('grids.wgs84')}
           value={formatWgs84(center.lat, center.lon, 5)}

@@ -1,9 +1,35 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.3.0
+Aktualna wersja: 0.5.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.5.0] — 2026-12-18
+
+### Dodano
+- Etykiety siatek współrzędnych na mapie, wzorowane na Horyzoncie: każda linia ma etykietę na krawędzi ekranu (góra/dół dla linii wschodzących i południków, lewo/prawo dla linii północnych i równoleżników).
+- MGRS: etykiety krawędziowe z cyframi w obrębie kwadratu 100 km (np. `93`, `94`), etykiety GZD (`34U`) oraz kwadratów 100 km (`34U DV`) przy zoomie taktycznym; linie stref GZD i linie główne wyróżnione grubością.
+- UTM: etykiety easting/northing w pełnych metrach (np. `494000`, `5478000`) oraz etykieta strefy (`34N`).
+- WGS84: etykiety stopni z półkulami (np. `20.92°E`, `49.44°N`) na wszystkich krawędziach.
+- Etykiety dziedziczą kolor podświetlenia siatki i skalę jasności; dla koloru neutralnego używają głównego koloru tekstu.
+
+### Zmieniono
+- Moduł siatek (`src/modules/grids/`): zastąpiono uproszczoną siatkę własnymi portami budowania widoku siatek MGRS/UTM/WGS84 z referencyjnego Horyzontu (geometria ekranowa, strefy GZD/UTM, dobór kroku od zoomu), bez importu kodu z Horyzontu.
+- Wszystkie linie siatek pozostają ciągłe (bez przerywanych obwódek).
+
+## [0.4.0] — 2026-12-18
+
+### Zmieniono
+- Ustawienia → Siatki: usunięto nagłówki sekcji i zbędne podziały w prawej kolumnie — kategorię opisuje lewa kolumna nawigacji.
+- Wybór siatki to jeden rząd trzech przycisków (MGRS / UTM / WGS84); na raz rysowana i pokazywana w HUD jest tylko jedna siatka.
+- Wszystkie siatki rysowane są linią ciągłą (usunięto przerywaną obwódkę MGRS).
+- Kolor podświetlenia i jasność (25/50/75/100%) pozostały jako proste rzędy przycisków; przy automatycznym kontraście pod jasnością nadal widać przeliczenie (np. `100% → 75%`).
+- Ustawienia → Ogólne: usunięto nagłówki sekcji, treść to dwa zwarte karty.
+
+### Zmieniono technicznie
+- Kontrakt siatek (`src/lib/contracts/grids.ts`): `enabled` zastąpione pojedynczym `system`, migracja starych preferencji v1 → v2 (pierwsza włączona siatka).
+- Automatyczny kontrast pozostaje w kontrakcie i logice jasności z myślą o przyszłej jasnej mapie (wariant kolorów), ale nie ma go już w UI, bo aplikacja ma tylko ciemny motyw mapy.
 
 ## [0.3.0] — 2026-12-18
 

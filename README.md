@@ -5,7 +5,7 @@ Mobilny symulator komputera balistycznego do ćwiczeń MILSIM / ASG / LARP. Dzia
 ## Co potrafi
 
 - Mapa MapLibre: OSM, DEM Terrarium, hillshade, teren 3D, przechył i obrót dotykiem.
-- Automatyczne siatki **MGRS / UTM / WGS84** i HUD ze współrzędnymi oraz wysokością (włączanie i wygląd siatek w Ustawieniach → Siatki).
+- Automatyczna siatka **MGRS / UTM / WGS84** (jedna aktywna na raz) z etykietami linii i kwadratów/GZD na mapie oraz HUD ze współrzędnymi i wysokością; wybór siatki, koloru i jasności w Ustawieniach → Siatki.
 - Lokalizacja GPS urządzenia (znacznik + pierścień dokładności).
 - Narzędzia: pomiar odległości i azymutu, odczyty wysokości, znaczniki z etykietą.
 - Warstwy GeoJSON: zapis lokalny, podgląd, usuwanie, eksport pliku `.geojson`.
