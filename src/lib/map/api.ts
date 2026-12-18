@@ -214,9 +214,10 @@ const ANCHOR_OFFSET_MIN = 0.05;
 /**
  * Maksymalny offset kotwicy pod środkiem (ułamek wysokości mapy). Wartość > 1
  * pozwala zepchnąć punkt lokalizacji pod dolny brzeg ekranu — kotwica działa
- * wtedy wirtualnie na przedłużeniu pionowej osi celownika.
+ * wtedy wirtualnie na przedłużeniu pionowej osi celownika. Limit jest bardzo
+ * hojny (10 wysokości mapy), żeby praktycznie nie blokować przeciągania.
  */
-const ANCHOR_OFFSET_MAX = 2;
+const ANCHOR_OFFSET_MAX = 10;
 
 /**
  * Zakotwicza mapę w punkcie (np. lokalizacji użytkownika): punkt jest

@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.30.1
+Aktualna wersja: 0.30.2
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.30.2] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
+
+### Zmieniono
+- **Celowanie 3D — poluzowany limit zepchnięcia lokalizacji pod ekran**: `ANCHOR_OFFSET_MAX` zwiększony z 2 do **10** wysokości mapy pod środkiem (punkt można przesunąć praktycznie dowolnie daleko pod dolny brzeg; kotwica nadal działa wirtualnie na przedłużeniu pionowej osi celownika, a obrót/przechył/zoom są liczone wokół niej). Minimalny offset bez zmian (5% pod środkiem).
 
 ## [0.30.1] — 2026-12-18 (gałąź `feature/3d-anchored-aim`)
 
