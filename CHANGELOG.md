@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.30.10
+Aktualna wersja: 0.30.11
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.30.11] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
+
+### Zmieniono
+- Minimalna czułość obrotu LPM przy bardzo daleko wysuniętej kotwicy obniżona z 0,15 do **0,07°/px** — 100 px ruchu myszy obraca mapę o **7°** (zamiast 15°). Pozostała część progresji (`8000 m / anchorDistanceM`, maks. 1°/px) bez zmian.
 
 ## [0.30.10] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
 
