@@ -403,11 +403,11 @@ export function setMapAnchor(anchor: MapAnchor | null): void {
     lastY = ev.clientY;
 
     const height = map.getCanvas().clientHeight || 1;
-    // Przy kamerze blisko horyzontu pionowe przeciąganie ma większą czułość
-    // (mnożnik 1/cos(pitch), maks. 4x), żeby mimo spłaszczonej perspektywy
-    // dało się swobodnie przesuwać mapę wzdłuż osi celu.
+    // Pionowe przeciąganie: 2x czułość bazowa + dodatkowe przyspieszenie przy
+    // kamerze blisko horyzontu (1/cos(pitch), maks. 8x), żeby mapa przesuwała
+    // się swobodnie wzdłuż osi celu.
     const pitchRad = (map.getPitch() * Math.PI) / 180;
-    const pitchScale = 1 / Math.max(0.25, Math.cos(pitchRad));
+    const pitchScale = 2 / Math.max(0.25, Math.cos(pitchRad));
     const nextRatio = Math.min(
       ANCHOR_OFFSET_MAX,
       Math.max(
@@ -421,8 +421,8 @@ export function setMapAnchor(anchor: MapAnchor | null): void {
       anchorOffsetYRatio = nextRatio;
     }
     if (dx !== 0) {
-      // Obrót w poziomie (jak przy przeciąganiu mapy) — wywoła rotate → enforce.
-      map.jumpTo({ bearing: map.getBearing() - dx * 0.5 });
+      // Obrót w poziomie (szybszy, 1°/px) — wywoła rotate → enforce.
+      map.jumpTo({ bearing: map.getBearing() - dx });
     } else if (offsetChanged) {
       enforce();
     }

@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.30.5
+Aktualna wersja: 0.30.6
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.30.6] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
+
+### Zmieniono
+- **Czulsze przesuwanie LPM w trybie kotwicy 3D**: czułość pionowa podwojona (`2 / max(0,25, cos(pitch))`, czyli 2× przy widoku z góry do ~8× przy pitch 75°), a obrót w poziomie przyspieszony z 0,5 do **1° na piksel**. Pitch nadal niezmieniany przez LPM; kotwica i pionowa oś bez zmian.
 
 ## [0.30.5] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
 
