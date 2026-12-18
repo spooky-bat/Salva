@@ -1,9 +1,18 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.30.8
+Aktualna wersja: 0.30.9
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.30.9] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
+
+### Poprawiono
+- **Kotwica 3D modelowana w terenie zamiast punktem ekranu**: po początkowym ustawieniu (lokalizacja 20% pod środkiem) zapamiętywana jest **odległość w terenie** od lokalizacji do środka mapy wzdłuż bieżącego bearingu (`anchorDistanceM`). Dzięki temu:
+  - LPM w pionie zmienia tę odległość w metrach (na podstawie metrów/piksel i przechyłu) — można przesuwać mapę w przód dowolnie daleko (limit 20 000 km), także gdy lokalizacja jest już za kamerą; nic się nie „składa” w projekcji,
+  - zoom (kółko) skaluje mapę wokół celownika, środek i odległość kotwicy bez zmian — nie gubi już pozycji po głębokim wysunięciu,
+  - obrót (bearing) obraca środek mapy po okręgu wokół lokalizacji (stała odległość), pitch nadal tylko pochyla kamerę.
+  - Kolejny ruch LPM po zoomie nie cofa już celownika w okolice lokalizacji.
 
 ## [0.30.8] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
 

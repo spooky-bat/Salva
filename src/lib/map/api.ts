@@ -5,6 +5,7 @@ import {
   type Map as MapLibreMap,
 } from 'maplibre-gl';
 import type { FeatureCollection } from 'geojson';
+import { destinationPoint, distanceM } from '../geo/geometry';
 import { getRawMap } from './instance';
 
 /** Typ warstwy mapy dla modułów — bez importowania `maplibre-gl` w module. */
@@ -196,8 +197,9 @@ export interface MapAnchor {
   lat: number;
   lon: number;
   /**
-   * Położenie kotwicy na ekranie w pionie: ułamek wysokości mapy **poniżej
-   * środka** (0 = środek ekranu, 0.2 = 20% wysokości pod środkiem).
+   * Początkowe położenie kotwicy na ekranie w pionie przy włączaniu trybu:
+   * ułamek wysokości mapy **poniżej środka** (0 = środek, 0.2 = 20% pod środkiem).
+   * Później mapa jest kotwiczona odległością w terenie od lokalizacji do środka.
    */
   offsetYRatio?: number;
 }
@@ -208,29 +210,28 @@ let anchorEnforce: (() => void) | null = null;
 let anchorEnforcing = false;
 /** Ostatni środek ustawiony przez korektę kotwicy (do ignorowania własnych zdarzeń `move`). */
 let anchorAppliedCenter: { lat: number; lng: number } | null = null;
-/** Aktualny pionowy offset kotwicy (ułamek wysokości pod środkiem); zachowywany przy zmianie pozycji. */
-let anchorOffsetYRatio = 0;
-const ANCHOR_OFFSET_MIN = 0.05;
 /**
- * Maksymalny offset kotwicy pod środkiem (ułamek wysokości mapy). Wartość > 1
- * pozwala zepchnąć punkt lokalizacji pod dolny brzeg ekranu — kotwica działa
- * wtedy wirtualnie na przedłużeniu pionowej osi celownika. Limit jest
- * praktycznie nieosiągalny (100 wysokości mapy), żeby nie blokować przesuwania.
+ * Odległość w terenie (m) od lokalizacji do środka mapy, wzdłuż bieżącego
+ * bearingu. Kotwica jest modelowana w terenie, a nie jako punkt ekranu —
+ * dzięki temu można ją wysuwać w przód dowolnie daleko (także gdy lokalizacja
+ * zostaje za kamerą) i zoom nie gubi pozycji.
  */
-const ANCHOR_OFFSET_MAX = 100;
+let anchorDistanceM = 0;
+/** Praktycznie nieosiągalny limit odległości kotwicy (20 000 km). */
+const ANCHOR_DISTANCE_MAX_M = 20000000;
 
 /**
- * Zakotwicza mapę w punkcie (np. lokalizacji użytkownika): punkt jest
- * utrzymywany w stałym miejscu ekranu (domyślnie środek; `offsetYRatio`
- * pozwala przesunąć go w dół, np. na dolną część pionowej osi celownika).
- * Obrót, przechył i zoom działają wokół tego punktu, a pan jest zablokowany
- * (każde przesunięcie jest korygowane przez `jumpTo`). `null` zdejmuje kotwicę.
+ * Zakotwicza mapę w punkcie (np. lokalizacji użytkownika): środek mapy leży
+ * w terenie w odległości `anchorDistanceM` od lokalizacji wzdłuż bieżącego
+ * bearingu. Obrót obraca mapę wokół lokalizacji, pitch tylko pochyla kamerę,
+ * zoom skaluje wokół celownika, a LPM przesuwa środek w przód/tył (zmienia
+ * odległość) i obraca w poziomie. `null` zdejmuje kotwicę.
  */
 export function setMapAnchor(anchor: MapAnchor | null): void {
   const map = getRawMap();
 
   // Kotwica już aktywna, a zmienia się tylko pozycja (np. kolejny fix GPS):
-  // aktualizujemy punkt w miejscu — bez resetu offsetu i bez przerywania
+  // aktualizujemy punkt w miejscu — bez resetu odległości i bez przerywania
   // przeciągania LPM / nasłuchów.
   if (anchor && map && anchorTarget && anchorCleanup) {
     if (anchorTarget.lat !== anchor.lat || anchorTarget.lon !== anchor.lon) {
@@ -241,7 +242,6 @@ export function setMapAnchor(anchor: MapAnchor | null): void {
     return;
   }
 
-  const wasActive = anchorTarget !== null;
   if (anchorCleanup) {
     try {
       anchorCleanup();
@@ -253,17 +253,14 @@ export function setMapAnchor(anchor: MapAnchor | null): void {
   anchorEnforce = null;
   anchorAppliedCenter = null;
   if (anchor) {
-    // Offset w pionie inicjujemy przy włączeniu kotwicy; przy zmianie pozycji
-    // (np. kolejny fix GPS) zachowujemy wartość ustawioną przeciąganiem LPM.
-    if (!wasActive) anchorOffsetYRatio = anchor.offsetYRatio ?? 0;
     anchorTarget = {
       lat: anchor.lat,
       lon: anchor.lon,
-      offsetYRatio: anchorOffsetYRatio,
+      offsetYRatio: anchor.offsetYRatio ?? 0,
     };
   } else {
     anchorTarget = null;
-    anchorOffsetYRatio = 0;
+    anchorDistanceM = 0;
   }
   if (!map) return;
   if (!anchorTarget) {
@@ -279,23 +276,15 @@ export function setMapAnchor(anchor: MapAnchor | null): void {
     anchorAppliedCenter = { lat: c.lat, lng: c.lng };
   };
 
-  const applyAnchor = () => {
+  /** Jednorazowe ustawienie początkowe: lokalizacja na dolnej części pionowej osi. */
+  const placeInitial = () => {
     const canvas = map.getCanvas();
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     if (width < 4 || height < 4) return;
-
     const desiredX = width / 2;
     const desiredY = height / 2 + (target.offsetYRatio ?? 0) * height;
-    const anchorMerc = MercatorCoordinate.fromLngLat([
-      target.lon,
-      target.lat,
-    ]);
-
-    // Dokładna korekta w jednym kroku: Q = punkt terenu pod żądanym pikselem
-    // (unproject), przesunięcie kamery = P − Q w Merkatorze. Działa też przy
-    // dużym przechyle (prawie poziomej kamerze), gdzie iteracje divergowały.
-    // Kilka powtórzeń wyrównuje ewentualny wpływ terenu (DEM).
+    const anchorMerc = MercatorCoordinate.fromLngLat([target.lon, target.lat]);
     for (let i = 0; i < 4; i++) {
       const p = map.project([target.lon, target.lat]);
       const dx = desiredX - p.x;
@@ -313,11 +302,33 @@ export function setMapAnchor(anchor: MapAnchor | null): void {
     rememberCenter();
   };
 
+  /** Środek mapy wynikający z kotwicy: lokalizacja + bearing + odległość. */
+  const expectedCenter = () =>
+    destinationPoint(
+      { lat: target.lat, lon: target.lon },
+      map.getBearing(),
+      anchorDistanceM
+    );
+
+  const applyDistanceAnchor = () => {
+    const next = expectedCenter();
+    const c = map.getCenter();
+    if (
+      Math.abs(c.lat - next.lat) < 1e-9 &&
+      Math.abs(c.lng - next.lon) < 1e-9
+    ) {
+      rememberCenter();
+      return;
+    }
+    map.jumpTo({ center: [next.lon, next.lat] });
+    rememberCenter();
+  };
+
   const enforce = () => {
     if (anchorEnforcing || anchorTarget !== target) return;
     anchorEnforcing = true;
     try {
-      applyAnchor();
+      applyDistanceAnchor();
     } finally {
       anchorEnforcing = false;
     }
@@ -326,13 +337,9 @@ export function setMapAnchor(anchor: MapAnchor | null): void {
 
   let lastKnownZoom = map.getZoom();
 
-  // Nasłuch obrotu/przechyłu/zoomu/zmiany rozmiaru oraz `move` dla prób panu.
-  // Własne `jumpTo` zmienia tylko środek (nie emituje rotate/pitch/zoom), a jego
-  // zdarzenie `move` jest ignorowane po zapamiętanym środku — brak pętli zdarzeń.
   const onMove = () => {
     if (anchorEnforcing || anchorTarget !== target) return;
-    // Zmiana zoomu (kółko/pinch) jest obsługiwana przez onZoom — nie wolno
-    // jej mylić z panem (wtedy kotwica „walczyła” z zoomem i mapa jechała do przodu).
+    // Zmiana zoomu nie jest panem — środek zostaje na miejscu.
     if (Math.abs(map.getZoom() - lastKnownZoom) > 1e-9) return;
     const c = map.getCenter();
     if (
@@ -344,34 +351,26 @@ export function setMapAnchor(anchor: MapAnchor | null): void {
     }
     enforce();
   };
+  // Obrót (bearing) obraca mapę wokół lokalizacji (środek na okręgu o promieniu D).
   const onRotate = () => enforce();
-  const onResize = () => enforce();
-  /** Zapamiętuje aktualne położenie kotwicy na pionowej osi (bez przesuwania mapy). */
-  const captureAnchorOffset = () => {
-    if (anchorTarget !== target) return;
+  // Pitch tylko pochyla kamerę — środek mapy się nie zmienia.
+  const onPitch = () => rememberCenter();
+  // Zoom skaluje mapę wokół celownika — środek i odległość D bez zmian.
+  const onZoom = () => {
     lastKnownZoom = map.getZoom();
-    const canvas = map.getCanvas();
-    const height = canvas.clientHeight;
-    if (height < 4) return;
-    const p = map.project([target.lon, target.lat]);
-    const ratio = (p.y - height / 2) / height;
-    target.offsetYRatio = Math.min(ANCHOR_OFFSET_MAX, Math.max(0, ratio));
-    anchorOffsetYRatio = target.offsetYRatio;
     rememberCenter();
   };
-  // Pitch (prawy przycisk / gest) tylko pochyla kamerę — nie przesuwa środka
-  // mapy do przodu. Lokalizacja zostaje na pionowej osi celownika (x = środek),
-  // a jej wysokość na ekranie zmienia się naturalnie z perspektywą.
-  const onPitch = () => captureAnchorOffset();
-  // Zoom (kółko / pinch) skaluje mapę w kierunku patrzenia (wokół środka
-  // ekranu = celownika) — środek mapy zostaje na miejscu, a kotwica przesuwa
-  // się naturalnie po pionowej osi; zapamiętujemy nowy offset.
-  const onZoom = () => captureAnchorOffset();
+  const onResize = () => enforce();
 
   // Pierwsze ustawienie kotwicy przed podpięciem nasłuchu (bez pętli zdarzeń).
   anchorEnforcing = true;
   try {
-    applyAnchor();
+    placeInitial();
+    const c = map.getCenter();
+    anchorDistanceM = Math.max(
+      1,
+      distanceM({ lat: target.lat, lon: target.lon }, { lat: c.lat, lon: c.lng })
+    );
   } finally {
     anchorEnforcing = false;
   }
@@ -382,9 +381,9 @@ export function setMapAnchor(anchor: MapAnchor | null): void {
   map.on('zoom', onZoom);
   map.on('resize', onResize);
 
-  // W trybie kotwicy lewy przycisk myszy: chwyta mapę i przeciąga ją w naszą
-  // stronę wzdłuż pionowej osi (offset kotwicy) oraz obraca w poziomie —
-  // bez zmiany kąta pochylenia (pitch należy do prawego przycisku).
+  // W trybie kotwicy lewy przycisk myszy: przesuwa mapę wzdłuż osi w przód/tył
+  // (odległość od lokalizacji do środka) oraz obraca w poziomie — bez zmiany
+  // kąta pochylenia (pitch należy do prawego przycisku).
   const container = map.getCanvasContainer();
   let leftDragging = false;
   let dragMoved = false;
@@ -409,28 +408,35 @@ export function setMapAnchor(anchor: MapAnchor | null): void {
     lastX = ev.clientX;
     lastY = ev.clientY;
 
-    const height = map.getCanvas().clientHeight || 1;
-    // Pionowe przeciąganie: 2x czułość bazowa + dodatkowe przyspieszenie przy
-    // kamerze blisko horyzontu (1/cos(pitch), maks. 8x), żeby mapa przesuwała
-    // się swobodnie wzdłuż osi celu.
+    // Metry na piksel ekranu w środku mapy (przybliżenie Web Mercator).
+    const centerLat = map.getCenter().lat;
+    const mpp =
+      (40075016.686 * Math.cos((centerLat * Math.PI) / 180)) /
+      (512 * Math.pow(2, map.getZoom()));
+    // Pionowe przeciąganie: 2x czułość bazowa + przyspieszenie przy kamerze
+    // blisko horyzontu (1/cos(pitch), maks. 8x). Zmieniamy odległość kotwicy
+    // w terenie — bez ograniczeń ekranowych i bez wpływu na pitch.
     const pitchRad = (map.getPitch() * Math.PI) / 180;
     const pitchScale = 2 / Math.max(0.25, Math.cos(pitchRad));
-    const nextRatio = Math.min(
-      ANCHOR_OFFSET_MAX,
-      Math.max(
-        ANCHOR_OFFSET_MIN,
-        (target.offsetYRatio ?? 0) + (dy / height) * pitchScale
-      )
-    );
-    const offsetChanged = nextRatio !== target.offsetYRatio;
-    if (offsetChanged) {
-      target.offsetYRatio = nextRatio;
-      anchorOffsetYRatio = nextRatio;
+    if (dy !== 0) {
+      const minDistance = mpp * 20;
+      anchorDistanceM = Math.min(
+        ANCHOR_DISTANCE_MAX_M,
+        Math.max(minDistance, anchorDistanceM + dy * mpp * pitchScale)
+      );
     }
     if (dx !== 0) {
-      // Obrót w poziomie (szybszy, 1°/px) — wywoła rotate → enforce.
-      map.jumpTo({ bearing: map.getBearing() - dx });
-    } else if (offsetChanged) {
+      const nextBearing = map.getBearing() - dx;
+      const nextCenter = destinationPoint(
+        { lat: target.lat, lon: target.lon },
+        nextBearing,
+        anchorDistanceM
+      );
+      map.jumpTo({
+        bearing: nextBearing,
+        center: [nextCenter.lon, nextCenter.lat],
+      });
+    } else if (dy !== 0) {
       enforce();
     }
   };
