@@ -24,6 +24,10 @@ export function GeneralSettingsCategory() {
   const setDispersionConeVisible = useAppearanceStore(
     (s) => s.setDispersionConeVisible
   );
+  const azimuthScaleVisible = useAppearanceStore((s) => s.azimuthScaleVisible);
+  const setAzimuthScaleVisible = useAppearanceStore(
+    (s) => s.setAzimuthScaleVisible
+  );
 
   return (
     <div
@@ -49,6 +53,13 @@ export function GeneralSettingsCategory() {
         hint={t('settings.dispersionConeVisibleHint')}
         checked={dispersionConeVisible}
         onChange={setDispersionConeVisible}
+      />
+
+      <ToggleRow
+        label={t('settings.azimuthScale')}
+        hint={t('settings.azimuthScaleHint')}
+        checked={azimuthScaleVisible}
+        onChange={setAzimuthScaleVisible}
       />
 
       <div className="space-y-1.5 py-3">

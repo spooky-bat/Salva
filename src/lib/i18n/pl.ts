@@ -186,6 +186,10 @@ export const pl = {
   'appearance.flightLeadColors.gray': 'Szary',
   'appearance.flightLeadColors.light': 'Jasny',
   'appearance.flightLeadColors.cyan': 'Cyjan',
+  'settings.azimuthScale': 'Skala azymutu na celowniku',
+  'settings.azimuthScaleHint':
+    'Pokazuje skalę azymutu na górze pionowej linii celownika.',
+  'crosshair.azimuthScale': 'Skala azymutu celownika',
   'settings.dispersionConeVisible': 'Linia stożka rozrzutu',
   'settings.dispersionConeVisibleHint':
     'Pokazuje linie stożka rozrzutu od stanowiska do obszaru celu.',

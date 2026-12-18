@@ -4,6 +4,7 @@ import {
   CROSSHAIR_COLOR_HEX,
   useAppearanceStore,
 } from '@/lib/contracts/appearance';
+import { AzimuthScale } from './AzimuthScale';
 
 /** Pusty kwadracik w środku celownika (px). */
 const CENTER_GAP_PX = 5;
@@ -82,6 +83,8 @@ export function CenterPickCrosshair() {
       data-crosshair-valid={valid ? 'true' : 'false'}
       className="pointer-events-none absolute inset-0 z-[15] overflow-hidden"
     >
+      {ready && <AzimuthScale color={color} mapWidth={w} />}
+
       {ready && (
         <div
           key={rejectTick}

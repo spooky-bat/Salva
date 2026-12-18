@@ -69,6 +69,7 @@ interface StoredAppearance {
   rangeRingDimOutside?: unknown;
   rangeRingDimPercent?: unknown;
   flightLeadColor?: unknown;
+  azimuthScaleVisible?: unknown;
 }
 
 function loadInitial(): {
@@ -79,6 +80,7 @@ function loadInitial(): {
   rangeRingDimOutside: boolean;
   rangeRingDimPercent: number;
   flightLeadColor: FlightLeadColorId;
+  azimuthScaleVisible: boolean;
 } {
   const stored = loadStored<StoredAppearance>(STORAGE_KEY, {});
   return {
@@ -105,6 +107,10 @@ function loadInitial(): {
     flightLeadColor: isFlightLeadColor(stored?.flightLeadColor)
       ? stored.flightLeadColor
       : 'dark',
+    azimuthScaleVisible:
+      typeof stored?.azimuthScaleVisible === 'boolean'
+        ? stored.azimuthScaleVisible
+        : true,
   };
 }
 
@@ -122,6 +128,8 @@ interface AppearanceState {
   rangeRingDimPercent: number;
   /** Kolor płaskiej linii wiodącej w locie (po uderzeniu linia jest biała). */
   flightLeadColor: FlightLeadColorId;
+  /** Skala azymutu na pionowej linii celownika (domyślnie włączona). */
+  azimuthScaleVisible: boolean;
   setCrosshairColor: (color: CrosshairColorId) => void;
   setRangeRingAlwaysVisible: (visible: boolean) => void;
   setProjectileAnimation: (enabled: boolean) => void;
@@ -129,6 +137,7 @@ interface AppearanceState {
   setRangeRingDimOutside: (enabled: boolean) => void;
   setRangeRingDimPercent: (percent: number) => void;
   setFlightLeadColor: (color: FlightLeadColorId) => void;
+  setAzimuthScaleVisible: (visible: boolean) => void;
 }
 
 /**
@@ -149,6 +158,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       rangeRingDimOutside: get().rangeRingDimOutside,
       rangeRingDimPercent: get().rangeRingDimPercent,
       flightLeadColor: get().flightLeadColor,
+      azimuthScaleVisible: get().azimuthScaleVisible,
     });
   },
 
@@ -162,6 +172,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       rangeRingDimOutside: get().rangeRingDimOutside,
       rangeRingDimPercent: get().rangeRingDimPercent,
       flightLeadColor: get().flightLeadColor,
+      azimuthScaleVisible: get().azimuthScaleVisible,
     });
   },
 
@@ -175,6 +186,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       rangeRingDimOutside: get().rangeRingDimOutside,
       rangeRingDimPercent: get().rangeRingDimPercent,
       flightLeadColor: get().flightLeadColor,
+      azimuthScaleVisible: get().azimuthScaleVisible,
     });
   },
 
@@ -188,6 +200,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       rangeRingDimOutside: get().rangeRingDimOutside,
       rangeRingDimPercent: get().rangeRingDimPercent,
       flightLeadColor: get().flightLeadColor,
+      azimuthScaleVisible: get().azimuthScaleVisible,
     });
   },
 
@@ -201,6 +214,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       rangeRingDimOutside: get().rangeRingDimOutside,
       rangeRingDimPercent: get().rangeRingDimPercent,
       flightLeadColor: get().flightLeadColor,
+      azimuthScaleVisible: get().azimuthScaleVisible,
     });
   },
 
@@ -215,6 +229,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       rangeRingDimOutside: get().rangeRingDimOutside,
       rangeRingDimPercent: get().rangeRingDimPercent,
       flightLeadColor: get().flightLeadColor,
+      azimuthScaleVisible: get().azimuthScaleVisible,
     });
   },
 
@@ -229,6 +244,21 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       rangeRingDimOutside: get().rangeRingDimOutside,
       rangeRingDimPercent: get().rangeRingDimPercent,
       flightLeadColor: get().flightLeadColor,
+      azimuthScaleVisible: get().azimuthScaleVisible,
+    });
+  },
+
+  setAzimuthScaleVisible: (azimuthScaleVisible) => {
+    set({ azimuthScaleVisible: Boolean(azimuthScaleVisible) });
+    saveStored(STORAGE_KEY, {
+      crosshairColor: get().crosshairColor,
+      rangeRingAlwaysVisible: get().rangeRingAlwaysVisible,
+      projectileAnimation: get().projectileAnimation,
+      dispersionConeVisible: get().dispersionConeVisible,
+      rangeRingDimOutside: get().rangeRingDimOutside,
+      rangeRingDimPercent: get().rangeRingDimPercent,
+      flightLeadColor: get().flightLeadColor,
+      azimuthScaleVisible: get().azimuthScaleVisible,
     });
   },
 }));

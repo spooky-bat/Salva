@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.25.1
+Aktualna wersja: 0.26.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.26.0] — 2026-12-18 (gałąź `refactor/map-contract`)
+
+### Dodano
+- **Skala azymutu na celowniku** (`src/components/AzimuthScale.tsx`) z przełącznikiem w Ustawieniach → Ogólne („Skala azymutu na celowniku”, domyślnie włączona, zapis w `salva.appearance.v1`): na górze mapy, w miejscu gdzie kończy się pionowa linia celownika środkowego, pojawia się pozioma taśma azymutu w kolorze aktualnego celownika (również czerwona przy blokadzie poza zasięgiem). Cienkie kreski włosowe co 5° (dłuższe co 10°), linia bazowa i wskaźnik środka; nad kreskami etykiety w stopniach co 10° stylizowane jak etykiety siatki mapy (monospace, ciemny chip, kolor celownika). Środek skali pokazuje azymut, w który wskazuje góra ekranu — taśma płynnie przesuwa się przy obrocie mapy (2D i 3D, na podstawie `bearing` z runtime). Na wąskiej mapie (< 720 px, np. telefon) skala schodzi pod kartę HUD, żeby nie nachodzić na współrzędne.
 
 ## [0.25.1] — 2026-12-18 (gałąź `refactor/map-contract`)
 
