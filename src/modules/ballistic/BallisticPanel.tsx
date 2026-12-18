@@ -56,12 +56,17 @@ export function BallisticPanel() {
     target && position && rangeStatus === 'in-range'
   );
 
-  useEffect(
-    () => () => {
-      useBallisticStore.getState().setPickMode(false);
-    },
-    []
-  );
+  // Rysunki ostrzału (obszar celu, pierścień, linia i punkt salwy) są widoczne
+  // tylko, gdy moduł Ostrzał jest otwarty. Wyjście z modułu czyści mapę;
+  // rysunek ostatniej salwy nie wraca po ponownym wejściu (historia zostaje).
+  useEffect(() => {
+    useBallisticStore.getState().setMapActive(true);
+    return () => {
+      const store = useBallisticStore.getState();
+      store.setPickMode(false);
+      store.setMapActive(false);
+    };
+  }, []);
 
   const latest = salvos[0] ?? null;
 

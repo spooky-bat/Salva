@@ -1,9 +1,15 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.14.2
+Aktualna wersja: 0.14.3
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.14.3] — 2026-12-18
+
+### Poprawiono
+- Rysunki modułu Ostrzał (obszar celu, pierścień zasięgu, linia strzału i punkt trafienia) są widoczne na mapie **tylko, gdy moduł Ostrzał jest otwarty**. Wyjście z modułu (przełączenie na inny moduł, zamknięcie szuflady, zmiana/wyłączenie lokalizacji) czyści mapę z tych elementów.
+- Rysunek ostatniej salwy nie jest już odtwarzany po ponownym wejściu do Ostrzału ani po odświeżeniu — historia salw zostaje w panelu, a nowy rysunek pojawia się dopiero po kolejnym ostrzale. Obszar celu (jeśli zapisany) wraca po ponownym otwarciu modułu.
 
 ## [0.14.2] — 2026-12-18
 

@@ -119,6 +119,8 @@ export function BallisticOverlay() {
   const map = useMapRuntime((s) => s.map);
   const ready = useMapRuntime((s) => s.ready);
   const pickMode = useBallisticStore((s) => s.pickMode);
+  const mapActive = useBallisticStore((s) => s.mapActive);
+  const showSalvo = useBallisticStore((s) => s.showSalvo);
   const target = useBallisticStore((s) => s.target);
   const radiusM = useBallisticStore((s) => s.radiusM);
   const fireSupport = useBallisticStore((s) => s.fireSupport);
@@ -126,7 +128,7 @@ export function BallisticOverlay() {
   const position = useLocationStore((s) => s.position);
 
   useEffect(() => {
-    if (!pickMode) {
+    if (!pickMode || !mapActive) {
       clearPickHandler('ballistic');
       return;
     }
@@ -168,7 +170,7 @@ export function BallisticOverlay() {
       }
     );
     return () => clearPickHandler('ballistic');
-  }, [pickMode]);
+  }, [pickMode, mapActive]);
 
   useEffect(() => {
     if (!map || !ready) return;
@@ -184,6 +186,10 @@ export function BallisticOverlay() {
 
   useEffect(() => {
     if (!map || !ready) return;
+    if (!mapActive) {
+      upsertGeoJsonSource(map, SOURCE_ID, EMPTY_FC);
+      return;
+    }
     const features: Array<
       Feature<Point | LineString | Polygon, { kind: string }>
     > = [];
@@ -245,7 +251,7 @@ export function BallisticOverlay() {
       });
     }
 
-    if (latest) {
+    if (latest && showSalvo) {
       features.push({
         type: 'Feature',
         properties: { kind: 'shot-line' },
@@ -270,7 +276,18 @@ export function BallisticOverlay() {
     const fc: FeatureCollection<Point | LineString | Polygon, { kind: string }> =
       { type: 'FeatureCollection', features };
     upsertGeoJsonSource(map, SOURCE_ID, fc);
-  }, [map, ready, target, radiusM, latest, pickMode, position, fireSupport]);
+  }, [
+    map,
+    ready,
+    mapActive,
+    showSalvo,
+    target,
+    radiusM,
+    latest,
+    pickMode,
+    position,
+    fireSupport,
+  ]);
 
   return null;
 }
