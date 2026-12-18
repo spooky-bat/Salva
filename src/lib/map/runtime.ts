@@ -46,6 +46,8 @@ interface MapRuntimeState {
   ready: boolean;
   center: MapPoint | null;
   centerElevM: number | null;
+  /** Obrót mapy w stopniach (0 = północ u góry). */
+  bearing: number;
   activePickId: string | null;
   activePickHint: string | null;
   activePickMode: PickMode | null;
@@ -66,6 +68,7 @@ export const useMapRuntime = create<MapRuntimeState>(() => ({
   ready: false,
   center: null,
   centerElevM: null,
+  bearing: 0,
   activePickId: null,
   activePickHint: null,
   activePickMode: null,
@@ -154,6 +157,11 @@ export function setMapInstance(map: MapLibreMap | null): void {
 
 export function setMapReady(ready: boolean): void {
   useMapRuntime.setState({ ready });
+}
+
+export function setMapBearing(bearing: number): void {
+  if (!Number.isFinite(bearing)) return;
+  useMapRuntime.setState({ bearing });
 }
 
 export function setMapCenter(

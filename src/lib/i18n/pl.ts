@@ -22,6 +22,7 @@ export const pl = {
 
   'grids.title': 'Siatki',
   'grids.description': 'Automatyczne siatki MGRS, UTM i WGS84 oraz odczyt współrzędnych.',
+  'grids.compass': 'Kompas — północ',
   'grids.mgrs': 'MGRS',
   'grids.utm': 'UTM',
   'grids.wgs84': 'WGS84',

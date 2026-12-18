@@ -1,9 +1,15 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.24.0
+Aktualna wersja: 0.25.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.25.0] — 2026-12-18 (gałąź `refactor/map-contract`)
+
+### Dodano
+- **Prosty kompas na mapie** — kursor wskazujący północ, umieszczony na górze mapy **na prawo od karty ze współrzędnymi** (MGRS/UTM/WGS84 + wysokość), w tym samym stylu co karta (ciemne tło, delikatne obramowanie, 38 × 38 px). Obraca się płynnie wraz z mapą (CSS `transform: rotate(-bearing)`, przejście 120 ms) — obrót mapy jest udostępniany przez `bearing`/`setMapBearing` w `src/lib/map/runtime.ts` i aktualizowany na zdarzeniu `rotate` w `MapStage`.
+- Ikona centrowania na lokalizacji w lewym dolnym rogu mapy powiększona o 50% (20 → 30 px, pole dotyku nadal 44 × 44 px).
 
 ## [0.24.0] — 2026-12-18 (gałąź `refactor/map-contract`)
 

@@ -11,6 +11,7 @@ import {
 import {
   getActivePickHandler,
   queryElevation,
+  setMapBearing,
   setMapCenter,
   setMapInstance,
   setMapReady,
@@ -85,13 +86,17 @@ export function MapStage() {
       // Brak zasięgu / chwilowy błąd kafli nie może wywalać mapy.
     });
 
+    const updateBearing = () => setMapBearing(map.getBearing());
+
     map.on('load', () => {
       applyTerrain(map, true);
       setMapInstance(map);
       setMapReady(true);
       updateReadout();
+      updateBearing();
     });
 
+    map.on('rotate', updateBearing);
     map.on('move', updateReadout);
     map.on('zoomend', updateReadout);
     // Wysokość z DEM przychodzi po załadowaniu kafli — odczytaj ponownie po uspokojeniu mapy.
@@ -134,6 +139,7 @@ export function MapStage() {
     return () => {
       resizeObserver.disconnect();
       map.off('contextmenu', handleContextMenu);
+      map.off('rotate', updateBearing);
       setMapReady(false);
       setMapInstance(null);
       mapRef.current = null;
@@ -199,7 +205,7 @@ export function MapStage() {
         data-map-center-location
         className="pointer-events-auto absolute left-3 bottom-[calc(env(safe-area-inset-bottom,0px)+16px)] z-20 flex h-11 w-11 cursor-pointer items-center justify-center rounded-[6px] border-0 bg-transparent text-[var(--text-primary)] drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)] disabled:cursor-not-allowed disabled:opacity-40"
       >
-        <Crosshair className="h-5 w-5 shrink-0" />
+        <Crosshair className="h-[30px] w-[30px] shrink-0" />
       </button>
 
       {/* Przyciski mapy */}

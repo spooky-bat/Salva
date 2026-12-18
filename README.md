@@ -6,7 +6,7 @@ Mobilny symulator komputera balistycznego do ćwiczeń MILSIM / ASG / LARP. Dzia
 
 - Shell mobilny: pasek boczny `54 px`, szuflada panelu i obszar mapy jako kolumny flex — **szuflada nie zasłania mapy**, tylko ją zwęża (`map.resize()`), zostawiając na telefonie wąski pasek mapy (min. 64 px). Nakładki (HUD, etykiety siatek, celownik, baner wskazywania, menu kontekstowe) liczą pozycje względem kontenera mapy.
 - Mapa MapLibre: OSM, DEM Terrarium, hillshade, teren 3D (przechył i obrót dotykiem), samodzielna ikona celownika w lewym dolnym rogu centrująca widok na lokalizacji użytkownika (GPS lub mock GPS) oraz przełącznik widoku 2D/3D — w 2D siatki są płaskie i proste, w 3D układają się po rzeźbie terenu. Odznaczenie przycisku góry w widoku 3D automatycznie wraca do płaskiego 2D.
-- Automatyczna siatka **MGRS / UTM / WGS84** (jedna aktywna na raz) z etykietami linii i kwadratów/GZD na mapie oraz HUD ze współrzędnymi i wysokością; wybór siatki, koloru i jasności w Ustawieniach → Siatki.
+- Automatyczna siatka **MGRS / UTM / WGS84** (jedna aktywna na raz) z etykietami linii i kwadratów/GZD na mapie oraz HUD ze współrzędnymi i wysokością, a obok karty — prosty kompas (kursor północy obracający się z mapą); wybór siatki, koloru i jasności w Ustawieniach → Siatki.
 - Lokalizacja GPS urządzenia (znacznik + pierścień dokładności).
 - Narzędzia: pomiar odległości i azymutu, odczyty wysokości, znaczniki z etykietą.
 - Warstwy GeoJSON: zapis lokalny, podgląd, usuwanie, eksport pliku `.geojson`.
