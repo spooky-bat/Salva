@@ -13,6 +13,7 @@ export const pl = {
   'map.title': 'Mapa',
   'map.description': 'Mapa bazowa OSM, teren 3D i siatki współrzędnych.',
   'map.attribution': '© OpenStreetMap · AWS Terrarium',
+  'map.centerOnLocation': 'Wyśrodkuj na mojej lokalizacji',
   'map.pitch3d': 'Przechył 3D',
   'map.switchTo2d': 'Przełącz na widok 2D (płaski, bez terenu)',
   'map.switchTo3d': 'Przełącz na widok 3D (teren)',

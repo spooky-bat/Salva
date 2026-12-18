@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.23.2
+Aktualna wersja: 0.24.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.24.0] — 2026-12-18 (gałąź `refactor/map-contract`)
+
+### Dodano
+- **Przycisk centrowania widoku na lokalizacji użytkownika** na mapie: samodzielna ikona celownika (`Crosshair`) bez tła i obramowania, w **lewym dolnym rogu obszaru mapy** (12 px od lewej, 16 px od dołu, pole dotyku 44 × 44 px, delikatny cień pod ikoną dla czytelności). Ponieważ leży wewnątrz obszaru mapy (a nie okna), nie zasłania jej wysuwana szuflada. Kliknięcie płynnie centruje mapę na pozycji GPS lub mock GPS (z zachowaniem zoomu); bez pozycji przycisk jest nieaktywny i przygaszony.
 
 ## [0.23.2] — 2026-12-18 (gałąź `refactor/map-contract`)
 

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
-import { Mountain } from 'lucide-react';
+import { Crosshair, Mountain } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
+import { useLocationStore } from '@/lib/contracts/location';
 import { openContextMenu } from '@/lib/contracts/contextMenu';
 import {
   buildBaseStyle,
@@ -28,6 +29,7 @@ export function MapStage() {
   /** Widok 3D = teren włączony (siatki układają się po rzeźbie); 2D = płaska mapa. */
   const [terrainOn, setTerrainOn] = useState(true);
   const [tilted, setTilted] = useState(false);
+  const userPosition = useLocationStore((s) => s.position);
 
   const applyTerrain = (map: maplibregl.Map, on: boolean) => {
     try {
@@ -140,6 +142,15 @@ export function MapStage() {
     };
   }, []);
 
+  const handleCenterOnLocation = () => {
+    const map = mapRef.current;
+    if (!map || !userPosition) return;
+    map.easeTo({
+      center: [userPosition.lon, userPosition.lat],
+      duration: 450,
+    });
+  };
+
   const handleToggleTilt = () => {
     const map = mapRef.current;
     if (!map) return;
@@ -177,6 +188,19 @@ export function MapStage() {
     <div className="absolute inset-0 z-0" aria-label={t('map.title')}>
       {/* Kontener MapLibre — osobny od nakładek, żeby CSS biblioteki nie nadpisywał pozycjonowania */}
       <div ref={containerRef} className="h-full w-full" />
+
+      {/* Centrowanie widoku na lokalizacji użytkownika (GPS lub mock) — lewy dolny róg mapy */}
+      <button
+        type="button"
+        onClick={handleCenterOnLocation}
+        disabled={!userPosition}
+        title={t('map.centerOnLocation')}
+        aria-label={t('map.centerOnLocation')}
+        data-map-center-location
+        className="pointer-events-auto absolute left-3 bottom-[calc(env(safe-area-inset-bottom,0px)+16px)] z-20 flex h-11 w-11 cursor-pointer items-center justify-center rounded-[6px] border-0 bg-transparent text-[var(--text-primary)] drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)] disabled:cursor-not-allowed disabled:opacity-40"
+      >
+        <Crosshair className="h-5 w-5 shrink-0" />
+      </button>
 
       {/* Przyciski mapy */}
       <div className="pointer-events-auto absolute right-3 bottom-16 z-20 flex flex-col gap-2">
