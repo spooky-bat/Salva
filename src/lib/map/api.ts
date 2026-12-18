@@ -202,8 +202,10 @@ export interface MapAnchor {
 }
 
 let anchorTarget: MapAnchor | null = null;
-let anchorHandler: (() => void) | null = null;
+let anchorCleanup: (() => void) | null = null;
 let anchorEnforcing = false;
+/** Ostatni środek ustawiony przez korektę kotwicy (do ignorowania własnych zdarzeń `move`). */
+let anchorAppliedCenter: { lat: number; lng: number } | null = null;
 
 /**
  * Zakotwicza mapę w punkcie (np. lokalizacji użytkownika): punkt jest
@@ -214,14 +216,15 @@ let anchorEnforcing = false;
  */
 export function setMapAnchor(anchor: MapAnchor | null): void {
   const map = getRawMap();
-  if (map && anchorHandler) {
+  if (anchorCleanup) {
     try {
-      map.off('move', anchorHandler);
+      anchorCleanup();
     } catch {
       // mapa mógł już zostać zniszczony
     }
   }
-  anchorHandler = null;
+  anchorCleanup = null;
+  anchorAppliedCenter = null;
   anchorTarget = anchor
     ? {
         lat: anchor.lat,
@@ -237,6 +240,12 @@ export function setMapAnchor(anchor: MapAnchor | null): void {
   map.dragPan?.disable();
 
   const target = anchorTarget;
+
+  const rememberCenter = () => {
+    const c = map.getCenter();
+    anchorAppliedCenter = { lat: c.lat, lng: c.lng };
+  };
+
   const applyAnchor = () => {
     const canvas = map.getCanvas();
     const width = canvas.clientWidth;
@@ -258,24 +267,17 @@ export function setMapAnchor(anchor: MapAnchor | null): void {
 
     // Dosuwa środek kamery tak, aby kotwica trafiła w żądany punkt ekranu
     // (unproject uwzględnia obrót, przechył i zoom, więc korekta działa w 3D).
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 24; i++) {
       const p = map.project([target.lon, target.lat]);
       const dx = desiredX - p.x;
       const dy = desiredY - p.y;
-      if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) break;
+      if (Math.abs(dx) < 0.75 && Math.abs(dy) < 0.75) break;
       const next = map.unproject([width / 2 - dx, height / 2 - dy]);
       if (!Number.isFinite(next.lat) || !Number.isFinite(next.lng)) break;
       map.jumpTo({ center: [next.lng, next.lat] });
     }
+    rememberCenter();
   };
-
-  // Pierwsze ustawienie kotwicy przed podpięciem nasłuchu (bez pętli zdarzeń).
-  anchorEnforcing = true;
-  try {
-    applyAnchor();
-  } finally {
-    anchorEnforcing = false;
-  }
 
   const enforce = () => {
     if (anchorEnforcing || anchorTarget !== target) return;
@@ -286,8 +288,99 @@ export function setMapAnchor(anchor: MapAnchor | null): void {
       anchorEnforcing = false;
     }
   };
-  anchorHandler = enforce;
-  map.on('move', enforce);
+
+  // Nasłuch obrotu/przechyłu/zoomu/zmiany rozmiaru oraz `move` dla prób panu.
+  // Własne `jumpTo` zmienia tylko środek (nie emituje rotate/pitch/zoom), a jego
+  // zdarzenie `move` jest ignorowane po zapamiętanym środku — brak pętli zdarzeń.
+  const onMove = () => {
+    if (anchorEnforcing || anchorTarget !== target) return;
+    const c = map.getCenter();
+    if (
+      anchorAppliedCenter &&
+      Math.abs(c.lat - anchorAppliedCenter.lat) < 1e-9 &&
+      Math.abs(c.lng - anchorAppliedCenter.lng) < 1e-9
+    ) {
+      return;
+    }
+    enforce();
+  };
+  const onCameraChange = () => enforce();
+
+  // Pierwsze ustawienie kotwicy przed podpięciem nasłuchu (bez pętli zdarzeń).
+  anchorEnforcing = true;
+  try {
+    applyAnchor();
+  } finally {
+    anchorEnforcing = false;
+  }
+
+  map.on('move', onMove);
+  map.on('rotate', onCameraChange);
+  map.on('pitch', onCameraChange);
+  map.on('zoom', onCameraChange);
+  map.on('resize', onCameraChange);
+
+  // W trybie kotwicy lewy przycisk myszy obraca i przechyla kamerę wokół
+  // lokalizacji (dragPan jest wyłączony, więc LPM nie jest zajęty przez pan).
+  const container = map.getCanvasContainer();
+  let leftDragging = false;
+  let dragMoved = false;
+  let suppressClick = false;
+  let lastX = 0;
+  let lastY = 0;
+
+  const onMouseDown = (ev: MouseEvent) => {
+    if (ev.button !== 0 || ev.ctrlKey) return;
+    leftDragging = true;
+    dragMoved = false;
+    lastX = ev.clientX;
+    lastY = ev.clientY;
+    ev.preventDefault();
+  };
+  const onMouseMove = (ev: MouseEvent) => {
+    if (!leftDragging) return;
+    const dx = ev.clientX - lastX;
+    const dy = ev.clientY - lastY;
+    if (dx === 0 && dy === 0) return;
+    if (Math.abs(dx) + Math.abs(dy) > 1) dragMoved = true;
+    lastX = ev.clientX;
+    lastY = ev.clientY;
+    const nextBearing = map.getBearing() - dx * 0.5;
+    const nextPitch = Math.min(75, Math.max(0, map.getPitch() - dy * 0.5));
+    map.jumpTo({ bearing: nextBearing, pitch: nextPitch });
+  };
+  const onMouseUp = () => {
+    if (!leftDragging) return;
+    leftDragging = false;
+    if (dragMoved) {
+      suppressClick = true;
+      window.setTimeout(() => {
+        suppressClick = false;
+      }, 0);
+    }
+  };
+  const onClickCapture = (ev: MouseEvent) => {
+    if (!suppressClick) return;
+    suppressClick = false;
+    ev.stopPropagation();
+    ev.preventDefault();
+  };
+  container.addEventListener('mousedown', onMouseDown);
+  container.addEventListener('click', onClickCapture, true);
+  window.addEventListener('mousemove', onMouseMove);
+  window.addEventListener('mouseup', onMouseUp);
+
+  anchorCleanup = () => {
+    map.off('move', onMove);
+    map.off('rotate', onCameraChange);
+    map.off('pitch', onCameraChange);
+    map.off('zoom', onCameraChange);
+    map.off('resize', onCameraChange);
+    container.removeEventListener('mousedown', onMouseDown);
+    container.removeEventListener('click', onClickCapture, true);
+    window.removeEventListener('mousemove', onMouseMove);
+    window.removeEventListener('mouseup', onMouseUp);
+  };
 }
 
 export function queryElevationAt(lat: number, lon: number): number | null {

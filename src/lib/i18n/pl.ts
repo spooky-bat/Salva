@@ -192,7 +192,7 @@ export const pl = {
     'Pokazuje skalę azymutu na górze pionowej linii celownika.',
   'settings.anchorAim': 'Celowanie 3D — kotwica w mojej pozycji',
   'settings.anchorAimHint':
-    'Mapa jest zakotwiczona i obracana w punkcie mojej lokalizacji; dolna część pionowej osi celownika przechodzi przez tę pozycję. Pan jest zablokowany.',
+    'Mapa jest zakotwiczona i obracana w punkcie mojej lokalizacji; dolna część pionowej osi celownika przechodzi przez tę pozycję. Pan jest zablokowany, a lewy przycisk myszy obraca i przechyla kamerę.',
   'settings.anchorAimNoPosition':
     'Brak pozycji — ustaw GPS lub lokalizację ręczną (mock), aby tryb działał.',
   'crosshair.azimuthScale': 'Skala azymutu celownika',

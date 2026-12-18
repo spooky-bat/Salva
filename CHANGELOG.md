@@ -1,9 +1,15 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.28.1
+Aktualna wersja: 0.28.2
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.28.2] — 2026-12-18 (gałąź `feature/3d-anchored-aim`)
+
+### Poprawiono
+- **Zawieszanie strony w trybie celowania 3D** (gdy celownik/środek mapy trafiał w lokalizację użytkownika): korekta kotwicy nasłuchuje teraz osobno `rotate`, `pitch`, `zoom`, `resize` oraz `move`, a własne `jumpTo` (które emituje tylko `move`) jest ignorowane po zapamiętanym środku — koniec z pętlą zdarzeń. Korekta iteracyjna ma większy limit (24) i tolerancję 0,75 px, więc kotwica trzyma się dokładnie także przy dużym przechyle.
+- **Lewy przycisk myszy w trybie kotwicy obraca i przechyla kamerę** wokół lokalizacji (wcześniej LPM nie robił nic, bo `dragPan` jest wyłączony). Prawy przycisk działa jak dotychczas; kliknięcia po przeciągnięciu LPM są tłumione, żeby nie wybierały przypadkiem celu.
 
 ## [0.28.1] — 2026-12-18 (gałąź `feature/3d-anchored-aim`)
 
