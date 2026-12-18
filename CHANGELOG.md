@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.30.3
+Aktualna wersja: 0.30.4
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.30.4] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
+
+### Zmieniono
+- **Celowanie 3D — pionowe przeciąganie LPM czulsze przy horyzoncie**: zamiast tłumiącego `cos²(pitch)` mnożnik czułości to teraz `1 / max(0,25, cos(pitch))` (od 1× przy widoku z góry do 4× przy pitch 75°). Przy prawie poziomej kamerze mapa daje się swobodnie przesuwać lewym przyciskiem wzdłuż osi. Kąt patrzenia (`maxPitch` 75°) i poziomy obrót LPM bez zmian.
 
 ## [0.30.3] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
 
