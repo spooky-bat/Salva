@@ -59,59 +59,65 @@ export function BallisticMapControls() {
   };
 
   return (
-    <div
-      data-ballistic-map-controls
-      className="pointer-events-auto absolute right-3 z-30 flex flex-col items-end gap-2"
-      style={{ top: 'calc(env(safe-area-inset-top, 0px) + 10px)' }}
-    >
-      <button
-        type="button"
-        onClick={handleExit}
-        title={t('ballistic.modeExit')}
-        aria-label={t('ballistic.modeExit')}
-        data-ballistic-exit
-        className="flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[6px] border border-[var(--border-subtle)] bg-[var(--surface-elevated)]/95 px-3 text-xs font-medium text-[var(--text-primary)] shadow-[var(--shadow-popover)] backdrop-blur transition-colors hover:border-[var(--border-hover)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)]"
+    <>
+      <div
+        data-ballistic-map-controls
+        className="pointer-events-auto absolute right-3 z-30 flex flex-col items-end gap-2"
+        style={{ top: 'calc(env(safe-area-inset-top, 0px) + 10px)' }}
       >
-        <X className="h-4 w-4 shrink-0 text-[var(--status-blocked)]" />
-        {t('ballistic.modeExit')}
-      </button>
-
-      <div className="flex flex-col items-end gap-2">
         <button
           type="button"
-          onClick={handleMark}
-          disabled={!mapReady || !canMark}
-          title={t('ballistic.targetPick')}
-          aria-label={t('ballistic.targetPick')}
-          data-ballistic-mark
-          className="flex min-h-[44px] min-w-[44px] h-11 w-11 cursor-pointer items-center justify-center rounded-[6px] border border-[var(--border-subtle)] bg-[var(--surface-elevated)]/95 text-[var(--text-primary)] shadow-[var(--shadow-popover)] backdrop-blur transition-colors hover:border-[var(--border-hover)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)] disabled:cursor-not-allowed disabled:opacity-40"
+          onClick={handleExit}
+          title={t('ballistic.modeExit')}
+          aria-label={t('ballistic.modeExit')}
+          data-ballistic-exit
+          className="flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[6px] border border-[var(--border-subtle)] bg-[var(--surface-elevated)]/95 px-3 text-xs font-medium text-[var(--text-primary)] shadow-[var(--shadow-popover)] backdrop-blur transition-colors hover:border-[var(--border-hover)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)]"
         >
-          <Crosshair className="h-[18px] w-[18px] shrink-0" />
+          <X className="h-4 w-4 shrink-0 text-[var(--status-blocked)]" />
+          {t('ballistic.modeExit')}
         </button>
 
-        <button
-          type="button"
-          onClick={handleFire}
-          disabled={!canFire}
-          title={t('ballistic.fire')}
-          aria-label={t('ballistic.fire')}
-          data-ballistic-fire
-          className="flex min-h-[44px] min-w-[44px] h-11 w-11 cursor-pointer items-center justify-center rounded-[6px] border border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-primary-fg)] shadow-[var(--shadow-popover)] transition-colors hover:bg-[var(--accent-primary-hover)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)] disabled:cursor-not-allowed disabled:border-[var(--border-subtle)] disabled:bg-[var(--surface-elevated)]/95 disabled:text-[var(--text-muted)]"
-        >
-          <Bomb className="h-[18px] w-[18px] shrink-0" />
-        </button>
+        <div className="flex flex-col items-end gap-2">
+          <button
+            type="button"
+            onClick={handleMark}
+            disabled={!mapReady || !canMark}
+            title={t('ballistic.targetPick')}
+            aria-label={t('ballistic.targetPick')}
+            data-ballistic-mark
+            className="flex min-h-[44px] min-w-[44px] h-11 w-11 cursor-pointer items-center justify-center rounded-[6px] border border-[var(--border-subtle)] bg-[var(--surface-elevated)]/95 text-[var(--text-primary)] shadow-[var(--shadow-popover)] backdrop-blur transition-colors hover:border-[var(--border-hover)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)] disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <Crosshair className="h-[18px] w-[18px] shrink-0" />
+          </button>
+
+          <button
+            type="button"
+            onClick={handleFire}
+            disabled={!canFire}
+            title={t('ballistic.fire')}
+            aria-label={t('ballistic.fire')}
+            data-ballistic-fire
+            className="flex min-h-[44px] min-w-[44px] h-11 w-11 cursor-pointer items-center justify-center rounded-[6px] border border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-primary-fg)] shadow-[var(--shadow-popover)] transition-colors hover:bg-[var(--accent-primary-hover)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)] disabled:cursor-not-allowed disabled:border-[var(--border-subtle)] disabled:bg-[var(--surface-elevated)]/95 disabled:text-[var(--text-muted)]"
+          >
+            <Bomb className="h-[18px] w-[18px] shrink-0" />
+          </button>
+        </div>
       </div>
 
+      {/* Odliczanie do uderzenia — na dole/środku obszaru mapy */}
       {flight && remainingMs !== null && (
         <div
           data-flight-countdown
-          className="rounded-[6px] border border-[var(--border-subtle)] bg-[var(--surface-elevated)]/95 px-2 py-1 font-mono text-[10px] tabular-nums text-[var(--text-primary)] shadow-[var(--shadow-popover)] backdrop-blur"
+          className="pointer-events-none absolute left-1/2 z-30 -translate-x-1/2 whitespace-nowrap rounded-[6px] border border-[var(--border-subtle)] bg-[var(--surface-elevated)]/95 px-3 py-2 font-mono text-[11px] tabular-nums text-[var(--text-primary)] shadow-[var(--shadow-popover)] backdrop-blur"
+          style={{
+            bottom: 'calc(env(safe-area-inset-bottom, 0px) + 18px)',
+          }}
         >
           {t('ballistic.flightCountdown', {
             seconds: (remainingMs / 1000).toFixed(1),
           })}
         </div>
       )}
-    </div>
+    </>
   );
 }

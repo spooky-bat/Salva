@@ -38,7 +38,7 @@ const FLIGHT_SOURCE_ID = 'salva-ballistic-flight';
 const RANGE_OUTER_STEPS = 128;
 const RANGE_INNER_STEPS = 96;
 /** Długość wiodącej długiej kreski jako ułamek całego toru. */
-const FLIGHT_LEAD_FRACTION = 0.12;
+const FLIGHT_LEAD_FRACTION = 0.08;
 
 /**
  * Czy środek widoku (kandydat na cel) leży w zasięgu aktywnego środka

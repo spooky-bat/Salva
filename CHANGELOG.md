@@ -1,9 +1,15 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.19.0
+Aktualna wersja: 0.19.1
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.19.1] — 2026-12-18
+
+### Zmieniono
+- Animacja toru pocisku: wiodąca długa kreska skrócona z 12% do **8%** długości toru.
+- Odliczanie „Pocisk w locie… Uderzenie za X s” przeniesione na **dół/środek obszaru mapy** (18 px od dolnej krawędzi mapy, wyśrodkowane); usunięte z prawego górnego rogu przycisków mapy i z panelu Ostrzał.
 
 ## [0.19.0] — 2026-12-18
 

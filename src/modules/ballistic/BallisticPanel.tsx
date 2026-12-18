@@ -24,7 +24,6 @@ import {
   SectionCard,
 } from '@/components/ui';
 import { useBallisticStore } from './store';
-import { useFlightRemainingMs } from './useFlightRemaining';
 import {
   FIRE_SUPPORT_ORDER,
   classifyRange,
@@ -48,7 +47,6 @@ export function BallisticPanel() {
   const fire = useBallisticStore((s) => s.fire);
 
   const resultRef = useRef<HTMLDivElement>(null);
-  const remainingMs = useFlightRemainingMs();
 
   const profile = getFireSupportProfile(fireSupport);
   const targetDistanceM =
@@ -232,13 +230,6 @@ export function BallisticPanel() {
         </ActionButton>
         {(!target || !position) && (
           <Notice>{t('ballistic.fireHint')}</Notice>
-        )}
-        {flight && remainingMs !== null && (
-          <Notice tone="warn">
-            {t('ballistic.flightCountdown', {
-              seconds: (remainingMs / 1000).toFixed(1),
-            })}
-          </Notice>
         )}
         {target && position && rangeStatus === 'too-close' && (
           <Notice tone="warn">
