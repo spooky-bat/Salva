@@ -214,10 +214,10 @@ const ANCHOR_OFFSET_MIN = 0.05;
 /**
  * Maksymalny offset kotwicy pod środkiem (ułamek wysokości mapy). Wartość > 1
  * pozwala zepchnąć punkt lokalizacji pod dolny brzeg ekranu — kotwica działa
- * wtedy wirtualnie na przedłużeniu pionowej osi celownika. Limit jest bardzo
- * hojny (10 wysokości mapy), żeby praktycznie nie blokować przeciągania.
+ * wtedy wirtualnie na przedłużeniu pionowej osi celownika. Limit jest
+ * praktycznie nieosiągalny (100 wysokości mapy), żeby nie blokować przesuwania.
  */
-const ANCHOR_OFFSET_MAX = 10;
+const ANCHOR_OFFSET_MAX = 100;
 
 /**
  * Zakotwicza mapę w punkcie (np. lokalizacji użytkownika): punkt jest
@@ -340,26 +340,27 @@ export function setMapAnchor(anchor: MapAnchor | null): void {
     enforce();
   };
   const onRotate = () => enforce();
-  const onZoom = () => enforce();
   const onResize = () => enforce();
-  // Pitch (prawy przycisk / gest) tylko pochyla kamerę — nie przesuwa środka
-  // mapy do przodu. Lokalizacja zostaje na pionowej osi celownika (x = środek),
-  // a jej wysokość na ekranie zmienia się naturalnie z perspektywą; zapamiętujemy
-  // nowy offset, żeby kolejne LPM/zoom/obrót liczyły się od aktualnego miejsca.
-  const onPitch = () => {
+  /** Zapamiętuje aktualne położenie kotwicy na pionowej osi (bez przesuwania mapy). */
+  const captureAnchorOffset = () => {
     if (anchorTarget !== target) return;
     const canvas = map.getCanvas();
     const height = canvas.clientHeight;
     if (height < 4) return;
     const p = map.project([target.lon, target.lat]);
     const ratio = (p.y - height / 2) / height;
-    target.offsetYRatio = Math.min(
-      ANCHOR_OFFSET_MAX,
-      Math.max(0, ratio)
-    );
+    target.offsetYRatio = Math.min(ANCHOR_OFFSET_MAX, Math.max(0, ratio));
     anchorOffsetYRatio = target.offsetYRatio;
     rememberCenter();
   };
+  // Pitch (prawy przycisk / gest) tylko pochyla kamerę — nie przesuwa środka
+  // mapy do przodu. Lokalizacja zostaje na pionowej osi celownika (x = środek),
+  // a jej wysokość na ekranie zmienia się naturalnie z perspektywą.
+  const onPitch = () => captureAnchorOffset();
+  // Zoom (kółko / pinch) skaluje mapę w kierunku patrzenia (wokół środka
+  // ekranu = celownika) — środek mapy zostaje na miejscu, a kotwica przesuwa
+  // się naturalnie po pionowej osi; zapamiętujemy nowy offset.
+  const onZoom = () => captureAnchorOffset();
 
   // Pierwsze ustawienie kotwicy przed podpięciem nasłuchu (bez pętli zdarzeń).
   anchorEnforcing = true;

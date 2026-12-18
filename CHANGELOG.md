@@ -1,9 +1,15 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.30.6
+Aktualna wersja: 0.30.7
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.30.7] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
+
+### Poprawiono
+- **Kotwica 3D może schować się praktycznie dowolnie głęboko pod ekranem**: limit `ANCHOR_OFFSET_MAX` podniesiony z 10 do **100** wysokości mapy pod środkiem — przesuwanie mapy do przodu LPM nie blokuje się już wcześniej.
+- **Kółko (zoom) skaluje mapę w kierunku patrzenia (wokół celownika), a nie „unosi” celownika**: zdarzenie `zoom` nie przesuwa już środka mapy do przodu; środek ekranu (punkt pod celownikiem) zostaje na miejscu, a lokalizacja na pionowej osi przesuwa się naturalnie z perspektywą (nowy offset jest zapamiętywany do kolejnych gestów). Obrót (bearing) nadal utrzymuje kotwicę w miejscu, a zmiana rozmiaru mapy — jak wcześniej.
 
 ## [0.30.6] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
 
