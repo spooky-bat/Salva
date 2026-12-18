@@ -68,3 +68,4 @@ Salva/
 - Warstwy/rysowanie: GeoJSON, zapis lokalnie.
 - Persystencja: tylko lokalnie (IndexedDB/localStorage), bez Drive/sync.
 - Motyw: tylko ciemny. Język: PL (i18n gotowe pod tłumaczenia).
+- Panel opcji/ustawień: płaska lista wierszy oddzielonych pojedynczą linią (`divide-y`), bez samodzielnych kart i zbędnych obramowań wokół opcji; lewa kolumna kategorii jest jedynym „nagłówkiem”.

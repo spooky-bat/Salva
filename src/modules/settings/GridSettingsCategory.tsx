@@ -41,11 +41,14 @@ export function GridSettingsCategory() {
   });
 
   return (
-    <div className="space-y-2" data-settings-category="grids">
+    <div
+      className="divide-y divide-[var(--border-subtle)]"
+      data-settings-category="grids"
+    >
       <div
         role="group"
         aria-label={t('grids.systemsLabel')}
-        className="grid grid-cols-3 gap-1.5"
+        className="grid grid-cols-3 gap-1 pb-3"
       >
         {GRID_SYSTEMS.map((id) => {
           const selected = system === id;
@@ -58,10 +61,10 @@ export function GridSettingsCategory() {
               aria-pressed={selected}
               data-grid-system={id}
               className={cn(
-                'flex min-h-[44px] cursor-pointer items-center justify-center rounded-[6px] border px-1 font-mono text-xs tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)]',
+                'flex min-h-[44px] cursor-pointer items-center justify-center rounded-[6px] border border-transparent px-1 font-mono text-xs tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)]',
                 selected
-                  ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] font-medium text-[var(--accent-primary-fg)]'
-                  : 'border-[var(--border-subtle)] bg-[var(--surface-primary)] text-[var(--text-primary)] hover:border-[var(--border-hover)]'
+                  ? 'bg-[var(--accent-primary)] font-medium text-[var(--accent-primary-fg)]'
+                  : 'bg-transparent text-[var(--text-primary)] hover:bg-[var(--surface-hover)]'
               )}
             >
               {label}
@@ -73,7 +76,7 @@ export function GridSettingsCategory() {
       <div
         role="group"
         aria-label={t('grids.colorLabel')}
-        className="grid grid-cols-4 gap-1.5"
+        className="grid grid-cols-4 gap-1 py-2"
       >
         {GRID_HIGHLIGHT_ORDER.map((colorId) => {
           const selected = highlightColor === colorId;
@@ -88,57 +91,61 @@ export function GridSettingsCategory() {
               title={name}
               data-grid-color={colorId}
               className={cn(
-                'flex min-h-[44px] cursor-pointer items-center justify-center rounded-[6px] border transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)]',
-                selected
-                  ? 'border-[var(--accent-primary)] bg-[var(--surface-elevated)] ring-1 ring-[var(--accent-primary)]'
-                  : 'border-[var(--border-subtle)] bg-[var(--surface-primary)] hover:border-[var(--border-hover)]'
+                'flex min-h-[44px] cursor-pointer items-center justify-center rounded-[6px] border-0 bg-transparent transition-colors hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)]',
+                selected && 'bg-[var(--surface-hover)]'
               )}
             >
               <span
                 aria-hidden="true"
                 style={{ backgroundColor: GRID_HIGHLIGHT_SWATCH[colorId] }}
-                className="h-6 w-6 shrink-0 rounded-[4px] border border-[var(--border-strong)]"
+                className={cn(
+                  'h-6 w-6 shrink-0 rounded-[4px] border border-[var(--border-strong)]',
+                  selected &&
+                    'ring-2 ring-[var(--accent-primary)] ring-offset-2 ring-offset-[var(--surface-primary)]'
+                )}
               />
             </button>
           );
         })}
       </div>
 
-      <div
-        role="group"
-        aria-label={t('grids.brightnessLabel')}
-        className="grid grid-cols-4 gap-1.5"
-      >
-        {GRID_BRIGHTNESS_LEVELS.map((level) => {
-          const selected = brightness === level;
-          return (
-            <button
-              key={level}
-              type="button"
-              onClick={() => setBrightness(level)}
-              aria-pressed={selected}
-              data-grid-brightness={level}
-              className={cn(
-                'flex min-h-[44px] cursor-pointer items-center justify-center rounded-[6px] border px-1 font-mono text-xs tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)]',
-                selected
-                  ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] font-medium text-[var(--accent-primary-fg)]'
-                  : 'border-[var(--border-subtle)] bg-[var(--surface-primary)] text-[var(--text-primary)] hover:border-[var(--border-hover)]'
-              )}
-            >
-              {level}%
-            </button>
-          );
-        })}
-      </div>
-
-      {appearance.effectiveBrightness !== brightness && (
-        <div className="text-right font-mono text-[10px] tabular-nums text-[var(--text-muted)]">
-          {t('grids.brightnessAdjusted', {
-            base: brightness,
-            effective: appearance.effectiveBrightness,
+      <div className="pt-3">
+        <div
+          role="group"
+          aria-label={t('grids.brightnessLabel')}
+          className="grid grid-cols-4 gap-1"
+        >
+          {GRID_BRIGHTNESS_LEVELS.map((level) => {
+            const selected = brightness === level;
+            return (
+              <button
+                key={level}
+                type="button"
+                onClick={() => setBrightness(level)}
+                aria-pressed={selected}
+                data-grid-brightness={level}
+                className={cn(
+                  'flex min-h-[44px] cursor-pointer items-center justify-center rounded-[6px] border border-transparent px-1 font-mono text-xs tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)]',
+                  selected
+                    ? 'bg-[var(--accent-primary)] font-medium text-[var(--accent-primary-fg)]'
+                    : 'bg-transparent text-[var(--text-primary)] hover:bg-[var(--surface-hover)]'
+                )}
+              >
+                {level}%
+              </button>
+            );
           })}
         </div>
-      )}
+
+        {appearance.effectiveBrightness !== brightness && (
+          <div className="pt-1.5 text-right font-mono text-[10px] tabular-nums text-[var(--text-muted)]">
+            {t('grids.brightnessAdjusted', {
+              base: brightness,
+              effective: appearance.effectiveBrightness,
+            })}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

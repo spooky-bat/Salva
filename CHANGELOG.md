@@ -1,9 +1,18 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.8.0
+Aktualna wersja: 0.8.1
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.8.1] — 2026-12-18
+
+### Zmieniono
+- Panel Ustawień ujednolicony do płaskiej listy: usunięto karty (`CategoryCard`) i zbędne obramowania wokół opcji we wszystkich kategoriach (Siatki, Ogólne, Deweloperskie); wiersze oddziela pojedyncza linia (`divide-y`).
+- Siatki: przyciski wyboru siatki, koloru i jasności bez ramek — zaznaczenie przez wypełnienie (siatka/jasność) lub pierścień wokół próbki koloru; grupy oddzielone liniami.
+- Ogólne: wiersze odczytu i opis aplikacji jako jedna lista oddzielona liniami.
+- Deweloperskie: przełączniki i „Pokaż podgląd menu” jako wiersze jednej listy (bez kart), podpowiedź pod listą.
+- Zasada zapisana w `AGENTS.md` (sekcja Konwencje), żeby panel opcji zawsze był płaską listą bez kart.
 
 ## [0.8.0] — 2026-12-18
 

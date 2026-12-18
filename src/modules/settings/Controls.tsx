@@ -1,25 +1,9 @@
-import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
-export function CategoryCard({
-  children,
-  className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
-  return (
-    <div
-      className={cn(
-        'rounded-[6px] border border-[var(--border-subtle)] bg-[var(--surface-inset)]',
-        className
-      )}
-    >
-      {children}
-    </div>
-  );
-}
-
+/**
+ * Wiersz opcji w płaskiej liście ustawień — bez karty i bez własnego obramowania.
+ * Separatory między wierszami zapewnia `divide-y` na kontenerze listy.
+ */
 export function ToggleRow({
   label,
   hint,
@@ -32,7 +16,7 @@ export function ToggleRow({
   onChange: (next: boolean) => void;
 }) {
   return (
-    <div className="flex min-h-[48px] items-center justify-between gap-2.5 px-2.5 py-1.5">
+    <div className="flex min-h-[48px] items-center justify-between gap-3 py-2.5">
       <div className="min-w-0 flex-1">
         <div className="truncate text-xs font-medium text-[var(--text-primary)]">
           {label}
