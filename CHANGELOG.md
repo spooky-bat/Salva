@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.8.1
+Aktualna wersja: 0.8.2
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.8.2] — 2026-12-18
+
+### Zmieniono
+- Ustawienia → Siatki: małe etykiety po lewej w wierszach „Kolor” (kolor podświetlenia siatki) i „Jasność” (jasność podświetlenia); etykiety dostępnościowe grup rozszerzone do „Kolor podświetlenia” i „Jasność podświetlenia”.
 
 ## [0.8.1] — 2026-12-18
 
