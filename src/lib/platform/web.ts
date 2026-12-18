@@ -85,13 +85,57 @@ const webHttp: HttpPort = {
   },
 };
 
+/** Buduje URL zapytania GET dla relay (endpoint + id, lat, lon, time w sekundach). */
+export function buildUplinkUrl(
+  payload: { lat: number; lon: number; at: number },
+  config: { endpoint: string; trackerId: string }
+): string {
+  const url = new URL(config.endpoint);
+  url.searchParams.set('id', config.trackerId);
+  url.searchParams.set('lat', payload.lat.toFixed(6));
+  url.searchParams.set('lon', payload.lon.toFixed(6));
+  url.searchParams.set('time', String(Math.floor(payload.at / 1000)));
+  return url.toString();
+}
+
 const webUplink: UplinkPort = {
-  async send() {
-    // Protokół GET nieustalony — na razie tylko lokalny wpis w dzienniku.
-    return {
-      status: 'mock',
-      detail: 'Protokół nieustalony — wpis tylko lokalny',
-    };
+  async send(payload, config) {
+    const endpoint = config.endpoint.trim();
+    const trackerId = config.trackerId.trim();
+    if (!endpoint) {
+      return { status: 'mock', detail: 'Brak endpointu — wpis tylko lokalny' };
+    }
+    if (!trackerId) {
+      return { status: 'error', detail: 'Brak kodu trackera (id)' };
+    }
+    let requestUrl: string;
+    try {
+      requestUrl = buildUplinkUrl(payload, { endpoint, trackerId });
+    } catch {
+      return { status: 'error', detail: 'Nieprawidłowy adres endpointu' };
+    }
+    try {
+      // Serwer relay nie wysyła nagłówków CORS — `no-cors` pozwala wysłać GET
+      // (odpowiedź jest nieprzejrzysta, więc traktujemy udane wysłanie jako sukces).
+      await fetch(requestUrl, {
+        method: 'GET',
+        mode: 'no-cors',
+        cache: 'no-store',
+        credentials: 'omit',
+      });
+      return {
+        status: 'sent',
+        detail: 'Wysłano GET /osmand (bez odczytu odpowiedzi — CORS)',
+      };
+    } catch (error) {
+      return {
+        status: 'error',
+        detail:
+          error instanceof Error && error.message
+            ? error.message
+            : 'Nie udało się wysłać zapytania GET',
+      };
+    }
   },
 };
 

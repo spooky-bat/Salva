@@ -43,9 +43,10 @@ export interface UplinkRequest {
 }
 
 export interface UplinkEndpointConfig {
+  /** Pełny adres endpointu GET, np. https://host/osmand. */
   endpoint: string;
-  headerName: string;
-  headerValue: string;
+  /** Kod trackera (parametr `id`) zarejestrowany w operacji po stronie serwera. */
+  trackerId: string;
 }
 
 export type UplinkStatus = 'mock' | 'sent' | 'error';
@@ -56,9 +57,9 @@ export interface UplinkResult {
 }
 
 /**
- * Port wysyłki punktu trafienia. Protokół ramki GET nie jest jeszcze ustalony —
- * obecny adapter webowy tylko potwierdza lokalny mock; docelowo podpinamy tu
- * wywołanie platform.http.get zgodnie z protokołem serwera.
+ * Port wysyłki punktu trafienia po zakończeniu animacji pocisku.
+ * Protokół: GET `<endpoint>?id=<trackerId>&lat=<lat>&lon=<lon>&time=<epoch s>`
+ * (relay OsmAnd — Node_GPS_Relay), bez wymaganych nagłówków.
  */
 export interface UplinkPort {
   send(

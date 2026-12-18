@@ -28,19 +28,21 @@ interface UplinkState {
   config: UplinkConfig;
   log: UplinkLogEntry[];
   setConfig: (config: UplinkConfig) => void;
-  /** Wysyła przez UplinkPort; obecny adapter zwraca lokalny mock. */
+  /** Wysyła punkt trafienia przez UplinkPort (GET relay) i zapisuje wpis w dzienniku. */
   submitSalvo: (payload: SalvoPayload) => Promise<UplinkLogEntry>;
   clearLog: () => void;
 }
 
-const emptyConfig: UplinkConfig = {
-  endpoint: '',
-  headerName: '',
-  headerValue: '',
-};
+function loadConfig(): UplinkConfig {
+  const stored = loadStored<Partial<UplinkConfig>>(CONFIG_KEY, {});
+  return {
+    endpoint: typeof stored?.endpoint === 'string' ? stored.endpoint : '',
+    trackerId: typeof stored?.trackerId === 'string' ? stored.trackerId : '',
+  };
+}
 
 export const useUplinkStore = create<UplinkState>((set, get) => ({
-  config: loadStored<UplinkConfig>(CONFIG_KEY, emptyConfig),
+  config: loadConfig(),
   log: loadStored<UplinkLogEntry[]>(LOG_KEY, []),
 
   setConfig: (config) => {

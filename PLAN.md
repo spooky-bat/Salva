@@ -46,9 +46,9 @@ Drugą częścią systemu (poza tym repo) jest aplikacja mobilna odbierająca zd
 - Rysowana linia od pozycji użytkownika do wylosowanego punktu; odczyt: odległość, azymut, przewyższenie.
 - **Bez symulacji toru parabolicznego** i **bez fizyki** na tym etapie — tylko geometria i losowanie punktu. Docelowo: elipsa rozrzutu (później), liczba pocisków w salwie, animacja/symulacja toru.
 
-### Wysyłka (protokół otwarty)
+### Wysyłka (GPS relay — protokół OsmAnd /osmand)
 - Konkretny kształt ramki GET nie jest jeszcze ustalony — serwer i protokół powstaną później (wysyłka w WGS84, dokładny punkt trafienia).
-- Na teraz: port `UplinkPort` + adapter-placeholder z lokalnym logiem oraz kategoria Ustawień „Wysyłka” (endpoint/nagłówek/dziennik). Konkretny adapter GET wpinamy po ustaleniu protokołu.
+- `UplinkPort` (`src/lib/platform/web.ts`) wysyła po uderzeniu pocisku `GET <endpoint>?id=<trackerId>&lat=<lat>&lon=<lon>&time=<epoch s>` do serwera relay (np. `Node_GPS_Relay`, endpoint `/osmand`). Brak wymaganych nagłówków; przeglądarka używa `mode:'no-cors'` (serwer nie wysyła CORS). Kategoria Ustawień „Wysyłka”: endpoint, kod trackera (`id`), dziennik. Aplikacja mobilna musi być połączona WS i mieć zarejestrowany kod trackera — relay nie kolejkuje punktów.
 
 ## 3. Moduły (samodzielne, `src/modules/<id>/`)
 

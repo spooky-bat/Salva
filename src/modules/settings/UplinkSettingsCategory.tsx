@@ -37,15 +37,13 @@ export function UplinkSettingsCategory() {
   const clearLog = useUplinkStore((s) => s.clearLog);
 
   const [endpoint, setEndpoint] = useState(config.endpoint);
-  const [headerName, setHeaderName] = useState(config.headerName);
-  const [headerValue, setHeaderValue] = useState(config.headerValue);
+  const [trackerId, setTrackerId] = useState(config.trackerId);
   const [saved, setSaved] = useState(false);
 
   const handleSave = () => {
     setConfig({
       endpoint: endpoint.trim(),
-      headerName: headerName.trim(),
-      headerValue: headerValue.trim(),
+      trackerId: trackerId.trim().toLowerCase(),
     });
     setSaved(true);
   };
@@ -79,41 +77,21 @@ export function UplinkSettingsCategory() {
         </div>
 
         <div className="space-y-1.5 py-3">
-          <FieldLabel htmlFor="uplink-header-name">
-            {t('uplink.headerName')}
+          <FieldLabel htmlFor="uplink-tracker-id">
+            {t('uplink.trackerId')}
           </FieldLabel>
           <input
-            id="uplink-header-name"
+            id="uplink-tracker-id"
             type="text"
             autoCapitalize="off"
             autoCorrect="off"
             spellCheck={false}
-            value={headerName}
+            value={trackerId}
             onChange={(e) => {
-              setHeaderName(e.target.value);
+              setTrackerId(e.target.value);
               setSaved(false);
             }}
-            placeholder={t('uplink.headerNamePlaceholder')}
-            className={inputClass}
-          />
-        </div>
-
-        <div className="space-y-1.5 py-3">
-          <FieldLabel htmlFor="uplink-header-value">
-            {t('uplink.headerValue')}
-          </FieldLabel>
-          <input
-            id="uplink-header-value"
-            type="text"
-            autoCapitalize="off"
-            autoCorrect="off"
-            spellCheck={false}
-            value={headerValue}
-            onChange={(e) => {
-              setHeaderValue(e.target.value);
-              setSaved(false);
-            }}
-            placeholder={t('uplink.headerValuePlaceholder')}
+            placeholder={t('uplink.trackerIdPlaceholder')}
             className={inputClass}
           />
         </div>

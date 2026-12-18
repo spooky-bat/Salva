@@ -103,7 +103,7 @@ export const pl = {
   'ballistic.salvoHistory': 'Historia salw',
   'ballistic.emptyHistory': 'Brak zapisanych salw.',
   'ballistic.uplinkLabel': 'Wysyłka',
-  'ballistic.uplinkMock': 'Mock — protokół nieustalony',
+  'ballistic.uplinkMock': 'GET /osmand (dziennik wysyłek)',
   'ballistic.impactElev': 'Wys. trafienia',
 
   'tools.title': 'Narzędzia',
@@ -140,13 +140,11 @@ export const pl = {
   'draw.kind.other': 'Obiekt',
 
   'uplink.description':
-    'Konfiguracja endpointu i nagłówka autoryzacji. Protokół ramki GET nie jest jeszcze ustalony — wysyłka działa jako lokalny mock, gotowy do podmiany adaptera.',
-  'uplink.endpoint': 'Adres endpointu (URL)',
-  'uplink.endpointPlaceholder': 'https://twoj-serwer.example/endpoint',
-  'uplink.headerName': 'Nazwa nagłówka autoryzacji',
-  'uplink.headerNamePlaceholder': 'np. X-Salva-Key',
-  'uplink.headerValue': 'Wartość nagłówka / token',
-  'uplink.headerValuePlaceholder': 'np. sekret',
+    'Wysyłka punktu trafienia po zakończeniu animacji pocisku: zapytanie GET <endpoint>?id=<kod>&lat=<lat>&lon=<lon>&time=<epoch> do serwera relay (Node_GPS_Relay / OsmAnd). Kod trackera musi być zarejestrowany w aplikacji mobilnej.',
+  'uplink.endpoint': 'Adres endpointu (GET /osmand)',
+  'uplink.endpointPlaceholder': 'https://horizongps.bieda.it/osmand',
+  'uplink.trackerId': 'Kod trackera (id)',
+  'uplink.trackerIdPlaceholder': 'salva-trafienie',
   'uplink.save': 'Zapisz konfigurację',
   'uplink.saved': 'Zapisano konfigurację lokalnie.',
   'uplink.log': 'Dziennik wysyłek',

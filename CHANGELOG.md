@@ -1,9 +1,21 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.28.6
+Aktualna wersja: 0.29.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.29.0] — 2026-12-18 (gałąź `feature/3d-anchored-aim`)
+
+### Dodano
+- **Realna wysyłka punktu trafienia do serwera GPS relay (`Node_GPS_Relay`)** — adapter `UplinkPort` w `src/lib/platform/web.ts` wysyła po zakończeniu animacji pocisku (lub od razu przy wyłączonej animacji) zapytanie:
+  `GET <endpoint>?id=<trackerId>&lat=<lat 6 miejsc>&lon=<lon 6 miejsc>&time=<epoch sekundy>`
+  (protokół OsmAnd `/osmand`: wymagane `id`, `lat`, `lon`, `time`; opcjonalne `alt`/`speed`/`bearing`/`batt` nie są na razie wysyłane). `time` pochodzi z chwili uderzenia (`at / 1000`).
+- Ustawienia → Wysyłka: pola **„Adres endpointu (GET /osmand)”** (np. `https://horizongps.bieda.it/osmand`) i **„Kod trackera (id)”** (np. `salva-trafienie`, zapisywany małymi literami); usunięto pola nagłówka autoryzacji (serwer ich nie wymaga, a custom nagłówki wymuszałyby preflight CORS/405). Zapis w `salva.uplink.config.v1` (`endpoint`, `trackerId`), wsteczna migracja starych zapisów.
+- Wysyłka z przeglądarki używa `fetch(..., { mode: 'no-cors', cache: 'no-store' })`, bo serwer relay nie wysyła nagłówków CORS — żądanie GET dochodzi, a odpowiedź jest nieprzejrzysta (dziennik pokazuje „Wysłano GET /osmand (bez odczytu odpowiedzi — CORS)”). Brak endpointu → wpis `mock` „Brak endpointu — wpis tylko lokalny”; brak kodu trackera → błąd „Brak kodu trackera (id)”.
+
+### Zweryfikowano
+- End-to-end z lokalnym `Node_GPS_Relay` (`node src/server.js`, port 3000) + klient WS zarejestrowany na `salva-trafienie`: po strzale moździerzem 600 m (animacja 3,3 s) pozycja dotarła do klienta WS dopiero po uderzeniu: `{"tracker":"salva-trafienie","lat":52.235007,"lon":21.012883,"source":"osmand"}`, a wpis dziennika Salva miał status `sent`.
 
 ## [0.28.6] — 2026-12-18 (gałąź `feature/3d-anchored-aim`)
 
