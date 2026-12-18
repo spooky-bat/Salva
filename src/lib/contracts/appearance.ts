@@ -1,19 +1,18 @@
 import { create } from 'zustand';
 import { loadStored, saveStored } from '@/lib/persist';
 
-export type CrosshairColorId = 'black' | 'red' | 'green' | 'white';
+/** Kolory celownika do wyboru; czerwień jest zarezerwowana dla blokady celu. */
+export type CrosshairColorId = 'black' | 'green' | 'white';
 
 /** Kolejność kolorów celownika w Ustawieniach → Wygląd. */
 export const CROSSHAIR_COLOR_ORDER: CrosshairColorId[] = [
   'black',
-  'red',
   'green',
   'white',
 ];
 
 export const CROSSHAIR_COLOR_HEX: Record<CrosshairColorId, string> = {
   black: '#000000',
-  red: '#f87171',
   green: '#3fb950',
   white: '#f2f2f2',
 };
@@ -59,12 +58,7 @@ function isFlightLeadColor(value: unknown): value is FlightLeadColorId {
 const STORAGE_KEY = 'salva.appearance.v1';
 
 function isCrosshairColor(value: unknown): value is CrosshairColorId {
-  return (
-    value === 'black' ||
-    value === 'red' ||
-    value === 'green' ||
-    value === 'white'
-  );
+  return value === 'black' || value === 'green' || value === 'white';
 }
 
 interface StoredAppearance {

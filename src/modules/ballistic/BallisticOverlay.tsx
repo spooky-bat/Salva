@@ -187,7 +187,8 @@ const LAYERS: LayerSpecification[] = [
     source: FLIGHT_SOURCE_ID,
     filter: ['==', ['get', 'kind'], 'flight-trail'],
     paint: {
-      'line-color': '#ededed',
+      // Kolor z Ustawień → Wygląd (ten sam co linia wiodąca w locie).
+      'line-color': '#666666',
       'line-opacity': 0.85,
       'line-width': 1.8,
       'line-dasharray': [2, 1.4],
@@ -479,15 +480,17 @@ export function BallisticOverlay() {
     rangeRingDimPercent,
   ]);
 
-  // Kolor płaskiej linii wiodącej w locie (Ustawienia → Wygląd).
+  // Kolor płaskiej linii wiodącej i przerywanego śladu w locie
+  // (Ustawienia → Wygląd).
   useEffect(() => {
     if (!map || !ready) return;
-    if (map.getLayer('salva-ballistic-flight-lead')) {
-      map.setPaintProperty(
-        'salva-ballistic-flight-lead',
-        'line-color',
-        flightLeadHex
-      );
+    for (const layerId of [
+      'salva-ballistic-flight-lead',
+      'salva-ballistic-flight-trail',
+    ]) {
+      if (map.getLayer(layerId)) {
+        map.setPaintProperty(layerId, 'line-color', flightLeadHex);
+      }
     }
   }, [map, ready, flightLeadHex]);
 

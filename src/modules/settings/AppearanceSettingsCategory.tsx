@@ -16,7 +16,6 @@ import { ToggleRow } from './Controls';
 
 const COLOR_KEYS: Record<CrosshairColorId, MessageKey> = {
   black: 'appearance.colors.black',
-  red: 'appearance.colors.red',
   green: 'appearance.colors.green',
   white: 'appearance.colors.white',
 };
@@ -106,7 +105,7 @@ export function AppearanceSettingsCategory() {
           <div
             role="group"
             aria-label={t('appearance.crosshair.colorLabel')}
-            className="grid min-w-0 flex-1 grid-cols-4 gap-1"
+            className="grid min-w-0 flex-1 grid-cols-3 gap-1"
           >
             {CROSSHAIR_COLOR_ORDER.map((id) => {
               const selected = crosshairColor === id;
@@ -190,17 +189,19 @@ export function AppearanceSettingsCategory() {
         </p>
       </div>
 
-      <ToggleRow
-        label={t('appearance.rangeDimOutside')}
-        hint={t('appearance.rangeDimOutsideHint', {
-          percent: rangeRingDimPercent,
-        })}
-        checked={rangeRingDimOutside}
-        onChange={setRangeRingDimOutside}
-      />
+      {/* Przełącznik i jego suwak są jedną grupą — bez linii podziału między nimi */}
+      <div data-range-dim-group>
+        <ToggleRow
+          label={t('appearance.rangeDimOutside')}
+          hint={t('appearance.rangeDimOutsideHint', {
+            percent: rangeRingDimPercent,
+          })}
+          checked={rangeRingDimOutside}
+          onChange={setRangeRingDimOutside}
+        />
 
-      {rangeRingDimOutside && (
-        <div className="space-y-1.5 py-2.5">
+        {rangeRingDimOutside && (
+          <div className="space-y-1.5 pb-2.5">
           <div className="flex items-center justify-between">
             <label
               htmlFor="appearance-range-dim-percent"
@@ -236,7 +237,8 @@ export function AppearanceSettingsCategory() {
             ))}
           </div>
         </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

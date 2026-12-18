@@ -1,4 +1,8 @@
 import { useEffect, useRef } from 'react';
+import {
+  FLIGHT_LEAD_COLOR_HEX,
+  useAppearanceStore,
+} from '@/lib/contracts/appearance';
 import { platform } from '@/lib/platform';
 import {
   azimuthDeg,
@@ -32,6 +36,8 @@ export function FlightArcOverlay() {
   const map = useMapRuntime((s) => s.map);
   const ready = useMapRuntime((s) => s.ready);
   const flight = useBallisticStore((s) => s.flight);
+  const flightLeadColor = useAppearanceStore((s) => s.flightLeadColor);
+  const trailColor = FLIGHT_LEAD_COLOR_HEX[flightLeadColor] ?? '#666666';
 
   const sheetRef = useRef<SVGPolygonElement>(null);
   const trailRef = useRef<SVGPathElement>(null);
@@ -180,7 +186,7 @@ export function FlightArcOverlay() {
         data-flight-arc-trail
         d=""
         fill="none"
-        stroke="#ededed"
+        stroke={trailColor}
         strokeOpacity={0.85}
         strokeWidth={1.6}
         strokeDasharray="5 4"
@@ -194,7 +200,7 @@ export function FlightArcOverlay() {
         data-flight-arc-lead
         d=""
         fill="none"
-        stroke="#ffffff"
+        stroke={trailColor}
         strokeWidth={3.2}
         strokeLinecap="round"
         strokeLinejoin="round"

@@ -179,7 +179,7 @@ export const pl = {
   'appearance.flightLead.title': 'Linia lotu pocisku',
   'appearance.flightLead.colorLabel': 'Kolor linii w locie',
   'appearance.flightLead.hint':
-    'Kolor płaskiej linii wiodącej w czasie lotu; po uderzeniu linia strzału jest biała.',
+    'Kolor płaskiej linii wiodącej i przerywanego śladu w czasie lotu; po uderzeniu linia strzału jest biała.',
   'appearance.flightLeadColors.dark': 'Ciemny szary',
   'appearance.flightLeadColors.gray': 'Szary',
   'appearance.flightLeadColors.light': 'Jasny',
@@ -195,7 +195,6 @@ export const pl = {
   'appearance.crosshair.colorShort': 'Kolor',
   'appearance.crosshair.colorLabel': 'Kolor celownika',
   'appearance.colors.black': 'Czarny',
-  'appearance.colors.red': 'Czerwony',
   'appearance.colors.green': 'Zielony',
   'appearance.colors.white': 'Biały',
   'appearance.crosshair.hint':

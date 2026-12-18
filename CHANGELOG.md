@@ -1,9 +1,17 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.23.0
+Aktualna wersja: 0.23.1
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.23.1] — 2026-12-18 (gałąź `feature/dispersion-cone`)
+
+### Zmieniono
+- **Usunięto czerwień z wyboru koloru celownika** (Ustawienia → Wygląd: czarny, zielony, biały). Czerwień `#f87171` służy wyłącznie jako oznaczenie celownika zablokowanego (poza zasięgiem); stary zapis `crosshairColor: "red"` jest traktowany jak domyślny czarny.
+- Kolor z sekcji „Linia lotu pocisku” wpływa teraz zarówno na **płaską linię wiodącą**, jak i na **przerywany ślad** za pociskiem na mapie (`salva-ballistic-flight-lead` + `salva-ballistic-flight-trail`) oraz na ślad i odcinek wiodący paraboli na zasłonie (`FlightArcOverlay`); punkt pocisku pozostaje biały.
+- Poprawiono nieprawidłowy zapis `calc()` w `max-width` paska wskazywania (`PickBanner`) — długie podpowiedzi są teraz poprawnie ograniczane do szerokości mapy.
+- Suwak „Siła zaciemnienia” jest częścią tej samej grupy co przełącznik „Zaciemnienie poza pierścieniem” — zniknęła linia podziału między włączoną opcją a jej suwakiem.
 
 ## [0.23.0] — 2026-12-18 (gałąź `feature/dispersion-cone`)
 
