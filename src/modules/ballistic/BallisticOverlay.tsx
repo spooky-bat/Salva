@@ -31,7 +31,11 @@ import {
   useMapRuntime,
 } from '@/lib/map/runtime';
 import { useBallisticStore } from './store';
-import { getFireSupportProfile, isInRange } from './fireSupport';
+import {
+  computeDispersionRadiusM,
+  getFireSupportProfile,
+  isInRange,
+} from './fireSupport';
 import { FlightArcOverlay } from './FlightArcOverlay';
 
 const SOURCE_ID = 'salva-ballistic';
@@ -102,6 +106,18 @@ const LAYERS: LayerSpecification[] = [
       'line-opacity': 0.9,
       'line-width': 1.6,
       'line-dasharray': [3, 2],
+    },
+  },
+  {
+    // Stożek rozrzutu: dwie linie od stanowiska do krawędzi obszaru na celu.
+    id: 'salva-ballistic-dispersion-cone',
+    type: 'line',
+    source: SOURCE_ID,
+    filter: ['==', ['get', 'kind'], 'dispersion-cone'],
+    paint: {
+      'line-color': '#3fb950',
+      'line-opacity': 0.85,
+      'line-width': 1.4,
     },
   },
   {
@@ -179,7 +195,6 @@ export function BallisticOverlay() {
   const modeActive = useFireModeStore((s) => s.active);
   const showSalvo = useBallisticStore((s) => s.showSalvo);
   const target = useBallisticStore((s) => s.target);
-  const radiusM = useBallisticStore((s) => s.radiusM);
   const fireSupport = useBallisticStore((s) => s.fireSupport);
   const latest = useBallisticStore((s) => s.salvos[0] ?? null);
   const flight = useBallisticStore((s) => s.flight);
@@ -211,11 +226,16 @@ export function BallisticOverlay() {
         // Pokaż obszar celu (i stanowisko, jeśli jest bliżej) w jednym widoku.
         const currentMap = useMapRuntime.getState().map;
         if (currentMap) {
-          const area = circleBounds(
-            { lat, lon },
-            useBallisticStore.getState().radiusM
-          );
           const shooter = useLocationStore.getState().position;
+          const dispersionRadiusM = shooter
+            ? computeDispersionRadiusM(
+                getFireSupportProfile(
+                  useBallisticStore.getState().fireSupport
+                ),
+                distanceM(shooter, { lat, lon })
+              )
+            : 0;
+          const area = circleBounds({ lat, lon }, dispersionRadiusM);
           const west = Math.min(area.west, shooter?.lon ?? area.west);
           const east = Math.max(area.east, shooter?.lon ?? area.east);
           const south = Math.min(area.south, shooter?.lat ?? area.south);
@@ -304,9 +324,14 @@ export function BallisticOverlay() {
       });
     }
 
-    // Obszar celu i rysunek ostatniej salwy tylko w trybie Ostrzał.
+    // Obszar celu (rozrzut zależny od odległości) i rysunek ostatniej salwy
+    // tylko w trybie Ostrzał.
     if (modeActive && target) {
-      const ring = circlePolygonRing(target, radiusM, 64);
+      const profile = getFireSupportProfile(fireSupport);
+      const dispersionRadiusM = position
+        ? computeDispersionRadiusM(profile, distanceM(position, target))
+        : 0;
+      const ring = circlePolygonRing(target, dispersionRadiusM, 64);
       features.push({
         type: 'Feature',
         properties: { kind: 'target-area' },
@@ -325,6 +350,34 @@ export function BallisticOverlay() {
           coordinates: [target.lon, target.lat],
         },
       });
+
+      // Stożek rozrzutu: od stanowiska do obu krawędzi obszaru na celu.
+      if (position && dispersionRadiusM > 0) {
+        const shotBearing = azimuthDeg(position, target);
+        const leftEdge = destinationPoint(
+          target,
+          shotBearing - 90,
+          dispersionRadiusM
+        );
+        const rightEdge = destinationPoint(
+          target,
+          shotBearing + 90,
+          dispersionRadiusM
+        );
+        for (const edge of [leftEdge, rightEdge]) {
+          features.push({
+            type: 'Feature',
+            properties: { kind: 'dispersion-cone' },
+            geometry: {
+              type: 'LineString',
+              coordinates: [
+                [position.lon, position.lat],
+                [edge.lon, edge.lat],
+              ],
+            },
+          });
+        }
+      }
     }
 
     if (modeActive && latest && showSalvo) {
@@ -358,7 +411,6 @@ export function BallisticOverlay() {
     modeActive,
     showSalvo,
     target,
-    radiusM,
     latest,
     position,
     fireSupport,

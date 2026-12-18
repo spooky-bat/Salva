@@ -14,6 +14,7 @@ import { queryElevation, useMapRuntime } from '@/lib/map/runtime';
 import { loadStored, saveStored } from '@/lib/persist';
 import {
   DEFAULT_FIRE_SUPPORT,
+  computeDispersionRadiusM,
   computeFlightDurationMs,
   getFireSupportProfile,
   isFireSupportId,
@@ -48,14 +49,14 @@ export interface SalvoResult {
 }
 
 interface PersistedBallistic {
-  radiusM: number;
+  /** Pole historyczne (dawniej stały promień obszaru) — nieużywane. */
+  radiusM?: number;
   target: TargetCenter | null;
   salvos: SalvoResult[];
   fireSupport?: FireSupportId;
 }
 
 const persisted = loadStored<PersistedBallistic>(STORAGE_KEY, {
-  radiusM: 100,
   target: null,
   salvos: [],
 });
@@ -75,7 +76,6 @@ interface BallisticState extends PersistedBallistic {
   flight: ActiveFlight | null;
   setFireSupport: (fireSupport: FireSupportId) => void;
   dismissSalvo: () => void;
-  setRadiusM: (radiusM: number) => void;
   setTarget: (target: TargetCenter | null) => void;
   fire: () => SalvoResult | null;
   /** Kończy lot: zapisuje salwę, wysyła uplink i pokazuje trafienie. */
@@ -85,26 +85,18 @@ interface BallisticState extends PersistedBallistic {
 }
 
 function snapshot(state: BallisticState): {
-  radiusM: number;
   target: TargetCenter | null;
   salvos: SalvoResult[];
   fireSupport: FireSupportId;
 } {
   return {
-    radiusM: state.radiusM,
     target: state.target,
     salvos: state.salvos,
     fireSupport: state.fireSupport,
   };
 }
 
-function clampRadius(value: number): number {
-  if (!Number.isFinite(value)) return 100;
-  return Math.max(10, Math.min(2000, Math.round(value)));
-}
-
 export const useBallisticStore = create<BallisticState>((set, get) => ({
-  radiusM: clampRadius(persisted.radiusM ?? 100),
   target: persisted.target ?? null,
   salvos: Array.isArray(persisted.salvos) ? persisted.salvos : [],
   fireSupport: isFireSupportId(persisted.fireSupport)
@@ -122,12 +114,6 @@ export const useBallisticStore = create<BallisticState>((set, get) => ({
   dismissSalvo: () => set({ showSalvo: false }),
 
   cancelFlight: () => set({ flight: null }),
-
-  setRadiusM: (radiusM) => {
-    const next = clampRadius(radiusM);
-    set({ radiusM: next });
-    saveStored(STORAGE_KEY, snapshot({ ...get(), radiusM: next }));
-  },
 
   setTarget: (target) => {
     set({ target });
@@ -150,8 +136,13 @@ export const useBallisticStore = create<BallisticState>((set, get) => ({
       return null;
     }
 
-    // Punkt trafienia losowany od razu, ale w animacji ukryty do uderzenia.
-    const impact = randomPointInCircle(target, state.radiusM);
+    // Obszar celowania = rozrzut rosnący z odległością; punkt trafienia
+    // losowany od razu w tym obszarze, ale w animacji ukryty do uderzenia.
+    const dispersionRadiusM = computeDispersionRadiusM(
+      profile,
+      targetDistanceM
+    );
+    const impact = randomPointInCircle(target, dispersionRadiusM);
 
     const shooterElevM = queryElevation(map, shooter.lat, shooter.lon);
     const impactElevM = queryElevation(map, impact.lat, impact.lon);
@@ -168,7 +159,7 @@ export const useBallisticStore = create<BallisticState>((set, get) => ({
       id: makeId('salvo'),
       at,
       target,
-      radiusM: state.radiusM,
+      radiusM: dispersionRadiusM,
       impact,
       shooter,
       distanceM: distanceM(shooter, impact),

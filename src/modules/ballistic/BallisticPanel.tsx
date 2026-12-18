@@ -27,6 +27,8 @@ import { useBallisticStore } from './store';
 import {
   FIRE_SUPPORT_ORDER,
   classifyRange,
+  computeDispersionRadiusM,
+  formatDispersionPercent,
   getFireSupportProfile,
 } from './fireSupport';
 
@@ -38,12 +40,10 @@ export function BallisticPanel() {
   );
   const position = useLocationStore((s) => s.position);
   const target = useBallisticStore((s) => s.target);
-  const radiusM = useBallisticStore((s) => s.radiusM);
   const salvos = useBallisticStore((s) => s.salvos);
   const flight = useBallisticStore((s) => s.flight);
   const fireSupport = useBallisticStore((s) => s.fireSupport);
   const setFireSupport = useBallisticStore((s) => s.setFireSupport);
-  const setRadiusM = useBallisticStore((s) => s.setRadiusM);
   const fire = useBallisticStore((s) => s.fire);
 
   const resultRef = useRef<HTMLDivElement>(null);
@@ -58,6 +58,10 @@ export function BallisticPanel() {
   const canFire = Boolean(
     target && position && rangeStatus === 'in-range' && !flight
   );
+  const dispersionRadiusM =
+    targetDistanceM !== null
+      ? computeDispersionRadiusM(profile, targetDistanceM)
+      : null;
 
   const latest = salvos[0] ?? null;
 
@@ -163,32 +167,24 @@ export function BallisticPanel() {
                 }
               />
             )}
+            {dispersionRadiusM !== null && (
+              <ReadoutRow
+                label={t('ballistic.dispersionRadius')}
+                value={formatDistanceM(dispersionRadiusM)}
+                valueClassName="text-[var(--status-clear)]"
+              />
+            )}
           </div>
         )}
 
-        <div className="space-y-1.5 border-t border-[var(--border-subtle)] pt-2.5">
-          <div className="flex items-center justify-between">
-            <label
-              htmlFor="ballistic-radius"
-              className="text-[11px] font-medium text-[var(--text-secondary)]"
-            >
-              {t('ballistic.radius')}
-            </label>
-            <span className="font-mono text-[12px] tabular-nums text-[var(--text-primary)]">
-              {radiusM} {t('ballistic.radiusUnit')}
-            </span>
-          </div>
-          <input
-            id="ballistic-radius"
-            type="range"
-            min={25}
-            max={500}
-            step={25}
-            value={radiusM}
-            onChange={(e) => setRadiusM(Number(e.target.value))}
-            className="h-11 w-full cursor-pointer accent-[var(--accent-primary)]"
-          />
-        </div>
+        <p
+          data-dispersion-hint
+          className="border-t border-[var(--border-subtle)] pt-2.5 text-[11px] leading-relaxed text-[var(--text-muted)]"
+        >
+          {t('ballistic.dispersionHint', {
+            percent: formatDispersionPercent(profile),
+          })}
+        </p>
       </SectionCard>
 
       <SectionCard title={t('ballistic.shooterSection')}>

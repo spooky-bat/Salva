@@ -57,7 +57,7 @@ Drugą częścią systemu (poza tym repo) jest aplikacja mobilna odbierająca zd
 3. `location` — GPS urządzenia (port), marker pozycji, dokładność, stanowisko.
 4. `tools` — pomiar odległości, wysokość n.p.m., kątomierz, znaczniki/notatki.
 5. `draw` — minimalne warstwy GeoJSON (zapis lokalny).
-6. `ballistic` — obszar celu (zielone koło), wskazywanie celu celownikiem (tryb `center`), losowanie punktu, linia do celu, geometria, przycisk „Ostrzał”, log salw.
+6. `ballistic` — obszar celu (zielone koło = rozrzut rosnący z odległością: odległość × średni rozrzut środka ogniowego; stożek od stanowiska do krawędzi obszaru), wskazywanie celu celownikiem (tryb `center`), losowanie punktu w obszarze rozrzutu, linia do celu, geometria, przycisk „Ostrzał”, log salw.
 7. `settings` — kategorie: Siatki (wybór i wygląd siatek), Ogólne (wersja, język, motyw), Wysyłka (endpoint, nagłówek, dziennik), Wygląd (wygląd celownika — podgląd i kolor), Deweloperskie (sloty paska/menu, podgląd menu kontekstowego, ręczna lokalizacja mock GPS).
 
 Każdy moduł: `index.ts` z manifestem `SalvaModule` (`id`, `titleKey`, `icon`, `order`, `rail?`, `drawerLayout?`, `Stage?`, `Panel?`, `MapOverlay?`, `Hud?`, `MapControls?`), własny store, własne komponenty. Rejestr w `src/modules/registry.ts`. Moduły nie importują swojego wnętrza — korzystają wyłącznie z `src/lib/` (kontrakty, porty, i18n, runtime mapy). Elementy shella (pasek boczny, szuflada, pasek wskazywania, celownik środkowy, menu kontekstowe w wycinkach) żyją w `src/components/` i `src/lib/map/`.

@@ -1,9 +1,19 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.20.1
+Aktualna wersja: 0.21.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.21.0] — 2026-12-18 (gałąź `feature/dispersion-cone`)
+
+### Dodano
+- **Rozrzut zależny od odległości i środka ogniowego**: promień obszaru celowania = odległość od stanowiska do środka celu × średni rozrzut profilu (`dispersionFraction` w `fireSupport.ts`): moździerz **3,5%**, artyleria klasyczna **2,5%**, artyleria rakietowa **2,0%** zasięgu. Bliższy cel = mniejszy obszar i większa szansa trafienia blisko punktu celowania; dalszy cel = większy obszar.
+- **Stożek rozrzutu** na mapie: dwie zielone linie od stanowiska do obu krawędzi obszaru na celu; obszar celu na mapie i w panelu przelicza się na bieżąco przy zmianie odległości, pozycji lub środka ogniowego.
+- Punkt trafienia losowany w obszarze rozrzutu (zapisany w salwie jako `radiusM`); w panelu odczyt „Rozrzut (promień)” i podpowiedź o procencie zasięgu.
+
+### Zmieniono
+- Usunięto ręczny suwak „Promień obszaru” (`setRadiusM`) — obszar celowania wynika wyłącznie z odległości i profilu środka ogniowego.
 
 ## [0.20.1] — 2026-12-18 (gałąź `feature/parabola-3d`)
 

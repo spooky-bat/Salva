@@ -23,6 +23,11 @@ export interface FireSupportProfile {
    * odwzorowuje rzeczywistej balistyki; wpływa tylko na czas lotu.
    */
   projectileSpeedMps: number;
+  /**
+   * Średni rozrzut jako ułamek odległości (np. 0.035 = 3,5% zasięgu).
+   * Promień obszaru celowania = odległość do celu × ten współczynnik.
+   */
+  dispersionFraction: number;
 }
 
 export const FIRE_SUPPORT_ORDER: FireSupportId[] = [
@@ -39,6 +44,7 @@ export const FIRE_SUPPORT_PROFILES: Record<FireSupportId, FireSupportProfile> = 
     optimalRangeM: 2000,
     maxRangeM: 7000,
     projectileSpeedMps: 180,
+    dispersionFraction: 0.035,
   },
   artillery: {
     id: 'artillery',
@@ -47,6 +53,7 @@ export const FIRE_SUPPORT_PROFILES: Record<FireSupportId, FireSupportProfile> = 
     optimalRangeM: 15000,
     maxRangeM: 24000,
     projectileSpeedMps: 600,
+    dispersionFraction: 0.025,
   },
   rocket: {
     id: 'rocket',
@@ -55,8 +62,28 @@ export const FIRE_SUPPORT_PROFILES: Record<FireSupportId, FireSupportProfile> = 
     optimalRangeM: 20000,
     maxRangeM: 40000,
     projectileSpeedMps: 1000,
+    dispersionFraction: 0.02,
   },
 };
+
+/**
+ * Promień obszaru celowania (rozrzutu) na celu: rośnie liniowo z odległością
+ * od środka ogniowego i średnim rozrzutem profilu.
+ */
+export function computeDispersionRadiusM(
+  profile: FireSupportProfile,
+  distanceMeters: number
+): number {
+  if (!Number.isFinite(distanceMeters) || distanceMeters <= 0) return 0;
+  return distanceMeters * profile.dispersionFraction;
+}
+
+/** Format procentowy rozrzutu, np. 3,5% (przecinek dziesiętny). */
+export function formatDispersionPercent(profile: FireSupportProfile): string {
+  const percent = profile.dispersionFraction * 100;
+  const rounded = Math.round(percent * 10) / 10;
+  return `${String(rounded).replace('.', ',')}%`;
+}
 
 /** Czas animacji lotu (ms) na podstawie prędkości profilu, ograniczony 1,5–6 s. */
 export function computeFlightDurationMs(

@@ -71,8 +71,9 @@ export const pl = {
     'Przesuń mapę, aby ustawić środek celu w celowniku',
   'ballistic.targetNone': 'Brak celu — wskaż obszar na mapie.',
   'ballistic.targetCenter': 'Środek celu',
-  'ballistic.radius': 'Promień obszaru',
-  'ballistic.radiusUnit': 'm',
+  'ballistic.dispersionRadius': 'Rozrzut (promień)',
+  'ballistic.dispersionHint':
+    'Obszar celowania rośnie z odległością: {percent} zasięgu dla wybranego środka ogniowego.',
   'ballistic.shooterSection': 'Stanowisko (GPS)',
   'ballistic.shooterNone': 'Brak pozycji GPS — włącz lokalizację.',
   'ballistic.shooterManual': 'Ustaw ręcznie na mapie (mock GPS)',
