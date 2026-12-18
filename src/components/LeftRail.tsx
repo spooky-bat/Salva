@@ -3,13 +3,13 @@ import type { SalvaModule } from '@/lib/modules/types';
 
 export function LeftRail({
   modules,
-  activeId,
+  activeIds,
   showSlotIndices = false,
   onSelect,
   onCloseAll,
 }: {
   modules: SalvaModule[];
-  activeId: string | null;
+  activeIds: string[];
   showSlotIndices?: boolean;
   onSelect: (id: string) => void;
   onCloseAll: () => void;
@@ -42,7 +42,7 @@ export function LeftRail({
 
       <div className="flex min-h-0 w-full flex-1 flex-col items-center gap-1 overflow-y-auto py-1.5">
         {modules.map((mod, idx) => {
-          const active = mod.id === activeId;
+          const active = activeIds.includes(mod.id);
           const label = t(mod.titleKey);
           const Icon = mod.icon;
           const slotCode = `S${String(idx + 1).padStart(2, '0')}`;

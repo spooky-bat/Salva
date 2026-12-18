@@ -27,4 +27,6 @@ export interface SalvaModule {
   MapOverlay?: ComponentType;
   /** Komponent HUD przypięty do ekranu nad mapą. */
   Hud?: ComponentType;
+  /** Przyciski/sterowanie modułu rysowane na mapie (np. tryb Ostrzał). */
+  MapControls?: ComponentType;
 }

@@ -68,7 +68,6 @@ export const pl = {
   'ballistic.targetPick': 'Wskaż cel na mapie',
   'ballistic.targetPickActive':
     'Przesuń mapę, aby ustawić środek celu w celowniku',
-  'ballistic.targetPickButtonActive': 'Anuluj wskazywanie celu',
   'ballistic.targetNone': 'Brak celu — wskaż obszar na mapie.',
   'ballistic.targetCenter': 'Środek celu',
   'ballistic.radius': 'Promień obszaru',
@@ -78,6 +77,9 @@ export const pl = {
   'ballistic.shooterManual': 'Ustaw ręcznie na mapie (mock GPS)',
   'ballistic.manualPickHint': 'Dotknij mapy, aby ustawić stanowisko ręcznie',
   'ballistic.fire': 'Ostrzał',
+  'ballistic.mapMark': 'Oznacz',
+  'ballistic.mapFire': 'Ognia',
+  'ballistic.modeExit': 'Wyjdź z trybu ostrzału',
   'ballistic.fireHint': 'Wymagany cel i pozycja GPS.',
   'ballistic.fireSupportLabel': 'Rodzaj wsparcia ogniowego',
   'ballistic.fireSupport.mortar': 'Moździerz',

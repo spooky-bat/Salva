@@ -25,6 +25,10 @@ export interface PickMeta {
    * jest odrzucane bez wywołania handlera.
    */
   validateCenter?: (lat: number, lon: number) => boolean;
+  /** Tryb trwały: po zatwierdzeniu wskazywanie zostaje aktywne (celownik nie znika). */
+  stayActive?: boolean;
+  /** Czy pokazywać domyślny pasek wskazywania (PickBanner); domyślnie tak. */
+  showBanner?: boolean;
 }
 
 type PickHandler = (
@@ -49,6 +53,10 @@ interface MapRuntimeState {
   activePickValid: boolean;
   /** Licznik odrzuconych prób zatwierdzenia (do animacji celownika). */
   activePickRejectTick: number;
+  /** Czy aktywny tryb wskazywania jest trwały (nie zamyka się po zatwierdzeniu). */
+  activePickStayActive: boolean;
+  /** Czy pokazywać PickBanner dla aktywnego wskazywania. */
+  activePickShowBanner: boolean;
 }
 
 export const useMapRuntime = create<MapRuntimeState>(() => ({
@@ -61,6 +69,8 @@ export const useMapRuntime = create<MapRuntimeState>(() => ({
   activePickMode: null,
   activePickValid: true,
   activePickRejectTick: 0,
+  activePickStayActive: false,
+  activePickShowBanner: true,
 }));
 
 const pickHandlers = new Map<string, PickRegistration>();
@@ -123,6 +133,8 @@ export function setPickHandler(
     onCancel: meta.onCancel,
     mode,
     validateCenter: meta.validateCenter,
+    stayActive: meta.stayActive,
+    showBanner: meta.showBanner,
   };
   pickHandlers.set(id, registration);
   const map = useMapRuntime.getState().map;
@@ -139,6 +151,8 @@ export function setPickHandler(
     activePickMode: mode,
     activePickValid: valid,
     activePickRejectTick: 0,
+    activePickStayActive: Boolean(meta.stayActive),
+    activePickShowBanner: meta.showBanner !== false,
   });
 }
 
@@ -152,6 +166,8 @@ export function clearPickHandler(id: string): void {
       activePickMode: null,
       activePickValid: true,
       activePickRejectTick: 0,
+      activePickStayActive: false,
+      activePickShowBanner: true,
     });
   }
 }
@@ -194,6 +210,13 @@ export function confirmActivePick(): void {
     }));
     return;
   }
+  if (registration.stayActive && pickHandlers.has(activePickId)) {
+    // Tryb trwały (np. Ostrzał): celownik i wskazywanie zostają aktywne.
+    useMapRuntime.setState({
+      activePickValid: evaluateCenterValidity(registration, lat, lon),
+    });
+    return;
+  }
   pickHandlers.delete(activePickId);
   useMapRuntime.setState({
     activePickId: null,
@@ -201,6 +224,8 @@ export function confirmActivePick(): void {
     activePickMode: null,
     activePickValid: true,
     activePickRejectTick: 0,
+    activePickStayActive: false,
+    activePickShowBanner: true,
   });
 }
 
@@ -216,6 +241,8 @@ export function cancelActivePick(): void {
     activePickMode: null,
     activePickValid: true,
     activePickRejectTick: 0,
+    activePickStayActive: false,
+    activePickShowBanner: true,
   });
   registration?.onCancel?.();
 }

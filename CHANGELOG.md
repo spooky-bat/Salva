@@ -1,9 +1,25 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.17.0
+Aktualna wersja: 0.18.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.18.0] — 2026-12-18
+
+### Dodano
+- **Tryb Ostrzał** jako osobny stan (`src/lib/contracts/fireMode.ts`), niezależny od otwartej szuflady (`src/lib/contracts/shell.ts`):
+  - wejście ikoną Ostrzał w pasku bocznym od razu włącza celownik w środku mapy (trwałe wskazywanie `center`, bez banera „Zatwierdź/Anuluj”),
+  - szufladę Ostrzału można zwinąć X-em w jej nagłówku bez wychodzenia z trybu; ponowne otwarcie panelu Ostrzału nie wyłącza trybu,
+  - wyjście z trybu: ponowne kliknięcie ikony Ostrzał w pasku (przy otwartym panelu Ostrzału) albo przycisk X **„Wyjdź z trybu ostrzału”** na mapie; wejście w inny moduł z paska nie wyłącza trybu (ikona Ostrzał pozostaje aktywna),
+  - nowe pole manifestu `MapControls` — sterowanie modułu rysowane na mapie.
+- Przyciski trybu Ostrzał na mapie (prawy górny róg): X „Wyjdź z trybu ostrzału” oraz prostokątne **„Oznacz”** (zatwierdza środek celownika jako obszar celu; poza zasięgiem odrzucone z mignięciem) i **„Ognia”** (oddaje strzał, aktywny przy celu, pozycji i zasięgu).
+- Panel boczny Ostrzału zachowuje wszystkie dotychczasowe opcje; „Wskaż cel na mapie” w panelu działa jak „Oznacz” (zatwierdza środek celownika), a „Ostrzał” jak dotychczas.
+
+### Zmieniono
+- Runtime wskazywania: `PickMeta.stayActive` (tryb trwały — celownik zostaje po zatwierdzeniu) i `PickMeta.showBanner` (ukrycie PickBanner); `confirmActivePick()` w trybie trwałym nie zamyka wskazywania.
+- `BallisticOverlay`/`store`: usunięto `pickMode` i `mapActive`; rysunki (obszar celu, salwa) i celownik zależą od trybu Ostrzał, pierścień zasięgu od trybu lub przełącznika stałej widoczności; wyjście z trybu czyści rysunki i ukrywa starą salwę.
+- Naprawiono układ HUD/etykiet w nietestowanych wcześniej szerokościach okna; zaktualizowano `PLAN.md`, `README.md`.
 
 ## [0.17.0] — 2026-12-18
 

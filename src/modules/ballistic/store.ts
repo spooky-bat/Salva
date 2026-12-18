@@ -60,16 +60,12 @@ const persisted = loadStored<PersistedBallistic>(STORAGE_KEY, {
 
 interface BallisticState extends PersistedBallistic {
   fireSupport: FireSupportId;
-  pickMode: boolean;
-  /** Czy moduł Ostrzał jest aktualnie otwarty (rysunki na mapie tylko wtedy). */
-  mapActive: boolean;
-  /** Czy rysować linię i punkt ostatniej salwy (czyści się przy wyjściu z modułu). */
+  /** Czy rysować linię i punkt ostatniej salwy (czyści się przy wyjściu z trybu). */
   showSalvo: boolean;
   setFireSupport: (fireSupport: FireSupportId) => void;
-  setMapActive: (active: boolean) => void;
+  dismissSalvo: () => void;
   setRadiusM: (radiusM: number) => void;
   setTarget: (target: TargetCenter | null) => void;
-  setPickMode: (pickMode: boolean) => void;
   fire: () => SalvoResult | null;
 }
 
@@ -99,8 +95,6 @@ export const useBallisticStore = create<BallisticState>((set, get) => ({
   fireSupport: isFireSupportId(persisted.fireSupport)
     ? persisted.fireSupport
     : DEFAULT_FIRE_SUPPORT,
-  pickMode: false,
-  mapActive: false,
   showSalvo: false,
 
   setFireSupport: (fireSupport) => {
@@ -109,13 +103,7 @@ export const useBallisticStore = create<BallisticState>((set, get) => ({
     saveStored(STORAGE_KEY, snapshot({ ...get(), fireSupport }));
   },
 
-  setMapActive: (mapActive) => {
-    set(
-      mapActive
-        ? { mapActive: true }
-        : { mapActive: false, showSalvo: false }
-    );
-  },
+  dismissSalvo: () => set({ showSalvo: false }),
 
   setRadiusM: (radiusM) => {
     const next = clampRadius(radiusM);
@@ -127,8 +115,6 @@ export const useBallisticStore = create<BallisticState>((set, get) => ({
     set({ target });
     saveStored(STORAGE_KEY, snapshot({ ...get(), target }));
   },
-
-  setPickMode: (pickMode) => set({ pickMode }),
 
   fire: () => {
     const state = get();

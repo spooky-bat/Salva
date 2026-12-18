@@ -16,9 +16,10 @@ export function PickBanner() {
   const picking = useMapRuntime((s) => s.activePickId !== null);
   const hint = useMapRuntime((s) => s.activePickHint);
   const mode = useMapRuntime((s) => s.activePickMode);
+  const showBanner = useMapRuntime((s) => s.activePickShowBanner);
   const centerMode = mode === 'center';
 
-  if (!picking) return null;
+  if (!picking || !showBanner) return null;
 
   return (
     <div

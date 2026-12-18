@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import { Crosshair } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
 import { cn } from '@/lib/cn';
@@ -15,7 +15,7 @@ import {
   formatDistanceM,
   formatElevM,
 } from '@/lib/geo/geometry';
-import { useMapRuntime } from '@/lib/map/runtime';
+import { confirmActivePick, useMapRuntime } from '@/lib/map/runtime';
 import { startMockLocationPick } from '@/lib/location/mockPick';
 import {
   ActionButton,
@@ -33,15 +33,16 @@ import {
 export function BallisticPanel() {
   const { t } = useI18n();
   const mapReady = useMapRuntime((s) => s.ready);
+  const canMark = useMapRuntime(
+    (s) => s.activePickId === 'ballistic' && s.activePickMode === 'center'
+  );
   const position = useLocationStore((s) => s.position);
   const target = useBallisticStore((s) => s.target);
   const radiusM = useBallisticStore((s) => s.radiusM);
-  const pickMode = useBallisticStore((s) => s.pickMode);
   const salvos = useBallisticStore((s) => s.salvos);
   const fireSupport = useBallisticStore((s) => s.fireSupport);
   const setFireSupport = useBallisticStore((s) => s.setFireSupport);
   const setRadiusM = useBallisticStore((s) => s.setRadiusM);
-  const setPickMode = useBallisticStore((s) => s.setPickMode);
   const fire = useBallisticStore((s) => s.fire);
 
   const resultRef = useRef<HTMLDivElement>(null);
@@ -56,18 +57,6 @@ export function BallisticPanel() {
   const canFire = Boolean(
     target && position && rangeStatus === 'in-range'
   );
-
-  // Rysunki ostrzału (obszar celu, pierścień, linia i punkt salwy) są widoczne
-  // tylko, gdy moduł Ostrzał jest otwarty. Wyjście z modułu czyści mapę;
-  // rysunek ostatniej salwy nie wraca po ponownym wejściu (historia zostaje).
-  useEffect(() => {
-    useBallisticStore.getState().setMapActive(true);
-    return () => {
-      const store = useBallisticStore.getState();
-      store.setPickMode(false);
-      store.setMapActive(false);
-    };
-  }, []);
 
   const latest = salvos[0] ?? null;
 
@@ -138,18 +127,15 @@ export function BallisticPanel() {
 
       <SectionCard title={t('ballistic.targetSection')}>
         <ActionButton
-          variant={pickMode ? 'primary' : 'secondary'}
-          disabled={!mapReady}
-          onClick={() => setPickMode(!pickMode)}
-          aria-pressed={pickMode}
+          variant="secondary"
+          disabled={!mapReady || !canMark}
+          onClick={() => confirmActivePick()}
         >
           <Crosshair className="h-4 w-4" />
-          {pickMode
-            ? t('ballistic.targetPickButtonActive')
-            : t('ballistic.targetPick')}
+          {t('ballistic.targetPick')}
         </ActionButton>
 
-        {pickMode && <Notice tone="ok">{t('ballistic.targetPickActive')}</Notice>}
+        {canMark && <Notice tone="ok">{t('ballistic.targetPickActive')}</Notice>}
 
         {!target ? (
           <Notice>{t('ballistic.targetNone')}</Notice>

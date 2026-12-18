@@ -9,6 +9,7 @@ import type {
 import type { LayerSpecification } from 'maplibre-gl';
 import { useLocationStore } from '@/lib/contracts/location';
 import { useAppearanceStore } from '@/lib/contracts/appearance';
+import { useFireModeStore } from '@/lib/contracts/fireMode';
 import {
   circleBounds,
   circlePolygonRing,
@@ -137,8 +138,7 @@ const LAYERS: LayerSpecification[] = [
 export function BallisticOverlay() {
   const map = useMapRuntime((s) => s.map);
   const ready = useMapRuntime((s) => s.ready);
-  const pickMode = useBallisticStore((s) => s.pickMode);
-  const mapActive = useBallisticStore((s) => s.mapActive);
+  const modeActive = useFireModeStore((s) => s.active);
   const showSalvo = useBallisticStore((s) => s.showSalvo);
   const target = useBallisticStore((s) => s.target);
   const radiusM = useBallisticStore((s) => s.radiusM);
@@ -149,9 +149,12 @@ export function BallisticOverlay() {
     (s) => s.rangeRingAlwaysVisible
   );
 
+  // Tryb Ostrzał = trwałe wskazywanie środkiem widoku (celownik od razu).
+  // Wyjście z trybu usuwa handler i rysunek ostatniej salwy.
   useEffect(() => {
-    if (!pickMode || !mapActive) {
+    if (!modeActive) {
       clearPickHandler('ballistic');
+      useBallisticStore.getState().dismissSalvo();
       return;
     }
     setPickHandler(
@@ -161,7 +164,6 @@ export function BallisticOverlay() {
         if (!isCenterInRange(lat, lon)) return false;
 
         useBallisticStore.getState().setTarget({ lat, lon });
-        useBallisticStore.getState().setPickMode(false);
 
         // Pokaż obszar celu (i stanowisko, jeśli jest bliżej) w jednym widoku.
         const currentMap = useMapRuntime.getState().map;
@@ -193,11 +195,12 @@ export function BallisticOverlay() {
         hint: t('ballistic.targetPickActive'),
         mode: 'center',
         validateCenter: isCenterInRange,
-        onCancel: () => useBallisticStore.getState().setPickMode(false),
+        stayActive: true,
+        showBanner: false,
       }
     );
     return () => clearPickHandler('ballistic');
-  }, [pickMode, mapActive]);
+  }, [modeActive]);
 
   useEffect(() => {
     if (!map || !ready) return;
@@ -222,8 +225,7 @@ export function BallisticOverlay() {
     // (Ustawienia → Ogólne), albo tylko w trybie celowania przy wyłączonej.
     // Centrum = pozycja własna z kontraktu lokalizacji (GPS albo mock).
     const showRangeRing = Boolean(
-      position &&
-        (rangeRingAlwaysVisible || (mapActive && pickMode))
+      position && (rangeRingAlwaysVisible || modeActive)
     );
     if (showRangeRing && position) {
       const profile = getFireSupportProfile(fireSupport);
@@ -257,8 +259,8 @@ export function BallisticOverlay() {
       });
     }
 
-    // Obszar celu i rysunek ostatniej salwy tylko przy otwartym module Ostrzał.
-    if (mapActive && target) {
+    // Obszar celu i rysunek ostatniej salwy tylko w trybie Ostrzał.
+    if (modeActive && target) {
       const ring = circlePolygonRing(target, radiusM, 64);
       features.push({
         type: 'Feature',
@@ -280,7 +282,7 @@ export function BallisticOverlay() {
       });
     }
 
-    if (mapActive && latest && showSalvo) {
+    if (modeActive && latest && showSalvo) {
       features.push({
         type: 'Feature',
         properties: { kind: 'shot-line' },
@@ -308,12 +310,11 @@ export function BallisticOverlay() {
   }, [
     map,
     ready,
-    mapActive,
+    modeActive,
     showSalvo,
     target,
     radiusM,
     latest,
-    pickMode,
     position,
     fireSupport,
     rangeRingAlwaysVisible,
