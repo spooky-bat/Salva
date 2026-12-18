@@ -1,9 +1,15 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.26.2
+Aktualna wersja: 0.27.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.27.0] — 2026-12-18 (gałąź `refactor/map-contract`)
+
+### Zmieniono
+- Karta współrzędnych (HUD siatek): wartości wyświetlane na **biało** (`--text-primary`) niezależnie od koloru siatki na mapie; etykiety (MGRS/UTM/WGS84/Wys.) szare. Tło to **prostokąt bez zaokrągleń, bez obramowania i bez cienia**.
+- W MGRS i UTM ostatnie klastry cyfr (easting/northing) są **nieco większe** (12 px) od przedrostka (strefa/pas/kwadrat — 10 px): np. `34U EC` 10 px + `11805 89337` 12 px, `34N` 10 px + `511805E 5789338N` 12 px. WGS84 i wysokość bez zmian rozmiaru.
 
 ## [0.26.2] — 2026-12-18 (gałąź `refactor/map-contract`)
 

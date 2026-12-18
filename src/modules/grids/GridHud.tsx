@@ -1,31 +1,56 @@
+import type { ReactNode } from 'react';
 import { useI18n } from '@/lib/i18n';
 import { formatMgrs, formatUtm, formatWgs84 } from '@/lib/geo/coords';
 import { useMapRuntime } from '@/lib/map/runtime';
-import {
-  resolveGridAppearance,
-  useGridPrefsStore,
-} from '@/lib/contracts/grids';
+import { useGridPrefsStore } from '@/lib/contracts/grids';
 
-function Row({
-  label,
-  value,
-  color,
-}: {
-  label: string;
-  value: string;
-  color?: string;
-}) {
+function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex items-baseline gap-2 whitespace-nowrap">
       <span className="w-9 shrink-0 text-[var(--text-muted)]">{label}</span>
-      <span
-        className="tabular-nums"
-        style={{ color: color ?? 'var(--text-primary)' }}
-      >
-        {value}
-      </span>
+      <span className="tabular-nums text-[var(--text-primary)]">{children}</span>
     </div>
   );
+}
+
+/**
+ * Wartość współrzędnych: przedrostek (strefa / pas / kwadrat) mniejszy,
+ * ostatnie klastry cyfr (easting/northing) nieco większe.
+ */
+function CoordinateValue({
+  prefix,
+  main,
+}: {
+  prefix?: string;
+  main: string;
+}) {
+  return (
+    <>
+      {prefix && <span className="text-[10px]">{prefix} </span>}
+      <span className="text-[12px]">{main}</span>
+    </>
+  );
+}
+
+/** Dzieli MGRS („34U EC 01354 98018”) na przedrostek i klastry cyfr. */
+function splitMgrs(value: string): { prefix: string; main: string } {
+  const first = value.indexOf(' ');
+  const second = first >= 0 ? value.indexOf(' ', first + 1) : -1;
+  if (second < 0) return { prefix: '', main: value };
+  return {
+    prefix: value.slice(0, second),
+    main: value.slice(second + 1),
+  };
+}
+
+/** Dzieli UTM („34N 500683E 5786620N”) na strefę i wskaźniki E/N. */
+function splitUtm(value: string): { prefix: string; main: string } {
+  const first = value.indexOf(' ');
+  if (first < 0) return { prefix: '', main: value };
+  return {
+    prefix: value.slice(0, first),
+    main: value.slice(first + 1),
+  };
 }
 
 /**
@@ -75,17 +100,11 @@ export function GridHud() {
   const center = useMapRuntime((s) => s.center);
   const elevM = useMapRuntime((s) => s.centerElevM);
   const system = useGridPrefsStore((s) => s.system);
-  const highlightColor = useGridPrefsStore((s) => s.highlightColor);
-  const brightness = useGridPrefsStore((s) => s.brightness);
-  const autoContrast = useGridPrefsStore((s) => s.autoContrast);
 
   if (!center) return null;
 
-  const { color } = resolveGridAppearance({
-    highlightColor,
-    brightness,
-    autoContrast,
-  });
+  const mgrs = system === 'mgrs' ? splitMgrs(formatMgrs(center.lat, center.lon, 1)) : null;
+  const utm = system === 'utm' ? splitUtm(formatUtm(center.lat, center.lon)) : null;
 
   return (
     <div
@@ -97,35 +116,27 @@ export function GridHud() {
     >
       <div
         data-grid-hud
-        className="pointer-events-auto rounded-[6px] border border-[var(--border-subtle)] bg-[var(--surface-primary)]/85 px-2.5 py-2 font-mono text-[10px] leading-[1.55] shadow-[var(--shadow-popover)] backdrop-blur-sm"
+        className="pointer-events-auto border-0 bg-[var(--surface-primary)]/85 px-2.5 py-2 font-mono text-[10px] leading-[1.55] backdrop-blur-sm"
       >
-        {system === 'mgrs' && (
-          <Row
-            label={t('grids.mgrs')}
-            value={formatMgrs(center.lat, center.lon, 1)}
-            color={color}
-          />
+        {mgrs && (
+          <Row label={t('grids.mgrs')}>
+            <CoordinateValue prefix={mgrs.prefix} main={mgrs.main} />
+          </Row>
         )}
-        {system === 'utm' && (
-          <Row
-            label={t('grids.utm')}
-            value={formatUtm(center.lat, center.lon)}
-            color={color}
-          />
+        {utm && (
+          <Row label={t('grids.utm')}>
+            <CoordinateValue prefix={utm.prefix} main={utm.main} />
+          </Row>
         )}
         {system === 'wgs84' && (
-          <Row
-            label={t('grids.wgs84')}
-            value={formatWgs84(center.lat, center.lon, 5)}
-            color={color}
-          />
+          <Row label={t('grids.wgs84')}>
+            {formatWgs84(center.lat, center.lon, 5)}
+          </Row>
         )}
         {elevM !== null && (
-          <Row
-            label={t('grids.elevation')}
-            value={`${Math.round(elevM)} ${t('grids.elevationUnit')}`}
-            color="var(--text-muted)"
-          />
+          <Row label={t('grids.elevation')}>
+            {`${Math.round(elevM)} ${t('grids.elevationUnit')}`}
+          </Row>
         )}
       </div>
 
