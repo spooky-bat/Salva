@@ -1,15 +1,9 @@
 export const pl = {
   'app.name': 'Salva',
-  'app.tagline': 'Komputer balistyczny',
 
   'rail.ariaLabel': 'Menu modułów',
 
   'common.close': 'Zamknij',
-  'common.save': 'Zapisz',
-  'common.clear': 'Wyczyść',
-  'common.remove': 'Usuń',
-  'common.on': 'wł.',
-  'common.off': 'wył.',
 
   'pick.hint': 'Dotknij mapę, aby kontynuować',
   'pick.cancel': 'Anuluj',
@@ -114,7 +108,6 @@ export const pl = {
   'tools.markerPickActive': 'Dotknij mapę, aby dodać znacznik',
   'tools.markerDefaultLabel': 'Znacznik',
   'tools.markerSaved': 'Znacznik zapisany w warstwie GeoJSON.',
-  'tools.needMap': 'Mapa jeszcze się ładuje.',
 
   'draw.title': 'Warstwy GeoJSON',
   'draw.description':
@@ -157,8 +150,6 @@ export const pl = {
   'settings.languageValue': 'Polski (i18n gotowe pod tłumaczenia)',
   'settings.theme': 'Motyw',
   'settings.themeValue': 'Ciemny',
-  'settings.modules': 'Moduły',
-  'settings.about': 'O aplikacji',
   'settings.aboutText':
     'Salva — mobilny symulator komputera balistycznego. Mapa, siatki MGRS/UTM/WGS84, GPS, obszar celu i losowy ostrzał.',
 

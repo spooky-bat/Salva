@@ -1,9 +1,19 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.11.0
+Aktualna wersja: 0.11.1
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.11.1] — 2026-12-18
+
+### Usunięto / posprzątano (po audycie kodu Explore)
+- Usunięto martwy stan `lastTap` / `MapTap` / `setMapLastTap` z runtime mapy; kliknięcie mapy liczy wysokość i woła handler wskazywania tylko, gdy jakiś jest aktywny.
+- Usunięto nieużywany eksport `kindLineWidth` z geometrii siatek (GridOverlay ma własną logikę grubości), nieużywane `closeContextMenu`, a także zbędne klucze i18n (`app.tagline`, `common.save/clear/remove/on/off`, `tools.needMap`, `settings.modules`, `settings.about`) i nieużywane pole manifestu `descriptionKey`.
+- `ToolsPanel`: usunięto identyczne gałęzie ternary przy przycisku pomiaru; `BallisticPanel`: kolor WGS84 korzysta z tokenu `--accent-cyan`.
+- `geojson`: `addMarker` generuje jedno ID znacznika zamiast dwóch.
+- `grids`: po migracji preferencji v1 → v2 stary klucz `salva.grids.prefs.v1` jest usuwany z localStorage.
+- Zaktualizowano `PLAN.md` (brak modułu `uplink`, tryb wskazywania `center`, pole `drawerLayout`, port `UplinkPort`, aktualne kategorie Ustawień i elementy shella).
 
 ## [0.11.0] — 2026-12-18
 

@@ -87,7 +87,7 @@ export function BallisticPanel() {
             <ReadoutRow
               label={t('grids.wgs84')}
               value={formatWgs84(target.lat, target.lon, 5)}
-              valueClassName="text-[#67b8cc]"
+              valueClassName="text-[var(--accent-cyan)]"
             />
           </div>
         )}

@@ -61,7 +61,7 @@ export function ToolsPanel() {
           aria-pressed={measureActive}
         >
           <Ruler className="h-4 w-4" />
-          {measureActive ? t('tools.measurePick') : t('tools.measurePick')}
+          {t('tools.measurePick')}
         </ActionButton>
 
         {measureHint && <Notice tone="ok">{measureHint}</Notice>}

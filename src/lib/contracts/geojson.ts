@@ -32,11 +32,12 @@ export const useGeoJsonStore = create<GeoJsonState>((set, get) => ({
   features: Array.isArray(stored) ? stored : [],
 
   addMarker: (label, lat, lon) => {
+    const id = makeId('marker');
     const feature: Feature<Point, SalvaFeatureProps> = {
       type: 'Feature',
-      id: makeId('marker'),
+      id,
       properties: {
-        id: makeId('marker'),
+        id,
         label,
         kind: 'marker',
         createdAt: platform.clock.now(),
@@ -46,8 +47,6 @@ export const useGeoJsonStore = create<GeoJsonState>((set, get) => ({
         coordinates: [lon, lat],
       },
     };
-    // id encji i właściwości spójne
-    feature.properties.id = feature.id as string;
     const features = [...get().features, feature as SalvaFeature];
     persist(features);
     set({ features });

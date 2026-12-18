@@ -6,10 +6,6 @@ export interface MapPoint {
   lon: number;
 }
 
-export interface MapTap extends MapPoint {
-  elevM: number | null;
-}
-
 export type PickMode = 'tap' | 'center';
 
 export interface PickMeta {
@@ -36,7 +32,6 @@ interface MapRuntimeState {
   ready: boolean;
   center: MapPoint | null;
   centerElevM: number | null;
-  lastTap: MapTap | null;
   activePickId: string | null;
   activePickHint: string | null;
   activePickMode: PickMode | null;
@@ -47,7 +42,6 @@ export const useMapRuntime = create<MapRuntimeState>(() => ({
   ready: false,
   center: null,
   centerElevM: null,
-  lastTap: null,
   activePickId: null,
   activePickHint: null,
   activePickMode: null,
@@ -69,10 +63,6 @@ export function setMapCenter(
   elevM: number | null
 ): void {
   useMapRuntime.setState({ center: { lat, lon }, centerElevM: elevM });
-}
-
-export function setMapLastTap(tap: MapTap): void {
-  useMapRuntime.setState({ lastTap: tap });
 }
 
 export function setPickHandler(

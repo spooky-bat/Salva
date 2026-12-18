@@ -5,7 +5,6 @@ import { MapStage } from './MapStage';
 export const mapCoreModule: SalvaModule = {
   id: 'map-core',
   titleKey: 'map.title',
-  descriptionKey: 'map.description',
   icon: MapIcon,
   order: 0,
   rail: false,

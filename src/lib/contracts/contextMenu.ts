@@ -29,7 +29,3 @@ export const useContextMenuStore = create<ContextMenuState>((set) => ({
 export function openContextMenu(target: ContextMenuTarget): void {
   useContextMenuStore.getState().openAt(target);
 }
-
-export function closeContextMenu(): void {
-  useContextMenuStore.getState().close();
-}

@@ -1,9 +1,5 @@
 import { getMgrsPrecisionDigits } from '@/lib/geo/coords';
-import type {
-  GridEdgeTick,
-  GridLineKind,
-  MetricStepM,
-} from './types';
+import type { GridEdgeTick, MetricStepM } from './types';
 
 /**
  * Pomocnicza geometria ekranowa siatek (przeniesiona z referencyjnego Horyzontu
@@ -289,15 +285,4 @@ export function formatMgrsAxisLabel(valueM: number, stepM: MetricStepM): string 
   const mod = ((Math.round(valueM) % 100000) + 100000) % 100000;
   const scaled = Math.floor(mod / stepM) % Math.pow(10, digits);
   return String(scaled).padStart(digits, '0');
-}
-
-export function kindLineWidth(kind: GridLineKind): number {
-  switch (kind) {
-    case 'gzd':
-      return 2;
-    case 'major':
-      return 1.5;
-    default:
-      return 1;
-  }
 }

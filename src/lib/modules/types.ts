@@ -9,7 +9,6 @@ import type { MessageKey } from '@/lib/i18n';
 export interface SalvaModule {
   id: string;
   titleKey: MessageKey;
-  descriptionKey?: MessageKey;
   icon: LucideIcon;
   order: number;
   /** Czy pokazać w lewym pasku (domyślnie: gdy moduł ma Panel). */

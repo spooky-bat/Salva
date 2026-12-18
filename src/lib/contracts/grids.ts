@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { platform } from '@/lib/platform';
 import { loadStored, saveStored } from '@/lib/persist';
 
 /**
@@ -106,9 +107,15 @@ function migrateLegacy(raw: unknown): GridPrefs {
 
 function loadInitial(): GridPrefs {
   const current = loadStored<unknown>(STORAGE_KEY, null);
-  if (current) return sanitize(current);
   const legacy = loadStored<unknown>(LEGACY_STORAGE_KEY, null);
-  return legacy ? migrateLegacy(legacy) : DEFAULT_PREFS;
+  if (current) {
+    // Sprzątamy nieaktualny klucz v1, jeśli został po migracji.
+    if (legacy !== null) platform.storage.remove(LEGACY_STORAGE_KEY);
+    return sanitize(current);
+  }
+  if (legacy === null) return DEFAULT_PREFS;
+  platform.storage.remove(LEGACY_STORAGE_KEY);
+  return migrateLegacy(legacy);
 }
 
 /**

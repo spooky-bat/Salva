@@ -36,7 +36,7 @@ Drugą częścią systemu (poza tym repo) jest aplikacja mobilna odbierająca zd
 - Minimalny zapis warstw GeoJSON lokalnie.
 
 ### Obszar celu i ostrzał (pierwszy prototyp — bez fizyki)
-- Tap na mapie ustawia środek celu; obszar = **koło** o edytowalnym promieniu (domyślnie np. 100 m).
+- Wskazywanie środka celu: tryb `center` — statyczny celownik w środku widoku, mapę przesuwa się pod spodem, wybór zatwierdza się przyciskiem „Zatwierdź” (dotknięcie mapy nie wybiera celu); pomiar i znaczniki nadal działają przez dotknięcie mapy (tryb `tap`). Obszar = **koło** o edytowalnym promieniu (domyślnie np. 100 m).
 - Styl koła: zielone, półprzezroczyste wypełnienie (widać mapę pod spodem) + przerywana obwódka; znacznik środka.
 - Przycisk „Ostrzał” losuje punkt trafienia jednostajnie z wnętrza koła.
 - Rysowana linia od pozycji użytkownika do wylosowanego punktu; odczyt: odległość, azymut, przewyższenie.
@@ -44,7 +44,7 @@ Drugą częścią systemu (poza tym repo) jest aplikacja mobilna odbierająca zd
 
 ### Wysyłka (protokół otwarty)
 - Konkretny kształt ramki GET nie jest jeszcze ustalony — serwer i protokół powstaną później (wysyłka w WGS84, dokładny punkt trafienia).
-- Na teraz: port `UplinkPort` + adapter-placeholder z lokalnym logiem oraz panel konfiguracji endpointu/nagłówka w Opcjach. Konkretny adapter GET wpinamy po ustaleniu protokołu.
+- Na teraz: port `UplinkPort` + adapter-placeholder z lokalnym logiem oraz kategoria Ustawień „Wysyłka” (endpoint/nagłówek/dziennik). Konkretny adapter GET wpinamy po ustaleniu protokołu.
 
 ## 3. Moduły (samodzielne, `src/modules/<id>/`)
 
@@ -53,17 +53,16 @@ Drugą częścią systemu (poza tym repo) jest aplikacja mobilna odbierająca zd
 3. `location` — GPS urządzenia (port), marker pozycji, dokładność, stanowisko.
 4. `tools` — pomiar odległości, wysokość n.p.m., kątomierz, znaczniki/notatki.
 5. `draw` — minimalne warstwy GeoJSON (zapis lokalny).
-6. `ballistic` — obszar celu (zielone koło), losowanie punktu, linia do celu, geometria, przycisk „Ostrzał”, log salw.
-7. `uplink` — konfiguracja endpointu/nagłówka, adapter wysyłki (placeholder), log wysyłek.
-8. `settings` — język (PL), informacje o wersji, konfiguracja połączenia.
+6. `ballistic` — obszar celu (zielone koło), wskazywanie celu celownikiem (tryb `center`), losowanie punktu, linia do celu, geometria, przycisk „Ostrzał”, log salw.
+7. `settings` — kategorie: Siatki (wybór i wygląd siatek), Ogólne (wersja, język, motyw), Wysyłka (endpoint, nagłówek, dziennik), Deweloperskie (sloty paska/menu, podgląd menu kontekstowego, ręczna lokalizacja mock GPS).
 
-Każdy moduł: `index.ts` z manifestem `SalvaModule` (`id`, `titleKey`, `descriptionKey?`, `icon`, `order`, `rail?`, `Stage?`, `Panel?`, `MapOverlay?`, `Hud?`), własny store, własne komponenty. Rejestr w `src/modules/registry.ts`. Moduły nie importują swojego wnętrza — korzystają wyłącznie z `src/lib/` (kontrakty, porty, i18n, runtime mapy).
+Każdy moduł: `index.ts` z manifestem `SalvaModule` (`id`, `titleKey`, `icon`, `order`, `rail?`, `drawerLayout?`, `Stage?`, `Panel?`, `MapOverlay?`, `Hud?`), własny store, własne komponenty. Rejestr w `src/modules/registry.ts`. Moduły nie importują swojego wnętrza — korzystają wyłącznie z `src/lib/` (kontrakty, porty, i18n, runtime mapy). Elementy shella (pasek boczny, szuflada, pasek wskazywania, celownik środkowy, menu kontekstowe w wycinkach) żyją w `src/components/` i `src/lib/map/`.
 
 ## 4. Architektura
 
-- `src/lib/platform/` — porty: `StoragePort`, `GeoPort`, `HttpPort`, `ClockPort` + adaptery webowe.
+- `src/lib/platform/` — porty: `StoragePort`, `GeoPort`, `HttpPort`, `UplinkPort`, `ClockPort` + adaptery webowe.
 - `src/lib/i18n/` — słownik PL (`pl.ts`) i struktura pod kolejne języki.
-- `src/components/` — shell mobilny: boczny rail, szuflada panelu, nagłówek, warstwa mapy, toasty.
+- `src/components/` — shell mobilny: boczny rail, szuflada panelu, pasek wskazywania, celownik środkowy, menu kontekstowe (wycinki koła), wspólne UI.
 - `src/modules/` — moduły.
 - `CHANGELOG.md` — źródło wersji (Vite `define` wstrzykuje wersję do UI; `package.json` synchronizowany skryptem).
 

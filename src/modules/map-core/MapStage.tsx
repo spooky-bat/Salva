@@ -12,7 +12,6 @@ import {
   queryElevation,
   setMapCenter,
   setMapInstance,
-  setMapLastTap,
   setMapReady,
 } from '@/lib/map/runtime';
 
@@ -98,12 +97,11 @@ export function MapStage() {
     map.on('terrain', updateReadout);
 
     map.on('click', (e: maplibregl.MapMouseEvent) => {
+      const handler = getActivePickHandler();
+      if (!handler) return;
       const lat = e.lngLat.lat;
       const lon = e.lngLat.lng;
-      const elevM = queryElevation(map, lat, lon);
-      setMapLastTap({ lat, lon, elevM });
-      const handler = getActivePickHandler();
-      if (handler) handler(lat, lon, elevM);
+      handler(lat, lon, queryElevation(map, lat, lon));
     });
 
     // Prawy przycisk na mapie lub obiekcie mapowym (obiekty są w canvasie)

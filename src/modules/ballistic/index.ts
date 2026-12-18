@@ -6,7 +6,6 @@ import { BallisticPanel } from './BallisticPanel';
 export const ballisticModule: SalvaModule = {
   id: 'ballistic',
   titleKey: 'ballistic.title',
-  descriptionKey: 'ballistic.description',
   icon: Crosshair,
   order: 15,
   Panel: BallisticPanel,
