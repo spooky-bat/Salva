@@ -34,7 +34,7 @@ const LAYERS: LayerSpecification[] = [
     type: 'fill',
     source: SOURCE_ID,
     filter: ['==', ['get', 'kind'], 'range-fill'],
-    paint: { 'fill-color': '#0a0a0a', 'fill-opacity': 0.05 },
+    paint: { 'fill-color': '#0a0a0a', 'fill-opacity': 0.01 },
   },
   {
     id: 'salva-ballistic-range-outer',

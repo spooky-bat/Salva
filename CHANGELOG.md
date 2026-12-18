@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.14.1
+Aktualna wersja: 0.14.2
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.14.2] — 2026-12-18
+
+### Zmieniono
+- Pierścień zasięgu: przyciemnienie wnętrza pierścienia zmniejszone do **1%** (`fill-opacity: 0.01`).
 
 ## [0.14.1] — 2026-12-18
 
