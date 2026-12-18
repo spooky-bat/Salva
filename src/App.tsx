@@ -24,23 +24,7 @@ export default function App() {
   const activeModule = railModules.find((m) => m.id === activeId) ?? null;
 
   return (
-    <div className="relative h-dvh w-screen overflow-hidden bg-[var(--canvas-bg)] text-[var(--text-primary)]">
-      {Stage && <Stage />}
-
-      {/* Nakładki mapowe modułów (rysują wyłącznie wewnątrz MapLibre) */}
-      <div className="pointer-events-none absolute inset-0 z-10">
-        {overlays.map((mod) => {
-          const Overlay = mod.MapOverlay;
-          return Overlay ? <Overlay key={mod.id} /> : null;
-        })}
-      </div>
-
-      {/* HUDy modułów */}
-      {huds.map((mod) => {
-        const Hud = mod.Hud;
-        return Hud ? <Hud key={mod.id} /> : null;
-      })}
-
+    <div className="relative flex h-dvh w-screen overflow-hidden bg-[var(--canvas-bg)] text-[var(--text-primary)]">
       <LeftRail
         modules={railModules}
         activeId={activeModule?.id ?? null}
@@ -59,11 +43,30 @@ export default function App() {
         />
       )}
 
-      <CenterPickCrosshair />
-      <PickBanner />
+      {/* Obszar mapy — zwęża się, gdy otwarta jest szuflada lub pasek boczny */}
+      <main className="relative min-w-0 flex-1 overflow-hidden">
+        {Stage && <Stage />}
 
-      {/* Menu kontekstowe (prawy przycisk na mapie/obiekcie lub podgląd dev) */}
-      <RadialContextMenuHost />
+        {/* Nakładki mapowe modułów (rysują wyłącznie wewnątrz MapLibre) */}
+        <div className="pointer-events-none absolute inset-0 z-10">
+          {overlays.map((mod) => {
+            const Overlay = mod.MapOverlay;
+            return Overlay ? <Overlay key={mod.id} /> : null;
+          })}
+        </div>
+
+        {/* HUDy modułów */}
+        {huds.map((mod) => {
+          const Hud = mod.Hud;
+          return Hud ? <Hud key={mod.id} /> : null;
+        })}
+
+        <CenterPickCrosshair />
+        <PickBanner />
+
+        {/* Menu kontekstowe (prawy przycisk na mapie/obiekcie lub podgląd dev) */}
+        <RadialContextMenuHost />
+      </main>
     </div>
   );
 }

@@ -8,6 +8,7 @@ import type {
 } from 'geojson';
 import type { LayerSpecification } from 'maplibre-gl';
 import { useLocationStore } from '@/lib/contracts/location';
+import { useAppearanceStore } from '@/lib/contracts/appearance';
 import {
   circleBounds,
   circlePolygonRing,
@@ -144,6 +145,9 @@ export function BallisticOverlay() {
   const fireSupport = useBallisticStore((s) => s.fireSupport);
   const latest = useBallisticStore((s) => s.salvos[0] ?? null);
   const position = useLocationStore((s) => s.position);
+  const rangeRingAlwaysVisible = useAppearanceStore(
+    (s) => s.rangeRingAlwaysVisible
+  );
 
   useEffect(() => {
     if (!pickMode || !mapActive) {
@@ -209,18 +213,19 @@ export function BallisticOverlay() {
 
   useEffect(() => {
     if (!map || !ready) return;
-    if (!mapActive) {
-      upsertGeoJsonSource(map, SOURCE_ID, EMPTY_FC);
-      return;
-    }
+
     const features: Array<
       Feature<Point | LineString | Polygon, { kind: string }>
     > = [];
 
-    // Pierścień zasięgu w trybie celowania: centrum = pozycja własna z kontraktu
-    // lokalizacji (GPS albo ręczna lokalizacja mock). Promienie z profilu
-    // wybranego środka ogniowego.
-    if (pickMode && position) {
+    // Pierścień zasięgu: stale na mapie, gdy włączona jest stała widoczność
+    // (Ustawienia → Ogólne), albo tylko w trybie celowania przy wyłączonej.
+    // Centrum = pozycja własna z kontraktu lokalizacji (GPS albo mock).
+    const showRangeRing = Boolean(
+      position &&
+        (rangeRingAlwaysVisible || (mapActive && pickMode))
+    );
+    if (showRangeRing && position) {
       const profile = getFireSupportProfile(fireSupport);
       const outer = circlePolygonRing(
         position,
@@ -252,7 +257,8 @@ export function BallisticOverlay() {
       });
     }
 
-    if (target) {
+    // Obszar celu i rysunek ostatniej salwy tylko przy otwartym module Ostrzał.
+    if (mapActive && target) {
       const ring = circlePolygonRing(target, radiusM, 64);
       features.push({
         type: 'Feature',
@@ -274,7 +280,7 @@ export function BallisticOverlay() {
       });
     }
 
-    if (latest && showSalvo) {
+    if (mapActive && latest && showSalvo) {
       features.push({
         type: 'Feature',
         properties: { kind: 'shot-line' },
@@ -310,6 +316,7 @@ export function BallisticOverlay() {
     pickMode,
     position,
     fireSupport,
+    rangeRingAlwaysVisible,
   ]);
 
   return null;

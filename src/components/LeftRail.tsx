@@ -20,7 +20,7 @@ export function LeftRail({
     <nav
       aria-label={t('rail.ariaLabel')}
       data-shell="left-rail"
-      className="fixed inset-y-0 left-0 z-40 flex w-[54px] shrink-0 select-none flex-col items-center border-r border-[var(--border-subtle)] bg-[var(--canvas-bg)]"
+      className="relative z-40 flex h-full w-[54px] shrink-0 select-none flex-col items-center border-r border-[var(--border-subtle)] bg-[var(--canvas-bg)]"
       style={{
         paddingTop: 'env(safe-area-inset-top, 0px)',
         paddingBottom: 'env(safe-area-inset-bottom, 0px)',

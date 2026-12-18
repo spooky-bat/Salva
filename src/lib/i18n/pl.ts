@@ -163,6 +163,9 @@ export const pl = {
   'settings.languageValue': 'Polski (i18n gotowe pod tłumaczenia)',
   'settings.theme': 'Motyw',
   'settings.themeValue': 'Ciemny',
+  'settings.rangeRingAlways': 'Stała widoczność zasięgu rażenia',
+  'settings.rangeRingAlwaysHint':
+    'Pokazuje pierścień zasięgu stale na mapie.',
   'settings.aboutText':
     'Salva — mobilny symulator komputera balistycznego. Mapa, siatki MGRS/UTM/WGS84, GPS, obszar celu i losowy ostrzał.',
 

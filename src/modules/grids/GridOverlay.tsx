@@ -282,7 +282,7 @@ export function GridOverlay() {
           : isBottom
             ? { left: `${Math.round(tick.posPx)}px`, bottom: '4px', transform: 'translateX(-50%)' }
             : isLeft
-              ? { left: '58px', top: `${Math.round(tick.posPx)}px`, transform: 'translateY(-50%)' }
+              ? { left: '4px', top: `${Math.round(tick.posPx)}px`, transform: 'translateY(-50%)' }
               : { right: '4px', top: `${Math.round(tick.posPx)}px`, transform: 'translateY(-50%)' };
 
         return (

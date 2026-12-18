@@ -29,9 +29,11 @@ export function DevSettingsCategory() {
   const clearMockPosition = useLocationStore((s) => s.clearMockPosition);
 
   const handlePreview = () => {
+    const map = useMapRuntime.getState().map;
+    const canvas = map?.getCanvas();
     openContextMenu({
-      x: Math.round(window.innerWidth / 2),
-      y: Math.round(window.innerHeight / 2),
+      x: Math.round((canvas?.clientWidth ?? 320) / 2),
+      y: Math.round((canvas?.clientHeight ?? 320) / 2),
       forceIndices: true,
     });
   };

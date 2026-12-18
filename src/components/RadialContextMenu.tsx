@@ -155,20 +155,6 @@ function buildSectorPath(
   ].join(' ');
 }
 
-function useViewportSize() {
-  const [size, setSize] = useState(() => ({
-    w: typeof window !== 'undefined' ? window.innerWidth : 800,
-    h: typeof window !== 'undefined' ? window.innerHeight : 600,
-  }));
-  useEffect(() => {
-    const onResize = () =>
-      setSize({ w: window.innerWidth, h: window.innerHeight });
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, []);
-  return size;
-}
-
 interface RadialContextMenuProps {
   target: ContextMenuTarget;
   showDevIndices: boolean;
@@ -188,10 +174,21 @@ function RadialContextMenu({
 }: RadialContextMenuProps) {
   const { t } = useI18n();
   const rootRef = useRef<HTMLDivElement | null>(null);
-  const size = useViewportSize();
+  const [size, setSize] = useState({ w: 0, h: 0 });
   const [activeCatId, setActiveCatId] = useState<string | null>(null);
   const [activeOptId, setActiveOptId] = useState<string | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
+
+  // Menu jest pozycjonowane względem obszaru mapy (rodzica), nie całego okna.
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    const update = () => setSize({ w: el.clientWidth, h: el.clientHeight });
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -213,7 +210,8 @@ function RadialContextMenu({
     const compact = h < 460 || w < 520;
     const ring1Radius = compact ? 64 : 78;
     const ring2Radius = compact ? 118 : 142;
-    const railW = 54;
+    // Obszar mapy nie zawiera już lewego paska (jest osobną kolumną układu).
+    const railW = 0;
 
     // Menu pojawia się przy kliknięciu, dociągnięte do krawędzi ekranu.
     const padX = ring2Radius + 28;
@@ -314,7 +312,7 @@ function RadialContextMenu({
         e.preventDefault();
         onClose();
       }}
-      className="pointer-events-auto fixed inset-0 z-[35] select-none touch-none"
+      className="pointer-events-auto absolute inset-0 z-[35] select-none touch-none"
     >
       {/* Przyciemnienie tła — kliknięcie poza menu zamyka */}
       <div

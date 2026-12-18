@@ -1,9 +1,20 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.16.0
+Aktualna wersja: 0.17.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.17.0] — 2026-12-18
+
+### Dodano
+- Ustawienia → Ogólne: przełącznik **„Stała widoczność zasięgu rażenia”** (domyślnie włączony, zapis lokalny w `salva.appearance.v1`). Gdy włączony, pierścień zasięgu jest widoczny **stale na mapie**, gdy istnieje pozycja własna (GPS lub mock) i wybrany środek ogniowy — także poza trybem celowania i poza otwartym modułem Ostrzał. Po wyłączeniu pierścień pokazuje się tylko w trybie celowania.
+- Nowy układ shella: **pasek boczny | szuflada | obszar mapy** jako kolumny flex. Szuflada nie nakłada się już na mapę, tylko zwęża obszar mapy (340 px dla modułów, 560 px dla Ustawień; na wąskich ekranach zostawia min. 64 px paska mapy — szerokość `min(340px/560px, calc(100vw - 118px))`). Mapa reaguje na zmianę rozmiaru przez `ResizeObserver` i `map.resize()`.
+
+### Zmieniono
+- Wszystkie nakładki przypięte do mapy liczą pozycje względem kontenera mapy, a nie całego okna: celownik (dokładnie w środku obszaru mapy, pomiar przez `ResizeObserver`), HUD (lewy górny róg mapy), baner wskazywania, menu kontekstowe (pokrywa tylko obszar mapy, prawy klik względem canvasa, podgląd z opcji deweloperskich na środku mapy), etykiety siatek (lewe etykiety 4 px od krawędzi mapy).
+- `useAppearanceStore`: pole `rangeRingAlwaysVisible` + `setRangeRingAlwaysVisible`, zapis obu preferencji wyglądu razem.
+- `BallisticOverlay`: pierścień zasięgu rysowany, gdy `position && (rangeRingAlwaysVisible || (mapActive && pickMode))`; obszar celu i rysunek salwy nadal tylko przy otwartym module Ostrzał.
 
 ## [0.16.0] — 2026-12-18
 

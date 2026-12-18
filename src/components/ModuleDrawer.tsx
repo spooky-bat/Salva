@@ -24,10 +24,10 @@ export function ModuleDrawer({
     <aside
       data-module-drawer={mod.id}
       className={cn(
-        'salva-drawer-enter fixed inset-y-0 left-[54px] z-30 flex flex-col border-r border-[var(--border-subtle)] bg-[var(--surface-primary)] shadow-[var(--shadow-popover)]',
+        'salva-drawer-enter relative z-30 flex h-full shrink-0 flex-col border-l border-[var(--border-subtle)] bg-[var(--surface-primary)]',
         twoColumn
-          ? 'w-[min(560px,calc(100vw-54px))]'
-          : 'w-[min(340px,calc(100vw-54px))]',
+          ? 'w-[min(560px,calc(100vw-118px))]'
+          : 'w-[min(340px,calc(100vw-118px))]',
         hidden && 'hidden'
       )}
       style={

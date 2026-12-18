@@ -117,7 +117,20 @@ export function MapStage() {
     };
     map.on('contextmenu', handleContextMenu);
 
+    // Mapa zwęża się/rozszerza, gdy otwiera się szuflada lub pasek boczny —
+    // MapLibre musi przeliczyć rozmiar kontenera.
+    const resizeObserver = new ResizeObserver(() => {
+      try {
+        map.resize();
+      } catch {
+        // mapa mogła zostać już usunięta
+      }
+      updateReadout();
+    });
+    resizeObserver.observe(container);
+
     return () => {
+      resizeObserver.disconnect();
       map.off('contextmenu', handleContextMenu);
       setMapReady(false);
       setMapInstance(null);

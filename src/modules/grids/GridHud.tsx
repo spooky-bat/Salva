@@ -47,10 +47,10 @@ export function GridHud() {
 
   return (
     <div
-      className="pointer-events-none fixed z-20 ml-0 max-w-[calc(100vw-76px)] rounded-[6px] border border-[var(--border-subtle)] bg-[var(--surface-primary)]/85 px-2.5 py-2 font-mono text-[10px] leading-[1.55] shadow-[var(--shadow-popover)] backdrop-blur-sm"
+      className="pointer-events-none absolute z-20 ml-0 max-w-[calc(100%-16px)] rounded-[6px] border border-[var(--border-subtle)] bg-[var(--surface-primary)]/85 px-2.5 py-2 font-mono text-[10px] leading-[1.55] shadow-[var(--shadow-popover)] backdrop-blur-sm"
       style={{
-        top: 'calc(env(safe-area-inset-top, 0px) + 10px)',
-        left: '62px',
+        top: 'calc(env(safe-area-inset-top, 0px) + 8px)',
+        left: '8px',
       }}
     >
       {system === 'mgrs' && (
