@@ -1,9 +1,16 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.11.6
+Aktualna wersja: 0.12.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.12.0] — 2026-12-18
+
+### Dodano
+- Nowa kategoria Ustawień **„Wygląd”** (ikona palety); pierwszą pozycją jest **„Celownik”**: podgląd kształtu celownika w skali 1:1 (krzyżyk 45 × 45 px, ramiona 5 px, pusty kwadracik 5 × 5 px, włosowe linie wiodące) w wybranym kolorze oraz wybór koloru: czarny (domyślny), czerwony, zielony, biały.
+- Kontrakt wyglądu `src/lib/contracts/appearance.ts` (`useAppearanceStore`, `CROSSHAIR_COLOR_ORDER`, `CROSSHAIR_COLOR_HEX`) z zapisem lokalnym `salva.appearance.v1`.
+- Celownik wskazywania (`CenterPickCrosshair`) pobiera kolor z kontraktu wyglądu (wszystkie linie i ramiona w wybranym kolorze); domyślnie czarny.
 
 ## [0.11.6] — 2026-12-18
 

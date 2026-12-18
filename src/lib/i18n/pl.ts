@@ -144,6 +144,7 @@ export const pl = {
   'settings.category.grids': 'Siatki',
   'settings.category.general': 'Ogólne',
   'settings.category.uplink': 'Wysyłka',
+  'settings.category.appearance': 'Wygląd',
   'settings.category.dev': 'Deweloperskie',
   'settings.version': 'Wersja aplikacji',
   'settings.language': 'Język',
@@ -152,6 +153,17 @@ export const pl = {
   'settings.themeValue': 'Ciemny',
   'settings.aboutText':
     'Salva — mobilny symulator komputera balistycznego. Mapa, siatki MGRS/UTM/WGS84, GPS, obszar celu i losowy ostrzał.',
+
+  'appearance.crosshair.title': 'Celownik',
+  'appearance.crosshair.previewLabel': 'Podgląd celownika',
+  'appearance.crosshair.colorShort': 'Kolor',
+  'appearance.crosshair.colorLabel': 'Kolor celownika',
+  'appearance.colors.black': 'Czarny',
+  'appearance.colors.red': 'Czerwony',
+  'appearance.colors.green': 'Zielony',
+  'appearance.colors.white': 'Biały',
+  'appearance.crosshair.hint':
+    'Kolor celownika widocznego w trybie wskazywania celu.',
 
   'dev.railSlotsLabel': 'Numery slotów paska bocznego',
   'dev.railSlotsHint': 'Pokazuje kody S01..SNN przy ikonach lewego paska.',

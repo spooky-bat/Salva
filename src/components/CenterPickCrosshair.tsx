@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useMapRuntime } from '@/lib/map/runtime';
+import {
+  CROSSHAIR_COLOR_HEX,
+  useAppearanceStore,
+} from '@/lib/contracts/appearance';
 
 /** Pusty kwadracik w środku celownika (px). */
 const CENTER_GAP_PX = 5;
@@ -31,13 +35,15 @@ function useViewportSize() {
 /**
  * Statyczny celownik w środku widoku mapy — pokazywany wyłącznie w trybie
  * wskazywania `center` (mapę przesuwa się pod celownikiem).
- * Linie wiodące do krawędzi mapy są włosowe (1 px, czarne) i mają przerwę
- * na środkowy kwadracik. Krzyżyk ma 45 × 45 px, ramiona 5 px i pusty
- * kwadracik 5 × 5 px. Wszystkie pozycje są liczone w pełnych pikselach
- * (bez połówek) na podstawie rozmiaru okna.
+ * Linie wiodące do krawędzi mapy są włosowe (1 px) i mają przerwę na środkowy
+ * kwadracik. Krzyżyk ma 45 × 45 px, ramiona 5 px i pusty kwadracik 5 × 5 px.
+ * Wszystkie pozycje są liczone w pełnych pikselach (bez połówek) na podstawie
+ * rozmiaru okna. Kolor pochodzi z kontraktu wyglądu (Ustawienia → Wygląd).
  */
 export function CenterPickCrosshair() {
   const active = useMapRuntime((s) => s.activePickMode === 'center');
+  const crosshairColor = useAppearanceStore((s) => s.crosshairColor);
+  const color = CROSSHAIR_COLOR_HEX[crosshairColor] ?? '#000000';
   const { w, h } = useViewportSize();
 
   if (!active) return null;
@@ -63,24 +69,25 @@ export function CenterPickCrosshair() {
     <div
       aria-hidden="true"
       data-shell="center-pick-crosshair"
+      data-crosshair-color={crosshairColor}
       className="pointer-events-none fixed inset-0 z-[15] overflow-hidden"
     >
-      {/* Włosowe linie wiodące do krawędzi mapy (1 px, czarne), z przerwą na środkowy kwadracik */}
+      {/* Włosowe linie wiodące do krawędzi mapy (1 px), z przerwą na środkowy kwadracik */}
       <div
-        style={{ left: 0, top: cy, width: gapLeft, height: 1 }}
-        className="absolute bg-black"
+        style={{ left: 0, top: cy, width: gapLeft, height: 1, backgroundColor: color }}
+        className="absolute"
       />
       <div
-        style={{ left: gapRight, top: cy, width: w - gapRight, height: 1 }}
-        className="absolute bg-black"
+        style={{ left: gapRight, top: cy, width: w - gapRight, height: 1, backgroundColor: color }}
+        className="absolute"
       />
       <div
-        style={{ left: cx, top: 0, width: 1, height: gapTop }}
-        className="absolute bg-black"
+        style={{ left: cx, top: 0, width: 1, height: gapTop, backgroundColor: color }}
+        className="absolute"
       />
       <div
-        style={{ left: cx, top: gapBottom, width: 1, height: h - gapBottom }}
-        className="absolute bg-black"
+        style={{ left: cx, top: gapBottom, width: 1, height: h - gapBottom, backgroundColor: color }}
+        className="absolute"
       />
 
       {/* Krzyżyk 45 × 45 px: ramiona 20 × 5 px, pusty kwadracik 5 × 5 px */}
@@ -95,39 +102,43 @@ export function CenterPickCrosshair() {
         }}
       >
         <div
-          className="absolute bg-black"
+          className="absolute"
           style={{
             left: 0,
             top: armOffset,
             width: CROSS_ARM_PX,
             height: CROSS_STROKE_PX,
+            backgroundColor: color,
           }}
         />
         <div
-          className="absolute bg-black"
+          className="absolute"
           style={{
             left: gapRight - boxLeft,
             top: armOffset,
             width: CROSS_ARM_PX,
             height: CROSS_STROKE_PX,
+            backgroundColor: color,
           }}
         />
         <div
-          className="absolute bg-black"
+          className="absolute"
           style={{
             left: armOffset,
             top: 0,
             width: CROSS_STROKE_PX,
             height: CROSS_ARM_PX,
+            backgroundColor: color,
           }}
         />
         <div
-          className="absolute bg-black"
+          className="absolute"
           style={{
             left: armOffset,
             top: gapBottom - boxTop,
             width: CROSS_STROKE_PX,
             height: CROSS_ARM_PX,
+            backgroundColor: color,
           }}
         />
       </div>
