@@ -1,9 +1,19 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.41.10
+Aktualna wersja: 0.42.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.42.0] — 2026-12-19 (gałąź `feature/map-performance-mode`)
+
+### Dodano
+- **Trwały „Tryb oszczędny mapy (2D)”** (`mapPerformanceMode` w `salva.appearance.v1`, domyślnie `false`, stare zapisy działają) — dla słabszych urządzeń / WebView (Capacitor):
+  - Ustawienia → Ogólne: przełącznik **„Tryb oszczędny mapy (2D)”** z podpowiedzią (wyłącza teren 3D, hillshade, DEM i ogranicza rozdzielczość renderowania),
+  - `src/lib/map/layers.ts`: `buildBaseStyle({ performanceMode })` — w trybie oszczędnym pomija źródła `terrarium` i `terrarium-terrain` oraz warstwę `terrain-hillshade` (zero pobierania DEM); `applyDemStyle(map, enabled)` do przełączania na żywo,
+  - `MapStage.tsx`: start w 2D bez terenu (`maxPitch: 0`, `dragRotate`/`pitchWithRotate`/`touchPitch` wyłączone), przyciski przechyłu 3D i 2D/3D zablokowane (`data-map-pitch3d`, `data-map-mode`, `data-map-performance`), `pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5)`,
+  - przełączanie w Ustawieniach działa **na żywo bez restartu mapy**: włączenie zdejmuje teren, usuwa warstwę hillshade i źródła DEM oraz ustawia `maxPitch 0`; wyłączenie przywraca źródła DEM, hillshade, teren 3D i `maxPitch 75`.
+- Zweryfikowano lokalnie: przed włączeniem teren + DEM + hillshade + `maxPitch 75`; po włączeniu brak terenu/DEM/hillshade, `maxPitch 0`, przyciski zablokowane, tryb 2D; po wyłączeniu pełne przywrócenie; start z zapisanym `true` od razu bez DEM.
 
 ## [0.41.10] — 2026-12-19 (gałąź `main`)
 

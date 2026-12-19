@@ -3,8 +3,9 @@ import * as maplibregl from 'maplibre-gl';
 import { Crosshair, Mountain } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
 import { useLocationStore } from '@/lib/contracts/location';
+import { useAppearanceStore } from '@/lib/contracts/appearance';
 import { openContextMenu } from '@/lib/contracts/contextMenu';
-import { buildBaseStyle } from '@/lib/map/layers';
+import { applyDemStyle, buildBaseStyle } from '@/lib/map/layers';
 import { queryElevationAt, setMapAnchor } from '@/lib/map/api';
 import {
   getActivePickHandler,
@@ -12,6 +13,7 @@ import {
   setMapCenter,
   setMapInstance,
   setMapReady,
+  useMapRuntime,
 } from '@/lib/map/runtime';
 
 const INITIAL_CENTER: [number, number] = [21.0122, 52.2297];
@@ -24,8 +26,12 @@ export function MapStage() {
   const { t } = useI18n();
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
+  const mapPerformanceMode = useAppearanceStore((s) => s.mapPerformanceMode);
+  const mapReady = useMapRuntime((s) => s.ready);
   /** Widok 3D = teren włączony (siatki układają się po rzeźbie); 2D = płaska mapa. */
-  const [terrainOn, setTerrainOn] = useState(true);
+  const [terrainOn, setTerrainOn] = useState(
+    () => !useAppearanceStore.getState().mapPerformanceMode
+  );
   const [tilted, setTilted] = useState(false);
   const userPosition = useLocationStore((s) => s.position);
 
@@ -50,18 +56,21 @@ export function MapStage() {
       `${window.location.origin}/maplibre-gl-worker.mjs`
     );
 
+    const performanceMode = useAppearanceStore.getState().mapPerformanceMode;
     const map = new maplibregl.Map({
       container,
       center: INITIAL_CENTER,
       zoom: INITIAL_ZOOM,
       pitch: 0,
       bearing: 0,
-      maxPitch: 75,
-      dragRotate: true,
-      pitchWithRotate: true,
-      touchPitch: true,
+      maxPitch: performanceMode ? 0 : 75,
+      dragRotate: !performanceMode,
+      pitchWithRotate: !performanceMode,
+      touchPitch: !performanceMode,
+      // Tryb oszczędny: ograniczamy rozdzielczość renderowania (WebView / słabe urządzenia).
+      pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5),
       attributionControl: false,
-      style: buildBaseStyle(),
+      style: buildBaseStyle({ performanceMode }),
     });
     mapRef.current = map;
     map.touchZoomRotate.enableRotation();
@@ -86,7 +95,7 @@ export function MapStage() {
     const updateBearing = () => setMapBearing(map.getBearing());
 
     map.on('load', () => {
-      applyTerrain(map, true);
+      applyTerrain(map, !useAppearanceStore.getState().mapPerformanceMode);
       setMapInstance(map);
       setMapReady(true);
       updateReadout();
@@ -145,6 +154,40 @@ export function MapStage() {
     };
   }, []);
 
+  // Przełączanie trybu oszczędnego mapy na żywo (bez restartu mapy):
+  // włączony → 2D bez terenu, DEM i hillshade (zero pobierania Terrarium), bez pitchu;
+  // wyłączony → przywraca źródła DEM, hillshade i normalny teren 3D.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady) return;
+    if (mapPerformanceMode) {
+      try {
+        map.setTerrain(null);
+      } catch {
+        // brak terenu
+      }
+      applyDemStyle(map, false);
+      try {
+        map.setMaxPitch(0);
+      } catch {
+        // mapa mogła zostać usunięta
+      }
+      setTilted(false);
+      setTerrainOn(false);
+      map.easeTo({ pitch: 0, bearing: 0, duration: 400 });
+    } else {
+      applyDemStyle(map, true);
+      setTerrainOn(true);
+      setTilted(false);
+      applyTerrain(map, true);
+      try {
+        map.setMaxPitch(75);
+      } catch {
+        // mapa mogła zostać usunięta
+      }
+    }
+  }, [mapPerformanceMode, mapReady]);
+
   const handleCenterOnLocation = () => {
     const map = mapRef.current;
     if (!map || !userPosition) return;
@@ -156,7 +199,7 @@ export function MapStage() {
 
   const handleToggleTilt = () => {
     const map = mapRef.current;
-    if (!map) return;
+    if (!map || mapPerformanceMode) return;
     const next = !tilted;
     if (next) {
       // Włączenie góry: widok 3D (teren) + przechył; z płaskiego 2D teren wraca.
@@ -177,7 +220,7 @@ export function MapStage() {
 
   const handleToggleDimension = () => {
     const map = mapRef.current;
-    if (!map) return;
+    if (!map || mapPerformanceMode) return;
     const nextTerrainOn = !terrainOn;
     setTerrainOn(nextTerrainOn);
     // Przejście do 2D: bez terenu, prosto z góry i na północ.
@@ -188,7 +231,11 @@ export function MapStage() {
   };
 
   return (
-    <div className="absolute inset-0 z-0" aria-label={t('map.title')}>
+    <div
+      className="absolute inset-0 z-0"
+      aria-label={t('map.title')}
+      data-map-performance={mapPerformanceMode ? 'on' : 'off'}
+    >
       {/* Kontener MapLibre — osobny od nakładek, żeby CSS biblioteki nie nadpisywał pozycjonowania */}
       <div ref={containerRef} className="h-full w-full" />
 
@@ -210,10 +257,12 @@ export function MapStage() {
         <button
           type="button"
           onClick={handleToggleTilt}
+          disabled={mapPerformanceMode}
           title={t('map.pitch3d')}
           aria-label={t('map.pitch3d')}
           aria-pressed={tilted}
-          className={`min-w-[44px] min-h-[44px] w-11 h-11 rounded-[6px] border flex items-center justify-center transition-colors cursor-pointer ${
+          data-map-pitch3d
+          className={`min-w-[44px] min-h-[44px] w-11 h-11 rounded-[6px] border flex items-center justify-center transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 ${
             tilted
               ? 'bg-[var(--accent-primary)] border-[var(--accent-primary)] text-[var(--accent-primary-fg)]'
               : 'bg-[var(--surface-elevated)]/90 backdrop-blur border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-hover)]'
@@ -224,11 +273,12 @@ export function MapStage() {
         <button
           type="button"
           onClick={handleToggleDimension}
+          disabled={mapPerformanceMode}
           title={terrainOn ? t('map.switchTo2d') : t('map.switchTo3d')}
           aria-label={terrainOn ? t('map.switchTo2d') : t('map.switchTo3d')}
           aria-pressed={terrainOn}
           data-map-mode={terrainOn ? '3d' : '2d'}
-          className={`min-w-[44px] min-h-[44px] w-11 h-11 rounded-[6px] border flex items-center justify-center font-mono text-xs font-semibold leading-none transition-colors cursor-pointer ${
+          className={`min-w-[44px] min-h-[44px] w-11 h-11 rounded-[6px] border flex items-center justify-center font-mono text-xs font-semibold leading-none transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 ${
             terrainOn
               ? 'bg-[var(--accent-primary)] border-[var(--accent-primary)] text-[var(--accent-primary-fg)]'
               : 'bg-[var(--surface-elevated)]/90 backdrop-blur border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-hover)]'

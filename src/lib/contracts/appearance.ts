@@ -73,6 +73,7 @@ interface StoredAppearance {
   anchorAimToLocation?: unknown;
   lastSalvoFloating?: unknown;
   showSplash?: unknown;
+  mapPerformanceMode?: unknown;
 }
 
 function loadInitial(): {
@@ -87,6 +88,7 @@ function loadInitial(): {
   anchorAimToLocation: boolean;
   lastSalvoFloating: boolean;
   showSplash: boolean;
+  mapPerformanceMode: boolean;
 } {
   const stored = loadStored<StoredAppearance>(STORAGE_KEY, {});
   return {
@@ -127,6 +129,10 @@ function loadInitial(): {
         : true,
     showSplash:
       typeof stored?.showSplash === 'boolean' ? stored.showSplash : true,
+    mapPerformanceMode:
+      typeof stored?.mapPerformanceMode === 'boolean'
+        ? stored.mapPerformanceMode
+        : false,
   };
 }
 
@@ -152,6 +158,8 @@ interface AppearanceState {
   lastSalvoFloating: boolean;
   /** Splash screen z animacją rakiet przy uruchomieniu aplikacji (domyślnie włączony). */
   showSplash: boolean;
+  /** Tryb oszczędny mapy (2D): bez terenu 3D, hillshade i DEM, ograniczony pixelRatio (domyślnie wyłączony). */
+  mapPerformanceMode: boolean;
   setCrosshairColor: (color: CrosshairColorId) => void;
   setRangeRingAlwaysVisible: (visible: boolean) => void;
   setProjectileAnimation: (enabled: boolean) => void;
@@ -163,6 +171,7 @@ interface AppearanceState {
   setAnchorAimToLocation: (enabled: boolean) => void;
   setLastSalvoFloating: (enabled: boolean) => void;
   setShowSplash: (enabled: boolean) => void;
+  setMapPerformanceMode: (enabled: boolean) => void;
 }
 
 /**
@@ -187,6 +196,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       anchorAimToLocation: get().anchorAimToLocation,
       lastSalvoFloating: get().lastSalvoFloating,
       showSplash: get().showSplash,
+      mapPerformanceMode: get().mapPerformanceMode,
     });
   },
 
@@ -204,6 +214,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       anchorAimToLocation: get().anchorAimToLocation,
       lastSalvoFloating: get().lastSalvoFloating,
       showSplash: get().showSplash,
+      mapPerformanceMode: get().mapPerformanceMode,
     });
   },
 
@@ -221,6 +232,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       anchorAimToLocation: get().anchorAimToLocation,
       lastSalvoFloating: get().lastSalvoFloating,
       showSplash: get().showSplash,
+      mapPerformanceMode: get().mapPerformanceMode,
     });
   },
 
@@ -238,6 +250,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       anchorAimToLocation: get().anchorAimToLocation,
       lastSalvoFloating: get().lastSalvoFloating,
       showSplash: get().showSplash,
+      mapPerformanceMode: get().mapPerformanceMode,
     });
   },
 
@@ -255,6 +268,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       anchorAimToLocation: get().anchorAimToLocation,
       lastSalvoFloating: get().lastSalvoFloating,
       showSplash: get().showSplash,
+      mapPerformanceMode: get().mapPerformanceMode,
     });
   },
 
@@ -273,6 +287,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       anchorAimToLocation: get().anchorAimToLocation,
       lastSalvoFloating: get().lastSalvoFloating,
       showSplash: get().showSplash,
+      mapPerformanceMode: get().mapPerformanceMode,
     });
   },
 
@@ -291,6 +306,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       anchorAimToLocation: get().anchorAimToLocation,
       lastSalvoFloating: get().lastSalvoFloating,
       showSplash: get().showSplash,
+      mapPerformanceMode: get().mapPerformanceMode,
     });
   },
 
@@ -308,6 +324,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       anchorAimToLocation: get().anchorAimToLocation,
       lastSalvoFloating: get().lastSalvoFloating,
       showSplash: get().showSplash,
+      mapPerformanceMode: get().mapPerformanceMode,
     });
   },
 
@@ -325,6 +342,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       anchorAimToLocation: get().anchorAimToLocation,
       lastSalvoFloating: get().lastSalvoFloating,
       showSplash: get().showSplash,
+      mapPerformanceMode: get().mapPerformanceMode,
     });
   },
 
@@ -342,6 +360,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       anchorAimToLocation: get().anchorAimToLocation,
       lastSalvoFloating: get().lastSalvoFloating,
       showSplash: get().showSplash,
+      mapPerformanceMode: get().mapPerformanceMode,
     });
   },
 
@@ -359,6 +378,25 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       anchorAimToLocation: get().anchorAimToLocation,
       lastSalvoFloating: get().lastSalvoFloating,
       showSplash: get().showSplash,
+      mapPerformanceMode: get().mapPerformanceMode,
+    });
+  },
+
+  setMapPerformanceMode: (mapPerformanceMode) => {
+    set({ mapPerformanceMode: Boolean(mapPerformanceMode) });
+    saveStored(STORAGE_KEY, {
+      crosshairColor: get().crosshairColor,
+      rangeRingAlwaysVisible: get().rangeRingAlwaysVisible,
+      projectileAnimation: get().projectileAnimation,
+      dispersionConeVisible: get().dispersionConeVisible,
+      rangeRingDimOutside: get().rangeRingDimOutside,
+      rangeRingDimPercent: get().rangeRingDimPercent,
+      flightLeadColor: get().flightLeadColor,
+      azimuthScaleVisible: get().azimuthScaleVisible,
+      anchorAimToLocation: get().anchorAimToLocation,
+      lastSalvoFloating: get().lastSalvoFloating,
+      showSplash: get().showSplash,
+      mapPerformanceMode: get().mapPerformanceMode,
     });
   },
 }));

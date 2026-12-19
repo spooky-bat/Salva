@@ -240,6 +240,9 @@ export const pl = {
   'settings.azimuthScale': 'Skala azymutu na celowniku',
   'settings.azimuthScaleHint':
     'Pokazuje skalę azymutu na górze pionowej linii celownika.',
+  'settings.mapPerformanceMode': 'Tryb oszczędny mapy (2D)',
+  'settings.mapPerformanceModeHint':
+    'Wyłącza teren 3D, hillshade, DEM i ogranicza rozdzielczość renderowania — dla słabszych urządzeń i WebView.',
   'settings.showSplash': 'Ekran startowy (splash)',
   'settings.showSplashHint':
     'Pokazuje przy uruchomieniu animację rakiet na 3 s. Wyłączenie pomija ekran startowy.',

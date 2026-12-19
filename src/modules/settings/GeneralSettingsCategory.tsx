@@ -31,6 +31,10 @@ export function GeneralSettingsCategory() {
   );
   const showSplash = useAppearanceStore((s) => s.showSplash);
   const setShowSplash = useAppearanceStore((s) => s.setShowSplash);
+  const mapPerformanceMode = useAppearanceStore((s) => s.mapPerformanceMode);
+  const setMapPerformanceMode = useAppearanceStore(
+    (s) => s.setMapPerformanceMode
+  );
   const lastSalvoFloating = useAppearanceStore((s) => s.lastSalvoFloating);
   const setLastSalvoFloating = useAppearanceStore(
     (s) => s.setLastSalvoFloating
@@ -53,6 +57,13 @@ export function GeneralSettingsCategory() {
         hint={t('settings.showSplashHint')}
         checked={showSplash}
         onChange={setShowSplash}
+      />
+
+      <ToggleRow
+        label={t('settings.mapPerformanceMode')}
+        hint={t('settings.mapPerformanceModeHint')}
+        checked={mapPerformanceMode}
+        onChange={setMapPerformanceMode}
       />
 
       <ToggleRow
