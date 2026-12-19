@@ -1,9 +1,15 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.37.0
+Aktualna wersja: 0.37.1
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.37.1] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
+
+### Zmieniono
+- **Nakładka „Ostatni ostrzał” stylizowana jak karta współrzędnych** (`GridHud`): ciemny półprzezroczysty panel `bg-[var(--surface-primary)]/85`, `font-mono text-[10px]`, `backdrop-blur-sm`, bez ramki i zaokrągleń; wiersze etykieta (muted) + wartość (primary).
+- Dodano **przycisk X** zamykający nakładkę (`data-last-salvo-close`), pole dotyku **44×44 px** (`h-11 min-h-[44px] w-11 min-w-[44px]`); zamknięcie ukrywa wynik do następnego trafienia (nowa salwa znów pokazuje nakładkę). Opcja w Ustawieniach bez zmian.
 
 ## [0.37.0] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
 
