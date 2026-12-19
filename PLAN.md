@@ -112,6 +112,14 @@ Symulacja toru pocisku (balistyka) widoczna w rzucie 3D / izometrycznym na mapie
 - tor wychodzący poza ekran przy dużych zasięgach,
 - to nadal symulacja, nie fizyka wojskowa — parametry należy oznaczyć jako robocze.
 
+## 7a. Limity ognia per środek ogniowy (zapisane — do wdrożenia)
+
+**Ustalenie:** każdemu środkowi ogniowemu przypiszemy w profilu (`fireSupport.ts`):
+- **maksymalny ROF** (rate of fire, np. strzały/min albo odstęp między strzałami w s) — wpływa na cooldown i tempo strzelania,
+- **jednostkę ognia na salwę** (liczbę pocisków/rakiet przypadającą na jedną salwę / jedno odpalenie).
+
+Docelowo limity w `ballistic/store.ts` (oraz UI przycisku „Ostrzał”) mają wynikać z profilu danego środka ogniowego, a nie z jednej stałej globalnej (obecnie w 0.50.0: cooldown 1,5 s i maks. 4 pociski w locie). Wartości ROF i jednostki ognia dla moździerza, artylerii klasycznej, artylerii rakietowej i rakietowej manewrującej — do ustalenia przy wdrażaniu. Nadal obowiązuje ochrona serwera relay (limit 60 zgłoszeń/min na `opID:id`).
+
 ## 7. Poradnik użytkownika ze zrzutami ekranu (na koniec)
 
 **Status: zaplanowane — do wykonania na końcu prac (gdy interfejs się ustabilizuje).**
