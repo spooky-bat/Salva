@@ -34,6 +34,8 @@ Ten plik mówi **co już działa, czego jeszcze nie ma i co planujemy**. Po każ
 
 ## Co planujemy / propozycje (do decyzji)
 
+> **Backend odczytu ostrzałów i trafień („centrum operacji”)** — pełny plan w **[PLAN_PODGLADU.md](./PLAN_PODGLADU.md)** (status: plan, nierozpoczęte): SQLite, API z tokenem, strona admin, wyliczanie „trafiony/poza/nieznana pozycja” z `hit` + `receiver_location`.
+
 - **Salva widzi potwierdzenia** — dwie opcje:
   - A: Salva łączy się z relay przez WebSocket na swój `opID` (drugi kanał obok GET) i odbiera `hit_ack` → pokazuje „potwierdzone przez receiver-1” w dzienniku/powiadomieniu,
   - B: HTTP `GET /salva-hit/status?opID=..&hitId=..` (lub `?opID=..`) zwraca listę odbiorników, trafień i potwierdzeń; Salva odpytuje po wysłaniu trafienia.
