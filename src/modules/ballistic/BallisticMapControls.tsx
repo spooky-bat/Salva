@@ -103,7 +103,7 @@ export function BallisticMapControls() {
         data-fire-ready={canFire ? 'true' : 'false'}
         className={`pointer-events-auto absolute right-3 top-1/2 z-30 flex min-h-[44px] min-w-[44px] h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[6px] border transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)] disabled:cursor-not-allowed disabled:border-[var(--border-subtle)] disabled:bg-[var(--surface-elevated)]/95 disabled:text-[var(--text-muted)] disabled:shadow-none ${
           canFire
-            ? 'border-[#f87171] bg-[rgba(248,113,113,0.22)] text-[#fecaca] shadow-[0_0_16px_rgba(248,113,113,0.65)] hover:bg-[rgba(248,113,113,0.32)]'
+            ? 'border-[#f87171] bg-[var(--surface-elevated)]/95 text-[#f87171] hover:border-[#fca5a5] hover:text-[#fca5a5]'
             : 'border-[var(--border-subtle)] bg-[var(--surface-elevated)]/95 text-[var(--text-muted)] shadow-[var(--shadow-popover)]'
         }`}
       >

@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.40.5
+Aktualna wersja: 0.40.6
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.40.6] — 2026-12-19 (gałąź `main`)
+
+### Zmieniono
+- Przycisk „Ostrzał” gotowy do strzału: **ciemne tło** (`bg-[var(--surface-elevated)]/95`) zamiast różowego wypełnienia, czerwona ramka i ikona (`#f87171`, hover `#fca5a5`), **usunięta poświata** (`box-shadow` glow).
 
 ## [0.40.5] — 2026-12-19 (gałąź `main`)
 
