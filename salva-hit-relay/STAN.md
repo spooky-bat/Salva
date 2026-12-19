@@ -14,7 +14,8 @@ Ten plik mówi **co już działa, czego jeszcze nie ma i co planujemy**. Po każ
 | Serwer HTTP + WebSocket na jednym porcie, CORS, brak kolejki, TTL 120 s, rate limit | ✅ działa | `README.md` |
 | Odbiór trafień przez odbiornik: `register` (opID, opcjonalnie `id`/`label`) + `heartbeat` → `hit` z `hitId` | ✅ działa | `JAK_TO_DZIALA.md` |
 | Potwierdzanie alarmu: `ack` (hitId) → `ack_ok` + `hit_ack` (z `ackCount`) | ✅ działa | `JAK_TO_DZIALA.md` |
-| Raport pozycji odbiornika: `receiver_location` zapisywane i rozsyłane | ✅ działa | `JAK_TO_DZIALA.md` |
+| Raport pozycji odbiornika: `receiver_location` zapisywane i rozsyłane (w ćwiczeniu wymagane — potwierdza, że urządzenie było w zasięgu) | ✅ działa | `JAK_TO_DZIALA.md` |
+| Potwierdzenie odbioru: tylko jedno kliknięcie „POTWIERDŹ ODBIÓR” (`ack`, `status: "acknowledged"`); wyłączenie alarmu nie jest raportowane | ✅ działa | `JAK_TO_DZIALA.md` |
 | Strona testowa odbiornika (`test-client/index.html`): register, hit, Potwierdź, pozycja | ✅ działa | `README.md` |
 | Wdrożenie na Mikrusie (`salvahit.bieda.it`, port 40258, bez Caddy) | ✅ działa | `README.md` |
 | Strzał z Salvy przez Internet do odbiornika WS (`https://salvahit.bieda.it/salva-hit` → `wss://salvahit.bieda.it`) | ✅ zweryfikowane 2026-12-19 (Salva 0.31.0, `delivered: 1`, odbiornik dostał `hit`) | ten plik |

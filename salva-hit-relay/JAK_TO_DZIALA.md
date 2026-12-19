@@ -142,12 +142,12 @@ Gdy Salva zgłosi trafienie na ten `opID`, odbiornik dostaje:
 
 ### Potwierdzenie alarmu (`ack`)
 
-Zalecane statusy: `"acknowledged"` (1. kliknięcie — potwierdź odbiór) i `"dismissed"` (2. kliknięcie — wyłącz). Oba wysyła się jako osobny `ack` z tym samym `hitId`; serwer trzyma najnowszy status per urządzenie (`ackCount` = liczba urządzeń, nie kliknięć). GPS **nie** idzie w `ack` — tylko osobno w `receiver_location`.
+Raportujemy **tylko potwierdzenie odbioru** (jedno kliknięcie „POTWIERDŹ ODBIÓR”, `status: "acknowledged"`). Zamknięcie/ukrycie alarmu nie jest osobnym zdarzeniem i nie wysyła się na serwer. GPS **nie** idzie w `ack` — pozycję odbiornik wysyła osobno jako `receiver_location` (w ćwiczeniu wymagane, żeby potwierdzić, że urządzenie faktycznie było w zasięgu trafienia).
 
 Odbiornik, który dostał alarm, wysyła potwierdzenie:
 
 ```json
-{ "type": "ack", "opID": "salva-demo", "hitId": "hit-mfx1a2b3-x9y8z7", "status": "confirmed" }
+{ "type": "ack", "opID": "salva-demo", "hitId": "hit-mfx1a2b3-x9y8z7", "status": "acknowledged" }
 ```
 
 (`id`/`label` można pominąć — serwer weźmie je z `register`; można też podać jawnie.)
@@ -156,14 +156,14 @@ Serwer odpowiada potwierdzającemu:
 
 ```json
 { "type": "ack_ok", "opID": "salva-demo", "hitId": "hit-mfx1a2b3-x9y8z7", "id": "receiver-1",
-  "status": "confirmed", "timestamp": "2026-12-19T00:03:45.000Z" }
+  "status": "acknowledged", "timestamp": "2026-12-19T00:03:45.000Z" }
 ```
 
 i informuje **wszystkie** odbiorniki tej operacji:
 
 ```json
 { "type": "hit_ack", "opID": "salva-demo", "hitId": "hit-mfx1a2b3-x9y8z7", "id": "receiver-1",
-  "label": "Tablet obserwatora", "status": "confirmed",
+  "label": "Tablet obserwatora", "status": "acknowledged",
   "timestamp": "2026-12-19T00:03:45.000Z", "ackCount": 1 }
 ```
 
@@ -173,7 +173,7 @@ i informuje **wszystkie** odbiorniki tej operacji:
 
 ### Pozycja odbiornika (`receiver_location`)
 
-Odbiornik może zgłosić, gdzie jest (np. co 10–30 s albo przy zmianie):
+Odbiornik zgłasza, gdzie jest — w ćwiczeniu **wymagane** (uprawnienie do lokalizacji nadane przy konfiguracji, bez pytania o zgodę przy każdym alarmie; np. po `hit`, przy `ack` i co 10–30 s):
 
 ```json
 { "type": "receiver_location", "opID": "salva-demo", "id": "receiver-1",
@@ -217,7 +217,7 @@ Po rozłączeniu odbiornik powinien połączyć się ponownie (np. po 3 s) i jes
 2. Połącz, wyślij `register`, co 25 s `heartbeat`; po reconnect — znowu `register`; po `operation_expired` — znowu `register`.
 3. Po `hit`: pokaż alarm (lat/lon/hit_radius/hitId) i przycisk **Potwierdź** → wyślij `ack` z `hitId`.
 4. Obsłuż `ack_ok` / `hit_ack` (np. status „potwierdzone przez receiver-1”) i `error`.
-5. Opcjonalnie: wysyłaj `receiver_location` ze swoją pozycją, żeby inni widzieli, gdzie jesteś.
+5. Wyślij `receiver_location` ze swoją pozycją — w ćwiczeniu **(wymagane)**: przy potwierdzeniu odbioru (`ack`) i/lub po przyj�ciu `hit`, żeby serwer i inni odbiorcy mieli dowód, gdzie użytkownik był w chwili trafienia.
 
 Wzorzec w kodzie: `test-client/index.html` (pełna implementacja w jednym pliku).
 
