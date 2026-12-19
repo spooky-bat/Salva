@@ -29,6 +29,7 @@ Ten plik mówi **co już działa, czego jeszcze nie ma i co planujemy**. Po każ
 4. **Brak trwałości.** Restart kontenera = pusty rejestr (operacje, trafienia, potwierdzenia, pozycje). Odbiorniki muszą się ponownie zarejestrować (i tak robią po reconnect).
 5. **Brak kolejkowania i ponowień alarmu.** Gdy nikt nie czeka na `opID`, trafienie przepada (`ignored`). Serwer nie ponawia alarmu, dopóki nie przyjdzie `ack`.
 6. **Brak wersjonowania relay w `package.json`** — nadal `0.1.0`; zmiany śledzimy commitami w `Salva` (docelowo podbić wersję).
+7. **Serwer nie liczy „w zasięgu / poza zasięgiem”.** `hit` ma `lat`, `lon`, `hit_radius` (metry), a `receiver_location` ma pozycję odbiornika — odbiornik może sam policzyć odległość (Haversine) i porównać z `hit_radius`. Serwer dziś tylko przekazuje dane; ewentualna flaga per odbiornik to rozszerzenie do ustalenia.
 
 ## Co planujemy / propozycje (do decyzji)
 
