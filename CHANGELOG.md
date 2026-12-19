@@ -1,9 +1,20 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.50.1
+Aktualna wersja: 0.51.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.51.0] — 2026-12-19 (gałąź `fix/flight-time-distance`)
+
+### Zmieniono
+- **Ujednolicony format definiowania typu artylerii** (`fireSupport.ts`): każdy środek ogniowy opisuje jedna deklaratywna definicja z sekcjami:
+  - `range: { minM, optimalM, maxM }`,
+  - `dispersion: { fraction }`,
+  - `flight: { minMs, maxMs, arcExponent, route? }`,
+  - `limits: { maxRatePerMinute, salvoUnit, maxAmmo }` (maksymalny ROF, jednostka ognia na salwę, maksymalny limit amunicji — wartości robocze, jeszcze nie egzekwowane per profil),
+  - `defineFireSupport()` waliduje definicję przy starcie (zakresy, rozrzut, czasy, fala, limity); `FIRE_SUPPORT_ORDER` jest źródłem unii `FireSupportId`, `isFireSupportId` korzysta z listy — dodanie nowego typu to wpis w kolejności + definicja + tekst i18n.
+- Zaktualizowane wszystkie odwołania (store, panel Ostrzał, nakładki mapy/3D); zachowanie bez zmian (limity globalne 1,5 s / maks. 4 pociski w locie pozostają).
 
 ## [0.50.1] — 2026-12-19 (gałąź `fix/flight-time-distance`)
 

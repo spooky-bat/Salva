@@ -132,9 +132,9 @@ export function BallisticPanel() {
           className="text-center font-mono text-[10px] tabular-nums text-[var(--text-muted)]"
         >
           {t('ballistic.rangeInfo', {
-            min: formatDistanceM(profile.minRangeM),
-            max: formatDistanceM(profile.maxRangeM),
-            optimal: formatDistanceM(profile.optimalRangeM),
+            min: formatDistanceM(profile.range.minM),
+            max: formatDistanceM(profile.range.maxM),
+            optimal: formatDistanceM(profile.range.optimalM),
           })}
         </p>
       </div>
@@ -234,14 +234,14 @@ export function BallisticPanel() {
         {target && position && rangeStatus === 'too-close' && (
           <Notice tone="warn">
             {t('ballistic.rangeTooClose', {
-              min: formatDistanceM(profile.minRangeM),
+              min: formatDistanceM(profile.range.minM),
             })}
           </Notice>
         )}
         {target && position && rangeStatus === 'too-far' && (
           <Notice tone="warn">
             {t('ballistic.rangeTooFar', {
-              max: formatDistanceM(profile.maxRangeM),
+              max: formatDistanceM(profile.range.maxM),
             })}
           </Notice>
         )}

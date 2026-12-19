@@ -7,15 +7,22 @@ import {
 } from '@/lib/geo/geometry';
 
 /**
- * Rodzaje wsparcia ogniowego (środek ogniowy). Każdy profil definiuje własne
- * ograniczenia zasięgu — od nich zależy, czy można oddać strzał do celu.
- * Wartości są roboczymi założeniami symulacji (konfigurowalne w jednym miejscu).
+ * Rodzaje wsparcia ogniowego (środek ogniowy). Każdy typ opisuje JEDNA
+ * definicja w jednolitym formacie (sekcje: range / dispersion / flight / limits).
+ * Wartości są roboczymi założeniami symulacji — konfigurowalne w jednym miejscu.
  */
-export type FireSupportId = 'mortar' | 'artillery' | 'rocket' | 'cruise';
+export const FIRE_SUPPORT_ORDER = [
+  'mortar',
+  'artillery',
+  'rocket',
+  'cruise',
+] as const;
+
+export type FireSupportId = (typeof FIRE_SUPPORT_ORDER)[number];
 
 /**
  * Falisty tor lotu w poziomie (dla rakiet manewrujących): poprzeczne odchylenie
- * od prostej stanowisko→cel jako fala `sin(π·p) · sin(2π·waves·p)`.
+ * od prostej stanowisko→cel jako fala `sin(π·p) · sin(2π·waves·p + phase)`.
  */
 export interface RouteWave {
   /** Maksymalne poprzeczne odchylenie jako ułamek długości trasy (np. 0.12 = 12%). */
@@ -28,93 +35,140 @@ export interface RouteWave {
 
 export type RangeStatus = 'too-close' | 'in-range' | 'too-far';
 
+/** Zasięgi środka ogniowego (m). */
+export interface FireSupportRange {
+  /** Minimalny zasięg (m). */
+  minM: number;
+  /** Zasięg optymalny (m) — informacyjnie / pod przyszłe parametry salwy. */
+  optimalM: number;
+  /** Maksymalny zasięg (m). */
+  maxM: number;
+}
+
+/** Rozrzut: promień obszaru celowania = odległość do celu × fraction. */
+export interface FireSupportDispersion {
+  /** Ułamek odległości (np. 0.035 = 3,5%). */
+  fraction: number;
+}
+
+/** Wizualny lot pocisku (animacja) — założenia symulacyjne, nie fizyka. */
+export interface FireSupportFlight {
+  /** Czas lotu przy minimalnym zasięgu (ms). */
+  minMs: number;
+  /** Czas lotu przy maksymalnym zasięgu (ms). */
+  maxMs: number;
+  /**
+   * Kształt łuku: wykładnik `p` we wzorze `h(t) = H · (4·t·(1−t))^p`.
+   * `p = 1` → parabola; `p < 1` → spłaszczony szczyt + stromy wzlot i opadanie.
+   */
+  arcExponent: number;
+  /** Opcjonalny falisty tor poziomy; brak = prosta stanowisko→cel. */
+  route?: RouteWave;
+}
+
+/**
+ * Limity środka ogniowego (zapisane w profilu; egzekwowane per typ po podpięciu
+ * w store — do tego czasu obowiązują globalne stałe w `store.ts`).
+ */
+export interface FireSupportLimits {
+  /** Maksymalny ROF: strzały na minutę. */
+  maxRatePerMinute: number;
+  /** Jednostka ognia na salwę: liczba pocisków przypadająca na salwę. */
+  salvoUnit: number;
+  /** Maksymalny limit amunicji (liczba pocisków). */
+  maxAmmo: number;
+}
+
+/** Jednolita definicja typu artylerii / środka ogniowego. */
 export interface FireSupportProfile {
   id: FireSupportId;
   labelKey: MessageKey;
-  /** Minimalny zasięg (m). */
-  minRangeM: number;
-  /** Zasięg optymalny (m) — informacyjnie / pod przyszłe parametry salwy. */
-  optimalRangeM: number;
-  /** Maksymalny zasięg (m). */
-  maxRangeM: number;
-  /**
-   * Roboczy czas lotu pocisku (ms) przy minimalnym i maksymalnym zasięgu —
-   * do animacji toru (założenie symulacyjne, nie odwzorowuje rzeczywistej
-   * balistyki). Czas rośnie wraz z odległością w ramach zasięgu.
-   */
-  minFlightMs: number;
-  maxFlightMs: number;
-  /**
-   * Kształt wizualnego łuku lotu (animacja): wykładnik `p` we wzorze
-   * `h(t) = H · (4·t·(1−t))^p`. `p = 1` → zwykła parabola; `p < 1` → łuk
-   * spłaszczony u góry ze stromym wzlotem i stromym opadaniem (np. rakieta).
-   */
-  arcExponent: number;
-  /** Opcjonalny falisty tor poziomy (np. rakieta manewrująca); brak = prosta. */
-  route?: RouteWave;
-  /**
-   * Średni rozrzut jako ułamek odległości (np. 0.035 = 3,5% zasięgu).
-   * Promień obszaru celowania = odległość do celu × ten współczynnik.
-   */
-  dispersionFraction: number;
+  range: FireSupportRange;
+  dispersion: FireSupportDispersion;
+  flight: FireSupportFlight;
+  limits: FireSupportLimits;
 }
 
-export const FIRE_SUPPORT_ORDER: FireSupportId[] = [
-  'mortar',
-  'artillery',
-  'rocket',
-  'cruise',
-];
+/** Waliduje jednolitą definicję profilu (błąd konfiguracji = wyjątek przy starcie). */
+export function defineFireSupport(profile: FireSupportProfile): FireSupportProfile {
+  const { range, dispersion, flight, limits } = profile;
+  const fail = (message: string): never => {
+    throw new Error(`Nieprawidłowy profil środka ogniowego "${profile.id}": ${message}`);
+  };
+  if (!(range.minM > 0)) fail('range.minM musi być > 0');
+  if (!(range.optimalM >= range.minM)) fail('range.optimalM < range.minM');
+  if (!(range.maxM >= range.optimalM)) fail('range.maxM < range.optimalM');
+  if (!(dispersion.fraction > 0 && dispersion.fraction < 1)) {
+    fail('dispersion.fraction musi być w (0, 1)');
+  }
+  if (!(flight.minMs > 0)) fail('flight.minMs musi być > 0');
+  if (!(flight.maxMs >= flight.minMs)) fail('flight.maxMs < flight.minMs');
+  if (!(flight.arcExponent > 0)) fail('flight.arcExponent musi być > 0');
+  if (
+    flight.route &&
+    (!(flight.route.lateralAmplitudeFraction >= 0) ||
+      !(flight.route.waves > 0))
+  ) {
+    fail('flight.route ma nieprawidłowe parametry fali');
+  }
+  if (!(Number.isInteger(limits.maxRatePerMinute) && limits.maxRatePerMinute > 0)) {
+    fail('limits.maxRatePerMinute musi być dodatnią liczbą całkowitą');
+  }
+  if (!(Number.isInteger(limits.salvoUnit) && limits.salvoUnit > 0)) {
+    fail('limits.salvoUnit musi być dodatnią liczbą całkowitą');
+  }
+  if (!(Number.isInteger(limits.maxAmmo) && limits.maxAmmo > 0)) {
+    fail('limits.maxAmmo musi być dodatnią liczbą całkowitą');
+  }
+  return profile;
+}
 
+/**
+ * Definicje środków ogniowych w jednolitym formacie. Dodanie nowego typu:
+ * wpisz `id` do `FIRE_SUPPORT_ORDER`, dodaj definicję tutaj i tekst w `pl.ts`.
+ * Wartości `limits` są robocze (jeszcze nie egzekwowane per profil).
+ */
 export const FIRE_SUPPORT_PROFILES: Record<FireSupportId, FireSupportProfile> = {
-  mortar: {
+  mortar: defineFireSupport({
     id: 'mortar',
     labelKey: 'ballistic.fireSupport.mortar',
-    minRangeM: 100,
-    optimalRangeM: 2000,
-    maxRangeM: 7000,
-    minFlightMs: 1200,
-    maxFlightMs: 7000,
-    arcExponent: 1,
-    dispersionFraction: 0.035,
-  },
-  artillery: {
+    range: { minM: 100, optimalM: 2000, maxM: 7000 },
+    dispersion: { fraction: 0.035 },
+    flight: { minMs: 1200, maxMs: 7000, arcExponent: 1 },
+    limits: { maxRatePerMinute: 20, salvoUnit: 1, maxAmmo: 30 },
+  }),
+  artillery: defineFireSupport({
     id: 'artillery',
     labelKey: 'ballistic.fireSupport.artillery',
-    minRangeM: 1000,
-    optimalRangeM: 15000,
-    maxRangeM: 24000,
-    minFlightMs: 1500,
-    maxFlightMs: 8000,
-    arcExponent: 1,
-    dispersionFraction: 0.025,
-  },
-  rocket: {
+    range: { minM: 1000, optimalM: 15000, maxM: 24000 },
+    dispersion: { fraction: 0.025 },
+    flight: { minMs: 1500, maxMs: 8000, arcExponent: 1 },
+    limits: { maxRatePerMinute: 12, salvoUnit: 1, maxAmmo: 24 },
+  }),
+  rocket: defineFireSupport({
     id: 'rocket',
     labelKey: 'ballistic.fireSupport.rocket',
-    minRangeM: 3000,
-    optimalRangeM: 20000,
-    maxRangeM: 40000,
-    minFlightMs: 1000,
-    maxFlightMs: 5000,
+    range: { minM: 3000, optimalM: 20000, maxM: 40000 },
+    dispersion: { fraction: 0.02 },
     // Artyleria rakietowa (dalekiego zasięgu): spłaszczony łuk — stromy wzlot,
     // wypłaszczenie w locie, stromy atak na cel.
-    arcExponent: 0.4,
-    dispersionFraction: 0.02,
-  },
-  cruise: {
+    flight: { minMs: 1000, maxMs: 5000, arcExponent: 0.4 },
+    limits: { maxRatePerMinute: 20, salvoUnit: 4, maxAmmo: 16 },
+  }),
+  cruise: defineFireSupport({
     id: 'cruise',
     labelKey: 'ballistic.fireSupport.cruise',
-    minRangeM: 3000,
-    optimalRangeM: 25000,
-    maxRangeM: 60000,
-    minFlightMs: 2000,
-    maxFlightMs: 9000,
-    arcExponent: 0.4,
-    // Falisty tor w poziomie: kilka zakrętów (jak trasa manewrująca).
-    route: { lateralAmplitudeFraction: 0.12, waves: 1.25 },
-    dispersionFraction: 0.015,
-  },
+    range: { minM: 3000, optimalM: 25000, maxM: 60000 },
+    dispersion: { fraction: 0.015 },
+    flight: {
+      minMs: 2000,
+      maxMs: 9000,
+      arcExponent: 0.4,
+      // Falisty tor w poziomie: kilka zakrętów (jak trasa manewrująca).
+      route: { lateralAmplitudeFraction: 0.12, waves: 1.25 },
+    },
+    limits: { maxRatePerMinute: 6, salvoUnit: 2, maxAmmo: 8 },
+  }),
 };
 
 /**
@@ -126,19 +180,19 @@ export function computeDispersionRadiusM(
   distanceMeters: number
 ): number {
   if (!Number.isFinite(distanceMeters) || distanceMeters <= 0) return 0;
-  return distanceMeters * profile.dispersionFraction;
+  return distanceMeters * profile.dispersion.fraction;
 }
 
 /** Format procentowy rozrzutu, np. 3,5% (przecinek dziesiętny). */
 export function formatDispersionPercent(profile: FireSupportProfile): string {
-  const percent = profile.dispersionFraction * 100;
+  const percent = profile.dispersion.fraction * 100;
   const rounded = Math.round(percent * 10) / 10;
   return `${String(rounded).replace('.', ',')}%`;
 }
 
 /**
  * Czas animacji lotu (ms) zależny od odległości: rośnie degresywnie (≈ √zasięgu)
- * od `minFlightMs` przy minimalnym zasięgu do `maxFlightMs` przy maksymalnym.
+ * od `flight.minMs` przy minimalnym zasięgu do `flight.maxMs` przy maksymalnym.
  * Bez płaskiego sufitu — każda odległość w zasięgu danego środka ogniowego
  * daje inny czas lotu (krótszy dla bliższego celu, dłuższy dla dalszego).
  */
@@ -149,14 +203,14 @@ export function computeFlightDurationMs(
   const distance = Number.isFinite(distanceMeters)
     ? Math.max(0, distanceMeters)
     : 0;
-  const rangeSpan = Math.max(1, profile.maxRangeM - profile.minRangeM);
+  const rangeSpan = Math.max(1, profile.range.maxM - profile.range.minM);
   const u = Math.min(
     1,
-    Math.max(0, (distance - profile.minRangeM) / rangeSpan)
+    Math.max(0, (distance - profile.range.minM) / rangeSpan)
   );
   const ms =
-    profile.minFlightMs +
-    (profile.maxFlightMs - profile.minFlightMs) * Math.sqrt(u);
+    profile.flight.minMs +
+    (profile.flight.maxMs - profile.flight.minMs) * Math.sqrt(u);
   return Math.round(ms);
 }
 
@@ -179,10 +233,8 @@ export const DEFAULT_FIRE_SUPPORT: FireSupportId = 'mortar';
 
 export function isFireSupportId(value: unknown): value is FireSupportId {
   return (
-    value === 'mortar' ||
-    value === 'artillery' ||
-    value === 'rocket' ||
-    value === 'cruise'
+    typeof value === 'string' &&
+    (FIRE_SUPPORT_ORDER as readonly string[]).includes(value)
   );
 }
 
@@ -221,10 +273,10 @@ export function classifyRange(
   profile: FireSupportProfile,
   distanceMeters: number
 ): RangeStatus {
-  if (!Number.isFinite(distanceMeters) || distanceMeters < profile.minRangeM) {
+  if (!Number.isFinite(distanceMeters) || distanceMeters < profile.range.minM) {
     return 'too-close';
   }
-  if (distanceMeters > profile.maxRangeM) {
+  if (distanceMeters > profile.range.maxM) {
     return 'too-far';
   }
   return 'in-range';

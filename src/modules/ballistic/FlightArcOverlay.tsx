@@ -59,8 +59,8 @@ function FlightArc({
     const shooter = salvo.shooter;
     const impact = salvo.impact;
     const profile = getFireSupportProfile(salvo.fireSupport ?? 'mortar');
-    const arcExponent = profile.arcExponent;
-    const route = salvo.route ?? profile.route;
+    const arcExponent = profile.flight.arcExponent;
+    const route = salvo.route ?? profile.flight.route;
 
     let raf = 0;
     let cancelled = false;

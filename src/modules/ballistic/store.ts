@@ -184,8 +184,8 @@ export const useBallisticStore = create<BallisticState>((set, get) => ({
     const mgrs = formatMgrs(impact.lat, impact.lon, 1);
     const wgs84 = formatWgs84(impact.lat, impact.lon, 6);
     // Falista trasa (np. rakietowa manewrująca) — lekko inna dla każdego strzału.
-    const route = profile.route
-      ? randomizeRouteWave(profile.route)
+    const route = profile.flight.route
+      ? randomizeRouteWave(profile.flight.route)
       : undefined;
 
     const result: SalvoResult = {

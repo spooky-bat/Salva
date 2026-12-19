@@ -326,12 +326,12 @@ export function BallisticOverlay() {
       const profile = getFireSupportProfile(fireSupport);
       const outer = circlePolygonRing(
         position,
-        profile.maxRangeM,
+        profile.range.maxM,
         RANGE_OUTER_STEPS
       );
       const inner = circlePolygonRing(
         position,
-        profile.minRangeM,
+        profile.range.minM,
         RANGE_INNER_STEPS
       );
       features.push({
@@ -533,7 +533,7 @@ export function BallisticOverlay() {
         if (p <= 0) continue;
         const salvo = flight.salvo;
         const profile = getFireSupportProfile(salvo.fireSupport ?? 'mortar');
-        const route = salvo.route ?? profile.route;
+        const route = salvo.route ?? profile.flight.route;
         const pointAt = (q: number): { lat: number; lon: number } =>
           computeRoutePoint(salvo.shooter, salvo.impact, q, route);
 
