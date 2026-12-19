@@ -1,6 +1,8 @@
 # Salva Hit Relay — jak to działa po ludzku
 
-Krótki opis „kto, co, gdzie wysyła i co dostaje z powrotem”. Szczegóły techniczne: `README.md`.
+Krótki opis „kto, co, gdzie wysyła i co dostaje z powrotem”. Szczegóły techniczne: `README.md`. Co działa, a czego jeszcze nie ma: `STAN.md`.
+
+> **Ważne:** dziś **Salva nie widzi potwierdzeń alarmu** — `ack`/`hit_ack` widzi serwer (logi, rejestr w RAM) i odbiorniki na tym samym `opID` (np. strona testowa). Salva dostaje tylko `delivered: N` (ile urządzeń dostało `hit`), a nie kto potwierdził. Dodanie podglądu potwierdzeń dla Salvy jest w planach — patrz `STAN.md`.
 
 ## Trzy części
 

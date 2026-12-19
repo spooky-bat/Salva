@@ -1,0 +1,44 @@
+# Salva Hit Relay — stan bieżący (jedno źródło prawdy)
+
+Ostatnia aktualizacja: 2026-12-19 (Salva 0.31.0, relay commit `12428e5`).
+
+Ten plik mówi **co już działa, czego jeszcze nie ma i co planujemy**. Po każdej zmianie w protokole/kliencie aktualizuj ten plik razem z `README.md` i `JAK_TO_DZIALA.md`.
+
+## Co działa
+
+| Element | Stan | Gdzie opisane |
+|---|---|---|
+| Salva wysyła trafienie `GET /salva-hit?opID&id&lat&lon&hit_radius&time` po uderzeniu pocisku | ✅ działa (0.31.0) | `../UPLINK.md`, `JAK_TO_DZIALA.md` |
+| Salva czyta odpowiedź: `ok` + `delivered` + `hitId`, `ignored`, błędy HTTP/sieci | ✅ działa | `JAK_TO_DZIALA.md` |
+| `hit_radius` = `SalvoResult.radiusM` (promień obszaru uderzenia/rozrzutu, m) | ✅ działa | `JAK_TO_DZIALA.md` |
+| Serwer HTTP + WebSocket na jednym porcie, CORS, brak kolejki, TTL 120 s, rate limit | ✅ działa | `README.md` |
+| Odbiór trafień przez odbiornik: `register` (opID, opcjonalnie `id`/`label`) + `heartbeat` → `hit` z `hitId` | ✅ działa | `JAK_TO_DZIALA.md` |
+| Potwierdzanie alarmu: `ack` (hitId) → `ack_ok` + `hit_ack` (z `ackCount`) | ✅ działa | `JAK_TO_DZIALA.md` |
+| Raport pozycji odbiornika: `receiver_location` zapisywane i rozsyłane | ✅ działa | `JAK_TO_DZIALA.md` |
+| Strona testowa odbiornika (`test-client/index.html`): register, hit, Potwierdź, pozycja | ✅ działa | `README.md` |
+| Wdrożenie na Mikrusie (`salvahit.bieda.it`, port 40258, bez Caddy) | ✅ działa | `README.md` |
+
+## Czego jeszcze nie ma (świadome braki)
+
+1. **Salva (PWA) nie widzi potwierdzeń.** Salva tylko wysyła GET i dostaje `delivered: N` (ile gniazd dostało `hit`), ale **nie wie, kto kliknął „Potwierdź”**. `ack` / `hit_ack` trafiają dziś wyłącznie do serwera (logi, rejestr w RAM) i odbiorników na tym `opID` (np. druga strona testowa).
+2. **Brak widoku zbiorczego na serwerze.** Nie ma panelu/endpointu pokazującego: aktywne `opID`, kto jest online (`receiverId`/`label`), które trafienia są potwierdzone, kto i kiedy potwierdził, gdzie są odbiorniki. Dane są w RAM (`operations.js`), widoczne tylko w logach i przez `registry.listReceivers()`/`getHit()` w testach.
+3. **Brak autoryzacji.** Każdy znający `opID` może się zarejestrować, wysłać `ack`/`receiver_location` lub trafienie. Prototyp — do zamkniętej sieci/znajomych.
+4. **Brak trwałości.** Restart kontenera = pusty rejestr (operacje, trafienia, potwierdzenia, pozycje). Odbiorniki muszą się ponownie zarejestrować (i tak robią po reconnect).
+5. **Brak kolejkowania i ponowień alarmu.** Gdy nikt nie czeka na `opID`, trafienie przepada (`ignored`). Serwer nie ponawia alarmu, dopóki nie przyjdzie `ack`.
+6. **Brak wersjonowania relay w `package.json`** — nadal `0.1.0`; zmiany śledzimy commitami w `Salva` (docelowo podbić wersję).
+
+## Co planujemy / propozycje (do decyzji)
+
+- **Salva widzi potwierdzenia** — dwie opcje:
+  - A: Salva łączy się z relay przez WebSocket na swój `opID` (drugi kanał obok GET) i odbiera `hit_ack` → pokazuje „potwierdzone przez receiver-1” w dzienniku/powiadomieniu,
+  - B: HTTP `GET /salva-hit/status?opID=..&hitId=..` (lub `?opID=..`) zwraca listę odbiorników, trafień i potwierdzeń; Salva odpytuje po wysłaniu trafienia.
+- **Podgląd operacji** — `GET /salva-hit/operations` (zabezpieczony tokenem) lub minimalistyczna strona „nasłuch” (jak `test-client`) pokazująca online odbiorniki, trafienia, potwierdzenia i pozycje.
+- **Ponawianie alarmu** do czasu `ack` (np. co 15 s przez TTL okna).
+- **Autoryzacja** (wspólny token/klucz per `opID`) — jeśli relay ma wyjść poza zaufane grono.
+
+## Zasada utrzymania dokumentacji
+
+- `STAN.md` (ten plik) — stan i braki, aktualizowany przy każdej zmianie.
+- `JAK_TO_DZIALA.md` — opis „po ludzku” dla ludzi i agentów odbiornika (protokół po stronie odbiorcy).
+- `README.md` — pełna specyfikacja techniczna, wdrożenie, konfiguracja.
+- `../UPLINK.md` — strona Salvy (co i kiedy wysyła PWA).
