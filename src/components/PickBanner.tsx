@@ -32,14 +32,14 @@ export function PickBanner() {
           aria-live="polite"
           data-shell="pick-hint"
           data-pick-mode="center"
-          className="salva-fade-in pointer-events-none absolute z-40 flex max-w-[calc(50%_-_16px)] items-center gap-1.5 border-0 bg-[var(--surface-primary)]/85 px-2.5 py-2 font-mono text-[10px] leading-[1.55] text-[var(--text-primary)] backdrop-blur-sm"
+          className="salva-fade-in pointer-events-auto absolute z-40 flex max-w-[calc(50%_-_16px)] select-text items-center gap-1.5 border-0 bg-[var(--surface-primary)]/85 px-2.5 py-2 font-mono text-[10px] leading-[1.55] text-[var(--text-primary)] backdrop-blur-sm"
           style={{
             top: 'calc(50% + 10px)',
             left: '8px',
           }}
         >
-          <Crosshair className="h-3.5 w-3.5 shrink-0 text-[var(--status-clear)]" />
-          <span className="min-w-0">{hint ?? t('pick.hint')}</span>
+          <Crosshair className="pointer-events-none h-3.5 w-3.5 shrink-0 select-none text-[var(--status-clear)]" />
+          <span className="min-w-0 select-text">{hint ?? t('pick.hint')}</span>
         </span>
 
         {/* Akcje u dołu: „Zatwierdź” wyśrodkowany na pionowej linii wiodącej celownika */}

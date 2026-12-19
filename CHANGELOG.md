@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.41.2
+Aktualna wersja: 0.41.3
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.41.3] — 2026-12-19 (gałąź `main`)
+
+### Poprawiono
+- Karta podpowiedzi w trybie wskazywania środkiem jest **klikalna i można zaznaczyć jej tekst** (`pointer-events-auto`, `select-text` na karcie i tekście; ikona `pointer-events-none select-none`) — leży nad warstwą mapy (`z-40`), więc nie jest już przykryta warstwą klikalną mapy.
 
 ## [0.41.2] — 2026-12-19 (gałąź `main`)
 
