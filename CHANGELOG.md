@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.40.8
+Aktualna wersja: 0.40.9
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.40.9] — 2026-12-19 (gałąź `main`)
+
+### Zmieniono
+- Licznik odliczania lotu powiększony o 50% razem z etykietą: `text-[15px] leading-[21px]`, `px-[5px]`, `rounded-[3px]` (było 10/14 px, px-[3px], rounded-[2px]).
 
 ## [0.40.8] — 2026-12-19 (gałąź `main`)
 

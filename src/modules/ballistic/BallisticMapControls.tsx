@@ -166,7 +166,7 @@ export function BallisticMapControls() {
       {flight && remainingMs !== null && (
         <div
           data-flight-countdown
-          className="pointer-events-none absolute top-1/2 right-[64px] z-30 -translate-y-1/2 whitespace-nowrap rounded-[2px] px-[3px] font-mono text-[10px] leading-[14px] tabular-nums"
+          className="pointer-events-none absolute top-1/2 right-[64px] z-30 -translate-y-1/2 whitespace-nowrap rounded-[3px] px-[5px] font-mono text-[15px] leading-[21px] tabular-nums"
           style={{
             color: '#ffffff',
             backgroundColor: 'rgba(10, 10, 10, 0.9)',
