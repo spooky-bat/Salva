@@ -17,6 +17,9 @@ Ten plik mówi **co już działa, czego jeszcze nie ma i co planujemy**. Po każ
 | Raport pozycji odbiornika: `receiver_location` zapisywane i rozsyłane | ✅ działa | `JAK_TO_DZIALA.md` |
 | Strona testowa odbiornika (`test-client/index.html`): register, hit, Potwierdź, pozycja | ✅ działa | `README.md` |
 | Wdrożenie na Mikrusie (`salvahit.bieda.it`, port 40258, bez Caddy) | ✅ działa | `README.md` |
+| Strzał z Salvy przez Internet do odbiornika WS (`https://salvahit.bieda.it/salva-hit` → `wss://salvahit.bieda.it`) | ✅ zweryfikowane 2026-12-19 (Salva 0.31.0, `delivered: 1`, odbiornik dostał `hit`) | ten plik |
+
+> **Uwaga o wdrożeniu (2026-12-19):** kontener na Mikrusie działa jeszcze na obrazie sprzed `hitId`/`ack` — `registered` bez `id`/`label`, `hit` bez `hitId`. Podstawowe strzelanie do telefonu działa; żeby odbiornik dostał `hitId` i mógł potwierdzać `ack`, trzeba w Portainerze zrobić rebuild/redeploy stacka z `main` (kod `12428e5` jest już na `origin/main`).
 
 ## Czego jeszcze nie ma (świadome braki)
 
