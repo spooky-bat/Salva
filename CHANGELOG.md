@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.41.5
+Aktualna wersja: 0.41.6
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.41.6] — 2026-12-19 (gałąź `main`)
+
+### Zmieniono
+- **Przycisk „Wskaż cel na mapie” gaśnie, gdy celu nie można wyznaczyć** — dodano warunek `activePickValid` (ten sam, który zmienia kolor celownika na czerwony przy braku zasięgu / błędnym obszarze): `canMark = (pickId === 'ballistic' && mode === 'center') && valid`. Przy nieważnym celu przycisk jest wyłączony, przygaszony (`opacity-40`) i bez zielonego podświetlenia (`data-mark-ready="false"`).
 
 ## [0.41.5] — 2026-12-19 (gałąź `main`)
 

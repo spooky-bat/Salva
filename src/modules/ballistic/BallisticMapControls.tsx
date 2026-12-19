@@ -21,9 +21,12 @@ export function BallisticMapControls() {
   const { t } = useI18n();
   const active = useFireModeStore((s) => s.active);
   const mapReady = useMapRuntime((s) => s.ready);
-  const canMark = useMapRuntime(
+  const canMarkPick = useMapRuntime(
     (s) => s.activePickId === 'ballistic' && s.activePickMode === 'center'
   );
+  const pickValid = useMapRuntime((s) => s.activePickValid);
+  /** Cel można wyznaczyć tylko gdy trwa wskazywanie i obszar jest w zasięgu (celownik ważny). */
+  const canMark = canMarkPick && pickValid;
   const target = useBallisticStore((s) => s.target);
   const fireSupport = useBallisticStore((s) => s.fireSupport);
   const flight = useBallisticStore((s) => s.flight);
@@ -88,7 +91,7 @@ export function BallisticMapControls() {
             aria-label={t('ballistic.targetPick')}
             data-ballistic-mark
             data-mark-ready={mapReady && canMark ? 'true' : 'false'}
-            className={`flex min-h-[44px] min-w-[44px] h-11 w-11 cursor-pointer items-center justify-center rounded-[6px] border transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)] disabled:cursor-not-allowed disabled:border-[var(--border-subtle)] disabled:bg-[var(--surface-elevated)]/95 disabled:text-[var(--text-muted)] disabled:shadow-none ${
+            className={`flex min-h-[44px] min-w-[44px] h-11 w-11 cursor-pointer items-center justify-center rounded-[6px] border transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)] disabled:cursor-not-allowed disabled:border-[var(--border-subtle)] disabled:bg-[var(--surface-elevated)]/95 disabled:text-[var(--text-muted)] disabled:opacity-40 disabled:shadow-none ${
               mapReady && canMark
                 ? 'border-[#22c55e] bg-[var(--surface-elevated)]/95 text-[#22c55e] hover:border-[#4ade80] hover:text-[#4ade80]'
                 : 'border-[var(--border-subtle)] bg-[var(--surface-elevated)]/95 text-[var(--text-muted)] shadow-[var(--shadow-popover)]'
