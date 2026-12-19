@@ -97,6 +97,7 @@ export const pl = {
   'ballistic.rangeTooFar':
     'Cel poza zasięgiem — za daleko (maksymalny zasięg {max}).',
   'ballistic.resultTitle': 'Ostatni ostrzał',
+  'ballistic.showLastSalvo': 'Pokaż ostatni ostrzał',
   'ballistic.distance': 'Odległość',
   'ballistic.azimuth': 'Azymut',
   'ballistic.deltaElev': 'Przewyższenie',

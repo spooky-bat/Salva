@@ -27,6 +27,11 @@ export default function App() {
   const overlays = modules.filter((m) => m.MapOverlay);
   const huds = modules.filter((m) => m.Hud);
   const mapControls = modules.filter((m) => m.MapControls);
+  const railExtras = modules
+    .map((m) => m.RailExtra)
+    .filter((Component): Component is NonNullable<typeof Component> =>
+      Boolean(Component)
+    );
   const activeModule = railModules.find((m) => m.id === activeId) ?? null;
 
   const activeIds = activeId ? [activeId] : [];
@@ -51,6 +56,7 @@ export default function App() {
         modules={railModules}
         activeIds={activeIds}
         showSlotIndices={showRailSlots}
+        extras={railExtras}
         onSelect={handleSelectModule}
         onCloseAll={handleCloseAll}
       />

@@ -1,3 +1,4 @@
+import type { ComponentType } from 'react';
 import { useI18n } from '@/lib/i18n';
 import type { SalvaModule } from '@/lib/modules/types';
 
@@ -54,12 +55,15 @@ export function LeftRail({
   modules,
   activeIds,
   showSlotIndices = false,
+  extras = [],
   onSelect,
   onCloseAll,
 }: {
   modules: SalvaModule[];
   activeIds: string[];
   showSlotIndices?: boolean;
+  /** Dodatkowe akcje modułów na dole paska (mogą zwracać null). */
+  extras?: ComponentType[];
   onSelect: (id: string) => void;
   onCloseAll: () => void;
 }) {
@@ -101,6 +105,14 @@ export function LeftRail({
           />
         ))}
       </div>
+
+      {extras.length > 0 && (
+        <div className="flex w-full shrink-0 flex-col items-center gap-1 border-t border-[var(--border-subtle)] py-1.5 empty:hidden">
+          {extras.map((Extra, index) => (
+            <Extra key={index} />
+          ))}
+        </div>
+      )}
     </nav>
   );
 }

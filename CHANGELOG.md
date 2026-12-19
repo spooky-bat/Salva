@@ -1,9 +1,16 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.37.1
+Aktualna wersja: 0.38.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.38.0] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
+
+### Dodano
+- **Ikona „Pokaż ostatni ostrzał” na pasku bocznym** po zamknięciu nakładki X-em: zamknięcie nie usuwa już wyniku całkowicie — w dolnym odcinku lewego paska pojawia się ikona (`ScrollText`, 44×44 px, `data-last-salvo-rail`, aria „Pokaż ostatni ostrzał”); kliknięcie przywraca nakładkę. Nowa salwa znów pokazuje nakładkę (stan `dismissedId` w `useLastSalvoOverlayStore`, sesyjny).
+- Kontrakt `SalvaModule.RailExtra` — moduł może dodać własną ikonę/akcję na dole paska bocznego (`LeftRail` renderuje `extras` w kontenerze `empty:hidden`); shell pozostaje generyczny.
+- Klucz i18n: `ballistic.showLastSalvo`.
 
 ## [0.37.1] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
 

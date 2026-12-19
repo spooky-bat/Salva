@@ -25,6 +25,8 @@ export interface SalvaModule {
    * przełączania szuflady). Pozwala shellowi nie znać szczegółów modułu.
    */
   onRailSelect?: () => void;
+  /** Dodatkowa ikona/akcja na pasku bocznym (np. przywrócenie zamkniętej nakładki); może zwracać null. */
+  RailExtra?: ComponentType;
   /** Główny komponent sceny (tylko map-core). */
   Stage?: ComponentType;
   /** Panel w szufladzie modułu. */

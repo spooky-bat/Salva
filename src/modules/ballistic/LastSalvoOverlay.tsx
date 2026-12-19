@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { X } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
 import { useAppearanceStore } from '@/lib/contracts/appearance';
@@ -13,12 +12,14 @@ import {
   formatElevM,
 } from '@/lib/geo/geometry';
 import { useBallisticStore } from './store';
+import { useLastSalvoOverlayStore } from './lastSalvoOverlayState';
 
 /**
  * Pływające okno „Ostatni ostrzał” po lewej stronie mapy (nakładka mapy),
  * stylizowane jak karta współrzędnych (GridHud): ciemny półprzezroczysty panel
- * mono z backdrop-blur, bez ramki. Przycisk X zamyka nakładkę (44×44 px);
- * kolejne trafienie znów ją pokazuje.
+ * mono z backdrop-blur, bez ramki. Przycisk X zamyka nakładkę (44×44 px) —
+ * wtedy na pasku bocznym pojawia się ikona „Ostatni ostrzał”, która ją przywraca;
+ * kolejne trafienie znów pokazuje nakładkę.
  * Włączane w Ustawienia → Ogólne; gdy włączone, karta w panelu Ostrzał jest ukryta.
  */
 export function LastSalvoOverlay() {
@@ -26,7 +27,8 @@ export function LastSalvoOverlay() {
   const floating = useAppearanceStore((s) => s.lastSalvoFloating);
   const latest = useBallisticStore((s) => s.salvos[0] ?? null);
   const uplinkLog = useUplinkStore((s) => s.log);
-  const [dismissedId, setDismissedId] = useState<string | null>(null);
+  const dismissedId = useLastSalvoOverlayStore((s) => s.dismissedId);
+  const dismiss = useLastSalvoOverlayStore((s) => s.dismiss);
 
   if (!floating || !latest || dismissedId === latest.id) return null;
 
@@ -96,7 +98,7 @@ export function LastSalvoOverlay() {
       </div>
       <button
         type="button"
-        onClick={() => setDismissedId(latest.id)}
+        onClick={() => dismiss(latest.id)}
         title={t('common.close')}
         aria-label={t('common.close')}
         data-last-salvo-close
