@@ -48,40 +48,12 @@
         width: auto;
       }
       #app-splash .splash-name {
-        font-size: 15px;
+        font-size: 28px;
         font-weight: 600;
-        letter-spacing: 0.34em;
+        letter-spacing: 0.42em;
         text-transform: uppercase;
-        color: #b8b8b8;
-        padding-left: 0.34em;
-      }
-      #app-splash .splash-bar {
-        position: relative;
-        width: 96px;
-        height: 2px;
-        overflow: hidden;
-        border-radius: 2px;
-        background: #1e1e1e;
-      }
-      #app-splash .splash-bar::after {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: -40%;
-        width: 40%;
-        height: 100%;
-        background: #67b8cc;
-        animation: splash-slide 1.05s ease-in-out infinite;
-      }
-      @keyframes splash-slide {
-        0% { left: -40%; }
-        100% { left: 100%; }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        #app-splash .splash-bar::after {
-          animation: none;
-          left: 30%;
-        }
+        color: #f2f2f2;
+        padding-left: 0.42em;
       }
     </style>
     <script>
@@ -388,7 +360,6 @@
         </svg>
       </div>
       <div class="splash-name">Salva</div>
-      <div class="splash-bar"></div>
     </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>

@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.39.3
+Aktualna wersja: 0.39.4
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.39.4] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
+
+### Zmieniono
+- Splash screen: powiększony napis „Salva” (`28px`, rozstrzelenie `0.42em`, kolor `#f2f2f2`) i usunięty pasek ładowania (`splash-bar` + animacja).
 
 ## [0.39.3] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
 
