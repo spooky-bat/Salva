@@ -19,6 +19,7 @@ Ten plik mówi **co już działa, czego jeszcze nie ma i co planujemy**. Po każ
 | Strona testowa odbiornika (`test-client/index.html`): register, hit, Potwierdź, pozycja | ✅ działa | `README.md` |
 | Wdrożenie na Mikrusie (`salvahit.bieda.it`, port 40258, bez Caddy) | ✅ działa | `README.md` |
 | Strzał z Salvy przez Internet do odbiornika WS (`https://salvahit.bieda.it/salva-hit` → `wss://salvahit.bieda.it`) | ✅ zweryfikowane 2026-12-19 (Salva 0.31.0, `delivered: 1`, odbiornik dostał `hit`) | ten plik |
+| Alarm na fizycznym telefonie przez Internet (apka odbiornika zarejestrowana na `salva-demo` + `wss://salvahit.bieda.it`) | ✅ zweryfikowane 2026-12-19: trafienie poza pozycją → „poza zasięgiem”; trafienie w pozycję (53.0171, 18.6210, r=150 m) → alarm „w zasięgu” | ten plik |
 
 > **Stan wdrożenia (2026-12-19, po redeployu w Portainerze):** działa nowy build — zweryfikowane zdalnie na `wss://salvahit.bieda.it`: `registered` z `id`/`label`, `hit` z `hitId`, HTTP `ok` z `hitId` + `delivered`, `ack` → `ack_ok` + `hit_ack` (`ackCount: 1`, `status: "acknowledged"`), `receiver_location` zwrócone z `timestamp`/`receivedAt`.
 
