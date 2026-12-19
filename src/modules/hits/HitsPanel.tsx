@@ -17,10 +17,6 @@ export function HitsPanel() {
 
   return (
     <div className="space-y-3">
-      <p className="text-[12px] leading-relaxed text-[var(--text-muted)]">
-        {t('hits.description')}
-      </p>
-
       <SectionCard title={`${t('hits.title')} (${hitRegistry.length})`}>
         {hitRegistry.length === 0 ? (
           <Notice>{t('hits.empty')}</Notice>

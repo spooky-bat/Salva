@@ -111,8 +111,6 @@ export const pl = {
   'ballistic.impactElev': 'Wys. trafienia',
 
   'hits.title': 'Rejestr trafień',
-  'hits.description':
-    'Trafienia przyjęte przez serwer (z dziennika wysyłek): czas, punkt, promień, delivered, hitId i potwierdzenia odbioru (hit_ack). Aktualizuje się na żywo.',
   'hits.empty': 'Brak trafień przyjętych przez serwer.',
   'hits.colTime': 'Czas',
   'hits.colPoint': 'Punkt (lat, lon)',

@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.36.0
+Aktualna wersja: 0.36.1
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.36.1] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
+
+### Zmieniono
+- Usunięto opis z szuflady **Rejestr trafień** — zostaje sama tabela z licznikiem w tytule (`Rejestr trafień (N)`).
 
 ## [0.36.0] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
 
