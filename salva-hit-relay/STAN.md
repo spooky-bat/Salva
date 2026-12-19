@@ -20,7 +20,7 @@ Ten plik mówi **co już działa, czego jeszcze nie ma i co planujemy**. Po każ
 | Wdrożenie na Mikrusie (`salvahit.bieda.it`, port 40258, bez Caddy) | ✅ działa | `README.md` |
 | Strzał z Salvy przez Internet do odbiornika WS (`https://salvahit.bieda.it/salva-hit` → `wss://salvahit.bieda.it`) | ✅ zweryfikowane 2026-12-19 (Salva 0.31.0, `delivered: 1`, odbiornik dostał `hit`) | ten plik |
 
-> **Uwaga o wdrożeniu (2026-12-19):** kontener na Mikrusie działa jeszcze na obrazie sprzed `hitId`/`ack` — `registered` bez `id`/`label`, `hit` bez `hitId`. Podstawowe strzelanie do telefonu działa; żeby odbiornik dostał `hitId` i mógł potwierdzać `ack`, trzeba w Portainerze zrobić rebuild/redeploy stacka z `main` (kod `12428e5` jest już na `origin/main`).
+> **Stan wdrożenia (2026-12-19, po redeployu w Portainerze):** działa nowy build — zweryfikowane zdalnie na `wss://salvahit.bieda.it`: `registered` z `id`/`label`, `hit` z `hitId`, HTTP `ok` z `hitId` + `delivered`, `ack` → `ack_ok` + `hit_ack` (`ackCount: 1`, `status: "acknowledged"`), `receiver_location` zwrócone z `timestamp`/`receivedAt`.
 
 ## Czego jeszcze nie ma (świadome braki)
 
