@@ -66,6 +66,14 @@ function MapCompass() {
     easeTo({ bearing: 0, duration: 450 });
   };
 
+  // Czubek grotu północy w viewBox 32×32: (16, 4.5) → środek (16, 16), promień 11.5.
+  // SVG ma 44 px (skala 44/32) — liczymy położenie końcówki po obrocie o -bearing,
+  // żeby litera „N” była przyczepiona do czubka i zawsze stała czytelnie (bez obrotu).
+  const tipRadiusPx = (11.5 * 44) / 32 + 3;
+  const angle = (-bearing * Math.PI) / 180;
+  const tipX = Math.sin(angle) * tipRadiusPx;
+  const tipY = -Math.cos(angle) * tipRadiusPx;
+
   return (
     <button
       type="button"
@@ -74,7 +82,7 @@ function MapCompass() {
       title={t('grids.compassReset')}
       data-map-compass
       data-bearing={Math.round(bearing)}
-      className="pointer-events-auto flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-[6px] border-0 bg-transparent p-0 transition-colors hover:bg-[var(--surface-hover)]/60 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)]"
+      className="pointer-events-auto relative flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-[6px] border-0 bg-transparent p-0 transition-colors hover:bg-[var(--surface-hover)]/60 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)]"
     >
       <svg
         viewBox="0 0 32 32"
@@ -98,6 +106,19 @@ function MapCompass() {
         <polygon points="16,4.5 21,22 16,18.5 11,22" fill="var(--text-primary)" />
         <circle cx="16" cy="16" r="1.4" fill="var(--surface-primary)" />
       </svg>
+      {/* Litera N przy czubku grotu — zawsze czytelna (nie obraca się z kompasem) */}
+      <span
+        aria-hidden="true"
+        data-compass-north
+        className="pointer-events-none absolute select-none font-mono text-[9px] font-semibold leading-none text-[var(--text-primary)] drop-shadow-[0_1px_1px_rgba(0,0,0,0.95)]"
+        style={{
+          left: `calc(50% + ${tipX}px)`,
+          top: `calc(50% + ${tipY}px)`,
+          transform: 'translate(-50%, -50%)',
+        }}
+      >
+        N
+      </span>
     </button>
   );
 }
