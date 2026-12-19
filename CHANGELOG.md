@@ -1,9 +1,16 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.36.1
+Aktualna wersja: 0.37.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.37.0] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
+
+### Dodano
+- **„Ostatni ostrzał” jako pływające okno/nakładka mapy po lewej stronie** (`LastSalvoOverlay`, rejestrowane jako `Hud` modułu Ostrzał): półprzezroczysta karta z wynikiem ostatniej salwy (odległość, azymut, przewyższenie, punkt trafienia MGRS/WGS84, wys. trafienia, wysyłka, liczniki potwierdzeń, czas) na lewo od środka mapy (pod HUD siatek).
+- **Opcja w Ustawienia → Ogólne**: „Ostatni ostrzał — pływające okno na mapie” (`lastSalvoFloating` w `salva.appearance.v1`, **domyślnie włączona**). Gdy włączona — karta „Ostatni ostrzał” w panelu Ostrzał jest ukryta; po wyłączeniu wraca do panelu.
+- Wspólny komponent `LastSalvoReadout` (wiersze wyniku) używany przez panel i nakładkę.
 
 ## [0.36.1] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
 

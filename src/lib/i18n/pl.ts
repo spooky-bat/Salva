@@ -237,6 +237,9 @@ export const pl = {
   'settings.azimuthScale': 'Skala azymutu na celowniku',
   'settings.azimuthScaleHint':
     'Pokazuje skalę azymutu na górze pionowej linii celownika.',
+  'settings.lastSalvoFloating': 'Ostatni ostrzał — pływające okno na mapie',
+  'settings.lastSalvoFloatingHint':
+    'Pokazuje wynik ostatniego ostrzału jako nakładkę po lewej stronie mapy (zamiast karty w panelu Ostrzał).',
   'settings.anchorAim': 'Celowanie 3D — kotwica w mojej pozycji',
   'settings.anchorAimHint':
     'Mapa jest zakotwiczona w punkcie mojej lokalizacji; pionowa oś celownika przechodzi przez tę pozycję (można ją przesunąć także pod dolną krawędź ekranu). Lewy przycisk: przeciąganie w pionie przesuwa mapę wzdłuż osi, w poziomie obraca. Prawy przycisk: obrót wokół lokalizacji i przechył kamery (bez przesuwania mapy).',

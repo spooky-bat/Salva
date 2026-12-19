@@ -29,6 +29,10 @@ export function GeneralSettingsCategory() {
   const setAzimuthScaleVisible = useAppearanceStore(
     (s) => s.setAzimuthScaleVisible
   );
+  const lastSalvoFloating = useAppearanceStore((s) => s.lastSalvoFloating);
+  const setLastSalvoFloating = useAppearanceStore(
+    (s) => s.setLastSalvoFloating
+  );
   const anchorAimToLocation = useAppearanceStore(
     (s) => s.anchorAimToLocation
   );
@@ -68,6 +72,13 @@ export function GeneralSettingsCategory() {
         hint={t('settings.azimuthScaleHint')}
         checked={azimuthScaleVisible}
         onChange={setAzimuthScaleVisible}
+      />
+
+      <ToggleRow
+        label={t('settings.lastSalvoFloating')}
+        hint={t('settings.lastSalvoFloatingHint')}
+        checked={lastSalvoFloating}
+        onChange={setLastSalvoFloating}
       />
 
       <div data-anchor-aim-group>

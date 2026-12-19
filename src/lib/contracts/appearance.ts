@@ -71,6 +71,7 @@ interface StoredAppearance {
   flightLeadColor?: unknown;
   azimuthScaleVisible?: unknown;
   anchorAimToLocation?: unknown;
+  lastSalvoFloating?: unknown;
 }
 
 function loadInitial(): {
@@ -83,6 +84,7 @@ function loadInitial(): {
   flightLeadColor: FlightLeadColorId;
   azimuthScaleVisible: boolean;
   anchorAimToLocation: boolean;
+  lastSalvoFloating: boolean;
 } {
   const stored = loadStored<StoredAppearance>(STORAGE_KEY, {});
   return {
@@ -117,6 +119,10 @@ function loadInitial(): {
       typeof stored?.anchorAimToLocation === 'boolean'
         ? stored.anchorAimToLocation
         : false,
+    lastSalvoFloating:
+      typeof stored?.lastSalvoFloating === 'boolean'
+        ? stored.lastSalvoFloating
+        : true,
   };
 }
 
@@ -138,6 +144,8 @@ interface AppearanceState {
   azimuthScaleVisible: boolean;
   /** Celowanie 3D: mapa zakotwiczona i obracana w punkcie lokalizacji użytkownika. */
   anchorAimToLocation: boolean;
+  /** Ostatni ostrzał jako pływające okno/nakładka po lewej stronie mapy (domyślnie włączone). */
+  lastSalvoFloating: boolean;
   setCrosshairColor: (color: CrosshairColorId) => void;
   setRangeRingAlwaysVisible: (visible: boolean) => void;
   setProjectileAnimation: (enabled: boolean) => void;
@@ -147,6 +155,7 @@ interface AppearanceState {
   setFlightLeadColor: (color: FlightLeadColorId) => void;
   setAzimuthScaleVisible: (visible: boolean) => void;
   setAnchorAimToLocation: (enabled: boolean) => void;
+  setLastSalvoFloating: (enabled: boolean) => void;
 }
 
 /**
@@ -169,6 +178,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       flightLeadColor: get().flightLeadColor,
       azimuthScaleVisible: get().azimuthScaleVisible,
       anchorAimToLocation: get().anchorAimToLocation,
+      lastSalvoFloating: get().lastSalvoFloating,
     });
   },
 
@@ -184,6 +194,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       flightLeadColor: get().flightLeadColor,
       azimuthScaleVisible: get().azimuthScaleVisible,
       anchorAimToLocation: get().anchorAimToLocation,
+      lastSalvoFloating: get().lastSalvoFloating,
     });
   },
 
@@ -199,6 +210,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       flightLeadColor: get().flightLeadColor,
       azimuthScaleVisible: get().azimuthScaleVisible,
       anchorAimToLocation: get().anchorAimToLocation,
+      lastSalvoFloating: get().lastSalvoFloating,
     });
   },
 
@@ -214,6 +226,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       flightLeadColor: get().flightLeadColor,
       azimuthScaleVisible: get().azimuthScaleVisible,
       anchorAimToLocation: get().anchorAimToLocation,
+      lastSalvoFloating: get().lastSalvoFloating,
     });
   },
 
@@ -229,6 +242,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       flightLeadColor: get().flightLeadColor,
       azimuthScaleVisible: get().azimuthScaleVisible,
       anchorAimToLocation: get().anchorAimToLocation,
+      lastSalvoFloating: get().lastSalvoFloating,
     });
   },
 
@@ -245,6 +259,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       flightLeadColor: get().flightLeadColor,
       azimuthScaleVisible: get().azimuthScaleVisible,
       anchorAimToLocation: get().anchorAimToLocation,
+      lastSalvoFloating: get().lastSalvoFloating,
     });
   },
 
@@ -261,6 +276,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       flightLeadColor: get().flightLeadColor,
       azimuthScaleVisible: get().azimuthScaleVisible,
       anchorAimToLocation: get().anchorAimToLocation,
+      lastSalvoFloating: get().lastSalvoFloating,
     });
   },
 
@@ -276,6 +292,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       flightLeadColor: get().flightLeadColor,
       azimuthScaleVisible: get().azimuthScaleVisible,
       anchorAimToLocation: get().anchorAimToLocation,
+      lastSalvoFloating: get().lastSalvoFloating,
     });
   },
 
@@ -291,6 +308,23 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       flightLeadColor: get().flightLeadColor,
       azimuthScaleVisible: get().azimuthScaleVisible,
       anchorAimToLocation: get().anchorAimToLocation,
+      lastSalvoFloating: get().lastSalvoFloating,
+    });
+  },
+
+  setLastSalvoFloating: (lastSalvoFloating) => {
+    set({ lastSalvoFloating: Boolean(lastSalvoFloating) });
+    saveStored(STORAGE_KEY, {
+      crosshairColor: get().crosshairColor,
+      rangeRingAlwaysVisible: get().rangeRingAlwaysVisible,
+      projectileAnimation: get().projectileAnimation,
+      dispersionConeVisible: get().dispersionConeVisible,
+      rangeRingDimOutside: get().rangeRingDimOutside,
+      rangeRingDimPercent: get().rangeRingDimPercent,
+      flightLeadColor: get().flightLeadColor,
+      azimuthScaleVisible: get().azimuthScaleVisible,
+      anchorAimToLocation: get().anchorAimToLocation,
+      lastSalvoFloating: get().lastSalvoFloating,
     });
   },
 }));

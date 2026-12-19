@@ -5,6 +5,7 @@ import { useShellStore } from '@/lib/contracts/shell';
 import { BallisticOverlay } from './BallisticOverlay';
 import { BallisticPanel } from './BallisticPanel';
 import { BallisticMapControls } from './BallisticMapControls';
+import { LastSalvoOverlay } from './LastSalvoOverlay';
 
 /** Ikona Ostrzał odzwierciedla trwały tryb Ostrzał (niezależny od szuflady). */
 function useBallisticRailActive(): boolean {
@@ -35,5 +36,6 @@ export const ballisticModule: SalvaModule = {
   onRailSelect: handleBallisticRailSelect,
   Panel: BallisticPanel,
   MapOverlay: BallisticOverlay,
+  Hud: LastSalvoOverlay,
   MapControls: BallisticMapControls,
 };

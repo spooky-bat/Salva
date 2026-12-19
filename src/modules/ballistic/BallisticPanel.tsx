@@ -7,6 +7,8 @@ import {
   selectUplinkCounters,
   useUplinkStore,
 } from '@/lib/contracts/uplink';
+import { useAppearanceStore } from '@/lib/contracts/appearance';
+import { LastSalvoReadout } from './LastSalvoReadout';
 import {
   formatMgrs,
   formatUtm,
@@ -14,10 +16,8 @@ import {
 } from '@/lib/geo/coords';
 import {
   distanceM,
-  formatAzimuth,
   formatDateTime,
   formatDistanceM,
-  formatElevM,
 } from '@/lib/geo/geometry';
 import { confirmActivePick, useMapRuntime } from '@/lib/map/runtime';
 import { startMockLocationPick } from '@/lib/location/mockPick';
@@ -50,6 +50,7 @@ export function BallisticPanel() {
   const setFireSupport = useBallisticStore((s) => s.setFireSupport);
   const fire = useBallisticStore((s) => s.fire);
   const uplinkLog = useUplinkStore((s) => s.log);
+  const lastSalvoFloating = useAppearanceStore((s) => s.lastSalvoFloating);
 
   const resultRef = useRef<HTMLDivElement>(null);
   const uplinkCounters = selectUplinkCounters(uplinkLog);
@@ -249,70 +250,10 @@ export function BallisticPanel() {
         )}
       </div>
 
-      {latest && (
+      {latest && !lastSalvoFloating && (
         <div ref={resultRef}>
           <SectionCard title={t('ballistic.resultTitle')}>
-            <div className="space-y-1.5">
-              <ReadoutRow
-                label={t('ballistic.distance')}
-                value={formatDistanceM(latest.distanceM)}
-              />
-              <ReadoutRow
-                label={t('ballistic.azimuth')}
-                value={formatAzimuth(latest.azimuthDeg)}
-                valueClassName="text-[var(--accent-cyan)]"
-              />
-              <ReadoutRow
-                label={t('ballistic.deltaElev')}
-                value={formatElevM(latest.deltaElevM)}
-              />
-              <ReadoutRow
-                label={t('ballistic.impact')}
-                value={latest.mgrs}
-                valueClassName="text-[var(--status-blocked)]"
-              />
-              <ReadoutRow
-                label={t('grids.wgs84')}
-                value={latest.wgs84}
-              />
-              {latest.impactElevM !== null && (
-                <ReadoutRow
-                  label={t('ballistic.impactElev')}
-                  value={formatElevM(latest.impactElevM)}
-                />
-              )}
-              <ReadoutRow
-                label={t('ballistic.uplinkLabel')}
-                value={t('ballistic.uplinkMock')}
-                valueClassName="text-[var(--text-muted)]"
-              />
-              <ReadoutRow
-                label={t('ballistic.hitCounterLabel')}
-                value={t('ballistic.hitCounterValue', {
-                  confirmed: uplinkCounters.confirmed,
-                  sent: uplinkCounters.sent,
-                })}
-                valueClassName={
-                  uplinkCounters.confirmed > 0
-                    ? 'text-[var(--status-clear)]'
-                    : 'text-[var(--text-muted)]'
-                }
-              />
-              <ReadoutRow
-                label={t('ballistic.hitAcksLabel')}
-                value={String(uplinkCounters.acks)}
-                valueClassName={
-                  uplinkCounters.acks > 0
-                    ? 'text-[var(--status-clear)]'
-                    : 'text-[var(--text-muted)]'
-                }
-              />
-              <ReadoutRow
-                label={t('location.updatedAt')}
-                value={formatDateTime(latest.at)}
-                valueClassName="text-[var(--text-muted)]"
-              />
-            </div>
+            <LastSalvoReadout salvo={latest} counters={uplinkCounters} />
           </SectionCard>
         </div>
       )}
