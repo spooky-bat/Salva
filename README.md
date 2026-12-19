@@ -39,6 +39,17 @@ Wszystkie dane zostają na urządzeniu (localStorage). Brak chmury i synchroniza
 - **Lewy górny róg mapy:** karta współrzędnych (MGRS / UTM / WGS84 + wysokość) i kompas (kliknięcie ustawia północ u góry).
 - **Lewy pasek boczny:** **Ostrzał** (ikona celownika; aktywny tryb podświetlony), **Rejestr trafień** (osobna szuflada z tabelą trafień i potwierdzeń), **Ustawienia**. Moduły „Narzędzia” i „Warstwy GeoJSON” są wyłączone z paska (opis w Ustawienia → Moduły).
 
+## Jak oddać strzał (krok po kroku)
+
+1. **Tryb Ostrzał** jest domyślny po uruchomieniu (celownik i przyciski mapy widać od razu). Jeśli wyszedłeś X-em, kliknij ikonę **Ostrzał** na pasku bocznym lub włącz tryb ponownie.
+2. **Wybierz środek ogniowy** na górze panelu Ostrzał (moździerz / artyleria klasyczna / artyleria rakietowa) — pod przełącznikiem widać jego zasięgi (min / optymalny / maks.).
+3. **Upewnij się, że masz stanowisko:** przycisk **GPS** na dole mapy (zielony = dobra pozycja; pomarańczowy = łączenie/słaba; czerwony = wyłączona/błąd). Gdy nie ma pozycji albo chcesz ją nadpisać, kliknij przycisk **strzałki w dół w linię** obok GPS: przesuń mapę pod celownikiem i kliknij **Zatwierdź** (albo **Anuluj**). To ustawia ręczne stanowisko (mock GPS).
+4. **Wskaż obszar celu:** w panelu Ostrzał „Wskaż cel na mapie” lub przycisk celownika w prawym górnym rogu mapy. Przesuwaj mapę pod celownikiem: celownik **czerwony z „!”** = cel poza zasięgiem (przycisk „Wskaż cel” gaśnie), w zasięgu przycisk ma **ciemną ramkę i ikonę w kolorze ciemnozielonym**. Zatwierdź przyciskiem **Zatwierdź** (na dole, wyśrodkowany na pionowej linii celownika); **Anuluj** obok cofa wskazywanie.
+5. **Sprawdź cel:** na mapie pojawia się zielone koło obszaru celu z rozrzutem rosnącym z odległością; w panelu Ostrzał widać odległość, rozrzut, azymut i współrzędne celu.
+6. **Oddaj strzał:** przycisk **Ostrzał** (rakieta) po prawej stronie, na połowie wysokości ekranu — gdy system jest gotowy, ma **ciemne tło i czerwoną ramkę/ikonę**. Kliknij go.
+7. **Lot pocisku:** przycisk zostaje zablokowany, rakieta **pulsuje**, a po jej lewej stronie (na linii celownika) odlicza **licznik `0,00 s`** (czas zależy od odległości i środka ogniowego). Po uderzeniu (albo od razu, gdy animacja pocisku jest wyłączona w Ustawienia → Ogólne) wynik trafia do panelu Ostrzał / nakładki **„Ostatni ostrzał”** po lewej stronie, do historii salw oraz — jeśli skonfigurowano Wysyłkę — zostaje wysłany do relay, a potwierdzenia odbiorców widać w **„Rejestrze trafień”**.
+8. **Wyjście z trybu:** przycisk **X „Wyjdź z trybu ostrzału”** w prawym górnym rogu mapy. Historia salw i rejestr trafień zostają zapisane lokalnie.
+
 ## Uruchomienie
 
 Wymagania: Node.js + npm.

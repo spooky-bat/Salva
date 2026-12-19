@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.42.1
+Aktualna wersja: 0.42.2
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.42.2] — 2026-12-19 (gałąź `fix/flight-time-distance`)
+
+### Dokumentacja
+- README: dodana sekcja **„Jak oddać strzał (krok po kroku)”** — tryb Ostrzał, wybór środka ogniowego, stanowisko GPS/ręczne, wskazanie i zatwierdzenie obszaru celu (kolory celownika i przycisku „Wskaż cel”), gotowość przycisku „Ostrzał”, licznik lotu, wynik/nakładka „Ostatni ostrzał”, wysyłka/rejestr trafień, wyjście z trybu.
 
 ## [0.42.1] — 2026-12-19 (gałąź `fix/flight-time-distance`)
 
