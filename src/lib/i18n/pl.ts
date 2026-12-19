@@ -261,6 +261,14 @@ export const pl = {
   'settings.aboutText':
     'Salva — mobilny symulator komputera balistycznego. Mapa, siatki MGRS/UTM/WGS84, GPS, obszar celu i losowy ostrzał.',
 
+  'appearance.mapStyle.title': 'Styl renderowania mapy',
+  'appearance.mapStyle.hint':
+    'Zmienia odbarwienie, jasność i kontrast podkładu mapy (OSM) — bez wymiany kafli.',
+  'appearance.mapStyles.dark': 'Ciemny',
+  'appearance.mapStyles.night': 'Nocny',
+  'appearance.mapStyles.contrast': 'Kontrastowy',
+  'appearance.mapStyles.light': 'Jasny',
+
   'appearance.crosshair.title': 'Celownik',
   'appearance.crosshair.previewLabel': 'Podgląd celownika',
   'appearance.crosshair.colorShort': 'Kolor',

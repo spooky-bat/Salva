@@ -5,6 +5,8 @@ import {
   CROSSHAIR_COLOR_ORDER,
   FLIGHT_LEAD_COLOR_HEX,
   FLIGHT_LEAD_COLOR_ORDER,
+  MAP_STYLE_ORDER,
+  MAP_STYLE_PRESETS,
   RANGE_DIM_PERCENT_MAX,
   RANGE_DIM_PERCENT_MIN,
   RANGE_DIM_PERCENT_STEP,
@@ -34,6 +36,8 @@ const FLIGHT_COLOR_KEYS: Record<FlightLeadColorId, MessageKey> = {
  */
 export function AppearanceSettingsCategory() {
   const { t } = useI18n();
+  const mapStyle = useAppearanceStore((s) => s.mapStyle);
+  const setMapStyle = useAppearanceStore((s) => s.setMapStyle);
   const crosshairColor = useAppearanceStore((s) => s.crosshairColor);
   const setCrosshairColor = useAppearanceStore((s) => s.setCrosshairColor);
   const rangeRingDimOutside = useAppearanceStore(
@@ -57,6 +61,76 @@ export function AppearanceSettingsCategory() {
       data-settings-category="appearance"
       className="divide-y divide-[var(--border-subtle)]"
     >
+      {/* Styl renderowania podkładu mapy — kafelki nad wyborem koloru celownika */}
+      <div className="space-y-2.5 pb-3">
+        <div className="text-xs font-medium text-[var(--text-primary)]">
+          {t('appearance.mapStyle.title')}
+        </div>
+        <div
+          role="group"
+          aria-label={t('appearance.mapStyle.title')}
+          className="grid grid-cols-2 gap-2"
+        >
+          {MAP_STYLE_ORDER.map((id) => {
+            const preset = MAP_STYLE_PRESETS[id];
+            const selected = mapStyle === id;
+            const name = t(preset.labelKey);
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setMapStyle(id)}
+                aria-pressed={selected}
+                aria-label={name}
+                title={name}
+                data-map-style={id}
+                className={cn(
+                  'flex min-h-[44px] cursor-pointer flex-col gap-1.5 rounded-[6px] border p-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)]',
+                  selected
+                    ? 'border-[var(--accent-primary)] bg-[var(--surface-hover)]'
+                    : 'border-[var(--border-subtle)] bg-transparent hover:bg-[var(--surface-hover)]'
+                )}
+              >
+                <span
+                  aria-hidden="true"
+                  className="relative block h-12 w-full overflow-hidden rounded-[4px] border border-[var(--border-subtle)]"
+                  style={{ backgroundColor: preset.background }}
+                >
+                  <span
+                    className="absolute inset-0 block"
+                    style={{
+                      opacity: preset.osm.opacity,
+                      backgroundColor: preset.swatch,
+                      filter: `saturate(${1 + preset.osm.saturation}) brightness(${Math.max(0.25, preset.osm.brightnessMax)}) contrast(${1 + preset.osm.contrast}) hue-rotate(${preset.osm.hueRotate}deg)`,
+                    }}
+                  />
+                  <span
+                    className="absolute inset-0 block"
+                    style={{
+                      background:
+                        'linear-gradient(135deg, rgba(255,255,255,0.22) 0%, rgba(0,0,0,0.28) 55%, rgba(255,255,255,0.08) 100%)',
+                    }}
+                  />
+                </span>
+                <span
+                  className={cn(
+                    'font-mono text-[10px] uppercase tracking-[0.04em]',
+                    selected
+                      ? 'text-[var(--text-primary)]'
+                      : 'text-[var(--text-secondary)]'
+                  )}
+                >
+                  {name}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <p className="text-[10px] leading-relaxed text-[var(--text-muted)]">
+          {t('appearance.mapStyle.hint')}
+        </p>
+      </div>
+
       <div className="space-y-2.5 pb-3">
         <div className="text-xs font-medium text-[var(--text-primary)]">
           {t('appearance.crosshair.title')}

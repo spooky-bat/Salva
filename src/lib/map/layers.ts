@@ -4,6 +4,11 @@ import type {
   SourceSpecification,
   StyleSpecification,
 } from 'maplibre-gl';
+import {
+  DEFAULT_MAP_STYLE,
+  getMapStylePreset,
+  type MapStyleId,
+} from './mapStyles';
 
 const OSM_SOURCE: SourceSpecification = {
   type: 'raster',
@@ -51,14 +56,16 @@ const HILLSHADE_LAYER: LayerSpecification = {
 };
 
 /**
- * Bazowy styl: OSM raster + (opcjonalnie) Terrarium DEM + hillshade w ciemnym motywie.
+ * Bazowy styl: OSM raster + (opcjonalnie) Terrarium DEM + hillshade.
  * `performanceMode: true` (tryb oszczędny mapy) pomija źródła DEM i hillshade —
  * żadne kafle Terrarium nie są pobierane.
+ * `mapStyle` wybiera preset renderowania podkładu (parametry raster-* + tło).
  */
 export function buildBaseStyle(
-  options: { performanceMode?: boolean } = {}
+  options: { performanceMode?: boolean; mapStyle?: MapStyleId } = {}
 ): StyleSpecification {
   const performanceMode = Boolean(options.performanceMode);
+  const preset = getMapStylePreset(options.mapStyle ?? DEFAULT_MAP_STYLE);
   return {
     version: 8,
     sources: {
@@ -69,23 +76,60 @@ export function buildBaseStyle(
       {
         id: 'background-fallback',
         type: 'background',
-        paint: { 'background-color': '#0a0a0a' },
+        paint: { 'background-color': preset.background },
       },
       {
         id: 'osm-tiles',
         type: 'raster',
         source: 'osm',
         paint: {
-          'raster-opacity': 0.85,
-          'raster-saturation': -0.9,
-          'raster-brightness-min': 0.04,
-          'raster-brightness-max': 0.34,
-          'raster-contrast': 0.3,
+          'raster-opacity': preset.osm.opacity,
+          'raster-saturation': preset.osm.saturation,
+          'raster-brightness-min': preset.osm.brightnessMin,
+          'raster-brightness-max': preset.osm.brightnessMax,
+          'raster-contrast': preset.osm.contrast,
+          'raster-hue-rotate': preset.osm.hueRotate,
         },
       },
       ...(performanceMode ? [] : [HILLSHADE_LAYER]),
     ],
   };
+}
+
+/** Nakłada preset renderowania mapy na istniejącą mapę (na żywo, bez przeładowania stylu). */
+export function applyMapStyle(map: MapLibreMap, styleId: MapStyleId): void {
+  const preset = getMapStylePreset(styleId);
+  try {
+    map.setPaintProperty(
+      'background-fallback',
+      'background-color',
+      preset.background
+    );
+    map.setPaintProperty('osm-tiles', 'raster-opacity', preset.osm.opacity);
+    map.setPaintProperty(
+      'osm-tiles',
+      'raster-saturation',
+      preset.osm.saturation
+    );
+    map.setPaintProperty(
+      'osm-tiles',
+      'raster-brightness-min',
+      preset.osm.brightnessMin
+    );
+    map.setPaintProperty(
+      'osm-tiles',
+      'raster-brightness-max',
+      preset.osm.brightnessMax
+    );
+    map.setPaintProperty('osm-tiles', 'raster-contrast', preset.osm.contrast);
+    map.setPaintProperty(
+      'osm-tiles',
+      'raster-hue-rotate',
+      preset.osm.hueRotate
+    );
+  } catch {
+    // Styl mógł się jeszcze ładować / mapa została usunięta — ignorujemy.
+  }
 }
 
 /**

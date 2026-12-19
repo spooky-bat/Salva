@@ -5,7 +5,7 @@ import { useI18n } from '@/lib/i18n';
 import { useLocationStore } from '@/lib/contracts/location';
 import { useAppearanceStore } from '@/lib/contracts/appearance';
 import { openContextMenu } from '@/lib/contracts/contextMenu';
-import { applyDemStyle, buildBaseStyle } from '@/lib/map/layers';
+import { applyDemStyle, applyMapStyle, buildBaseStyle } from '@/lib/map/layers';
 import { queryElevationAt, setMapAnchor } from '@/lib/map/api';
 import {
   getActivePickHandler,
@@ -27,6 +27,7 @@ export function MapStage() {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const mapPerformanceMode = useAppearanceStore((s) => s.mapPerformanceMode);
+  const mapStyle = useAppearanceStore((s) => s.mapStyle);
   const mapReady = useMapRuntime((s) => s.ready);
   /** Widok 3D = teren włączony (siatki układają się po rzeźbie); 2D = płaska mapa. */
   const [terrainOn, setTerrainOn] = useState(
@@ -56,7 +57,8 @@ export function MapStage() {
       `${window.location.origin}/maplibre-gl-worker.mjs`
     );
 
-    const performanceMode = useAppearanceStore.getState().mapPerformanceMode;
+    const { mapPerformanceMode: performanceMode, mapStyle: initialMapStyle } =
+      useAppearanceStore.getState();
     const map = new maplibregl.Map({
       container,
       center: INITIAL_CENTER,
@@ -70,7 +72,7 @@ export function MapStage() {
       // Tryb oszczędny: ograniczamy rozdzielczość renderowania (WebView / słabe urządzenia).
       pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5),
       attributionControl: false,
-      style: buildBaseStyle({ performanceMode }),
+      style: buildBaseStyle({ performanceMode, mapStyle: initialMapStyle }),
     });
     mapRef.current = map;
     map.touchZoomRotate.enableRotation();
@@ -153,6 +155,13 @@ export function MapStage() {
       map.remove();
     };
   }, []);
+
+  // Zmiana stylu renderowania podkładu mapy (Ustawienia → Wygląd) — na żywo.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady) return;
+    applyMapStyle(map, mapStyle);
+  }, [mapStyle, mapReady]);
 
   // Przełączanie trybu oszczędnego mapy na żywo (bez restartu mapy):
   // włączony → 2D bez terenu, DEM i hillshade (zero pobierania Terrarium), bez pitchu;

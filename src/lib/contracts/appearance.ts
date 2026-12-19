@@ -1,5 +1,16 @@
 import { create } from 'zustand';
 import { loadStored, saveStored } from '@/lib/persist';
+import {
+  DEFAULT_MAP_STYLE,
+  isMapStyleId,
+  type MapStyleId,
+} from '@/lib/map/mapStyles';
+
+export type { MapStyleId } from '@/lib/map/mapStyles';
+export {
+  MAP_STYLE_ORDER,
+  MAP_STYLE_PRESETS,
+} from '@/lib/map/mapStyles';
 
 /** Kolory celownika do wyboru; czerwień jest zarezerwowana dla blokady celu. */
 export type CrosshairColorId = 'black' | 'green' | 'white';
@@ -74,6 +85,7 @@ interface StoredAppearance {
   lastSalvoFloating?: unknown;
   showSplash?: unknown;
   mapPerformanceMode?: unknown;
+  mapStyle?: unknown;
 }
 
 function loadInitial(): {
@@ -89,6 +101,7 @@ function loadInitial(): {
   lastSalvoFloating: boolean;
   showSplash: boolean;
   mapPerformanceMode: boolean;
+  mapStyle: MapStyleId;
 } {
   const stored = loadStored<StoredAppearance>(STORAGE_KEY, {});
   return {
@@ -133,6 +146,9 @@ function loadInitial(): {
       typeof stored?.mapPerformanceMode === 'boolean'
         ? stored.mapPerformanceMode
         : false,
+    mapStyle: isMapStyleId(stored?.mapStyle)
+      ? stored.mapStyle
+      : DEFAULT_MAP_STYLE,
   };
 }
 
@@ -160,6 +176,8 @@ interface AppearanceState {
   showSplash: boolean;
   /** Tryb oszczędny mapy (2D): bez terenu 3D, hillshade i DEM, ograniczony pixelRatio (domyślnie wyłączony). */
   mapPerformanceMode: boolean;
+  /** Styl renderowania podkładu mapy (parametry rastera OSM; domyślnie „dark”). */
+  mapStyle: MapStyleId;
   setCrosshairColor: (color: CrosshairColorId) => void;
   setRangeRingAlwaysVisible: (visible: boolean) => void;
   setProjectileAnimation: (enabled: boolean) => void;
@@ -172,6 +190,7 @@ interface AppearanceState {
   setLastSalvoFloating: (enabled: boolean) => void;
   setShowSplash: (enabled: boolean) => void;
   setMapPerformanceMode: (enabled: boolean) => void;
+  setMapStyle: (style: MapStyleId) => void;
 }
 
 /**
@@ -197,6 +216,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       lastSalvoFloating: get().lastSalvoFloating,
       showSplash: get().showSplash,
       mapPerformanceMode: get().mapPerformanceMode,
+      mapStyle: get().mapStyle,
     });
   },
 
@@ -215,6 +235,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       lastSalvoFloating: get().lastSalvoFloating,
       showSplash: get().showSplash,
       mapPerformanceMode: get().mapPerformanceMode,
+      mapStyle: get().mapStyle,
     });
   },
 
@@ -233,6 +254,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       lastSalvoFloating: get().lastSalvoFloating,
       showSplash: get().showSplash,
       mapPerformanceMode: get().mapPerformanceMode,
+      mapStyle: get().mapStyle,
     });
   },
 
@@ -251,6 +273,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       lastSalvoFloating: get().lastSalvoFloating,
       showSplash: get().showSplash,
       mapPerformanceMode: get().mapPerformanceMode,
+      mapStyle: get().mapStyle,
     });
   },
 
@@ -269,6 +292,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       lastSalvoFloating: get().lastSalvoFloating,
       showSplash: get().showSplash,
       mapPerformanceMode: get().mapPerformanceMode,
+      mapStyle: get().mapStyle,
     });
   },
 
@@ -288,6 +312,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       lastSalvoFloating: get().lastSalvoFloating,
       showSplash: get().showSplash,
       mapPerformanceMode: get().mapPerformanceMode,
+      mapStyle: get().mapStyle,
     });
   },
 
@@ -307,6 +332,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       lastSalvoFloating: get().lastSalvoFloating,
       showSplash: get().showSplash,
       mapPerformanceMode: get().mapPerformanceMode,
+      mapStyle: get().mapStyle,
     });
   },
 
@@ -325,6 +351,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       lastSalvoFloating: get().lastSalvoFloating,
       showSplash: get().showSplash,
       mapPerformanceMode: get().mapPerformanceMode,
+      mapStyle: get().mapStyle,
     });
   },
 
@@ -343,6 +370,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       lastSalvoFloating: get().lastSalvoFloating,
       showSplash: get().showSplash,
       mapPerformanceMode: get().mapPerformanceMode,
+      mapStyle: get().mapStyle,
     });
   },
 
@@ -361,6 +389,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       lastSalvoFloating: get().lastSalvoFloating,
       showSplash: get().showSplash,
       mapPerformanceMode: get().mapPerformanceMode,
+      mapStyle: get().mapStyle,
     });
   },
 
@@ -379,6 +408,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       lastSalvoFloating: get().lastSalvoFloating,
       showSplash: get().showSplash,
       mapPerformanceMode: get().mapPerformanceMode,
+      mapStyle: get().mapStyle,
     });
   },
 
@@ -397,6 +427,27 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       lastSalvoFloating: get().lastSalvoFloating,
       showSplash: get().showSplash,
       mapPerformanceMode: get().mapPerformanceMode,
+      mapStyle: get().mapStyle,
+    });
+  },
+
+  setMapStyle: (mapStyle) => {
+    if (!isMapStyleId(mapStyle)) return;
+    set({ mapStyle });
+    saveStored(STORAGE_KEY, {
+      crosshairColor: get().crosshairColor,
+      rangeRingAlwaysVisible: get().rangeRingAlwaysVisible,
+      projectileAnimation: get().projectileAnimation,
+      dispersionConeVisible: get().dispersionConeVisible,
+      rangeRingDimOutside: get().rangeRingDimOutside,
+      rangeRingDimPercent: get().rangeRingDimPercent,
+      flightLeadColor: get().flightLeadColor,
+      azimuthScaleVisible: get().azimuthScaleVisible,
+      anchorAimToLocation: get().anchorAimToLocation,
+      lastSalvoFloating: get().lastSalvoFloating,
+      showSplash: get().showSplash,
+      mapPerformanceMode: get().mapPerformanceMode,
+      mapStyle: get().mapStyle,
     });
   },
 }));
