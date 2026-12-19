@@ -7,6 +7,7 @@ import {
 } from '@/lib/geo/geometry';
 import { projectLngLat } from '@/lib/map/api';
 import { useMapRuntime } from '@/lib/map/runtime';
+import { useAppearanceStore } from '@/lib/contracts/appearance';
 import { useBallisticStore } from './store';
 
 /** Liczba próbek toru (parabola i podstawa zasłony). */
@@ -32,6 +33,9 @@ function clamp(value: number, min: number, max: number): number {
 export function FlightArcOverlay() {
   const ready = useMapRuntime((s) => s.ready);
   const flight = useBallisticStore((s) => s.flight);
+  const mapStyle = useAppearanceStore((s) => s.mapStyle);
+  // Na jasnej mapie parabola i pocisk są czarne (czarna linia w powietrzu).
+  const lightMap = mapStyle === 'light';
 
   const sheetRef = useRef<SVGPolygonElement>(null);
   const trailRef = useRef<SVGPathElement>(null);
@@ -169,9 +173,19 @@ export function FlightArcOverlay() {
     >
       <defs>
         <linearGradient id="salva-arc-sheet" x1="0" y1="1" x2="0" y2="0">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.18" />
-          <stop offset="55%" stopColor="#cfe8ff" stopOpacity="0.09" />
-          <stop offset="100%" stopColor="#cfe8ff" stopOpacity="0.03" />
+          {lightMap ? (
+            <>
+              <stop offset="0%" stopColor="#000000" stopOpacity="0.16" />
+              <stop offset="55%" stopColor="#000000" stopOpacity="0.08" />
+              <stop offset="100%" stopColor="#000000" stopOpacity="0.03" />
+            </>
+          ) : (
+            <>
+              <stop offset="0%" stopColor="#ffffff" stopOpacity="0.18" />
+              <stop offset="55%" stopColor="#cfe8ff" stopOpacity="0.09" />
+              <stop offset="100%" stopColor="#cfe8ff" stopOpacity="0.03" />
+            </>
+          )}
         </linearGradient>
       </defs>
 
@@ -181,7 +195,7 @@ export function FlightArcOverlay() {
         data-flight-arc-sheet
         points=""
         fill="url(#salva-arc-sheet)"
-        stroke="rgba(255,255,255,0.28)"
+        stroke={lightMap ? 'rgba(0,0,0,0.28)' : 'rgba(255,255,255,0.28)'}
         strokeWidth={1}
         strokeLinejoin="round"
       />
@@ -192,7 +206,7 @@ export function FlightArcOverlay() {
         data-flight-arc-trail
         d=""
         fill="none"
-        stroke="#ededed"
+        stroke={lightMap ? '#000000' : '#ededed'}
         strokeOpacity={0.85}
         strokeWidth={1.6}
         strokeDasharray="5 4"
@@ -206,7 +220,7 @@ export function FlightArcOverlay() {
         data-flight-arc-lead
         d=""
         fill="none"
-        stroke="#ffffff"
+        stroke={lightMap ? '#000000' : '#ffffff'}
         strokeWidth={3.2}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -218,7 +232,7 @@ export function FlightArcOverlay() {
         cx="0"
         cy="0"
         r={11}
-        fill="#ffffff"
+        fill={lightMap ? '#000000' : '#ffffff'}
         fillOpacity={0.16}
         opacity={0}
       />
@@ -228,8 +242,8 @@ export function FlightArcOverlay() {
         cx="0"
         cy="0"
         r={4}
-        fill="#ffffff"
-        stroke="#0a0a0a"
+        fill={lightMap ? '#000000' : '#ffffff'}
+        stroke={lightMap ? '#ffffff' : '#0a0a0a'}
         strokeWidth={1.2}
         opacity={0}
       />

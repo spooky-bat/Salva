@@ -241,7 +241,12 @@ export function BallisticOverlay() {
     (s) => s.rangeRingDimPercent
   );
   const flightLeadColor = useAppearanceStore((s) => s.flightLeadColor);
-  const flightLeadHex = FLIGHT_LEAD_COLOR_HEX[flightLeadColor] ?? '#666666';
+  const mapStyle = useAppearanceStore((s) => s.mapStyle);
+  const lightMap = mapStyle === 'light';
+  // Na jasnej mapie lot pocisku rysujemy na czarno (czarna linia w powietrzu).
+  const flightLeadHex = lightMap
+    ? '#000000'
+    : FLIGHT_LEAD_COLOR_HEX[flightLeadColor] ?? '#666666';
 
   // Tryb Ostrzał = trwałe wskazywanie środkiem widoku (celownik od razu).
   // Wyjście z trybu usuwa handler i rysunek ostatniej salwy.
@@ -475,7 +480,8 @@ export function BallisticOverlay() {
   ]);
 
   // Kolor płaskiej linii wiodącej i przerywanego śladu w locie
-  // (Ustawienia → Wygląd).
+  // (Ustawienia → Wygląd); na jasnej mapie zawsze czarny dla kontrastu.
+  // Pełna linia strzału po uderzeniu też jest czarna na jasnej mapie.
   useEffect(() => {
     if (!ready) return;
     for (const layerId of [
@@ -484,7 +490,12 @@ export function BallisticOverlay() {
     ]) {
       setLayerPaintProperty(layerId, 'line-color', flightLeadHex);
     }
-  }, [ready, flightLeadHex]);
+    setLayerPaintProperty(
+      'salva-ballistic-shot-line',
+      'line-color',
+      lightMap ? '#000000' : '#ffffff'
+    );
+  }, [ready, flightLeadHex, lightMap]);
 
   // Wyłączenie animacji w trakcie lotu kończy go natychmiast (trafienie + wynik).
   useEffect(() => {

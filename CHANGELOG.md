@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.43.1
+Aktualna wersja: 0.44.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.44.0] — 2026-12-19 (gałąź `fix/flight-time-distance`)
+
+### Dodano
+- **Czarny styl lotu pocisku na jasnej mapie** (automatycznie, gdy `mapStyle === 'light'`): płaska linia wiodąca i przerywany ślad w locie (`salva-ballistic-flight-lead` / `-trail`) są czarne (`#000000`) zamiast koloru z Wyglądu, parabola lotu (`FlightArcOverlay`: ślad, odcinek wiodący, zasłona, pocisk z białą obwódką) również czarna — „czarna linia w powietrzu”; pełna linia strzału po uderzeniu (`salva-ballistic-shot-line`) na jasnej mapie też jest czarna. Na ciemnej mapie bez zmian (kolor z Ustawień → Wygląd, biała linia po uderzeniu).
 
 ## [0.43.1] — 2026-12-19 (gałąź `fix/flight-time-distance`)
 
