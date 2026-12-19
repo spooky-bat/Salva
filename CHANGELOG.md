@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.40.4
+Aktualna wersja: 0.40.5
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.40.5] — 2026-12-19 (gałąź `main`)
+
+### Zmieniono
+- **Przycisk „Ostrzał” świeci blado czerwono, gdy system jest gotowy do strzału** (`canFire`: wybrany obszar celu, stanowisko GPS/mock i cel w zasięgu): ramka `#f87171`, tło `rgba(248,113,113,0.22)`, jaśniejsza ikona `#fecaca`, poświata `0 0 16px rgba(248,113,113,0.65)`, hover mocniejszy. Gdy warunki nie są spełnione — przycisk pozostaje wyłączony i przygaszony (bez poświaty). Dodany atrybut `data-fire-ready`.
 
 ## [0.40.4] — 2026-12-19 (gałąź `main`)
 
