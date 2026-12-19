@@ -14,10 +14,11 @@ Krótki opis „kto, co, gdzie wysyła i co dostaje z powrotem”. Szczegóły t
                          │  https://salvahit.bieda.it            │
                          │  - odbiera trafienie przez HTTP GET   │
                          │  - sprawdza, kto czeka na opID        │
-                         │  - wysyła hit przez WebSocket         │
+                         │  - wysyła hit (z hitId) przez WS      │
+                         │  - przyjmuje ack i pozycje odbiornika │
                          └──────────────────────────────────────┘
                                           │
-                                          │ 2. WebSocket: { type: "hit", ... }
+                                          │ 2. WebSocket: { type: "hit", hitId, ... }
                                           ▼
                                   Odbiornik dostaje alarm
 ```
@@ -56,7 +57,7 @@ Gdzie to się ustawia: **Salva → Ustawienia → Wysyłka** (endpoint, `opID`, 
 
 Co Salva dostaje z powrotem (i pokazuje w dzienniku wysyłek):
 
-- `{"status":"ok","delivered":1}` — trafienie zostało przekazane do 1 odbiornika („Wysłano (delivered: 1)”),
+- `{"status":"ok","delivered":1,"hitId":"hit-..."}` — trafienie zostało przekazane do 1 odbiornika („Wysłano (delivered: 1)”), a `hitId` to identyfikator trafienia, który odbiornik potwierdza,
 - `{"status":"ignored","reason":"brak aktywnej operacji dla tego opID"}` — nikt nie czekał na ten `opID`, trafienie przepadło (serwer nie kolejkuje!),
 - błąd HTTP/sieci — „Błąd wysyłki”.
 
@@ -66,25 +67,30 @@ Co Salva dostaje z powrotem (i pokazuje w dzienniku wysyłek):
 
 1. Odbiera GET z Salvy i sprawdza dane (`opID`, `id`, `lat`, `lon`, `hit_radius`, `time`).
 2. Sprawdza, czy istnieje **aktywna operacja** o tym `opID` — czyli czy odbiornik połączył się przez WebSocket i zarejestrował ten `opID` (i nie wygasł mu czas).
-3. Jeśli tak: wysyła komunikat `hit` do **wszystkich odbiorników zarejestrowanych na ten `opID`** i odpowiada Salva `{status:"ok", delivered:N}`.
+3. Jeśli tak: nadaje trafieniu unikalny `hitId`, zapisuje je w operacji (ostatnie 200) i wysyła komunikat `hit` do **wszystkich odbiorników zarejestrowanych na ten `opID`**; odpowiada Salva `{status:"ok", delivered:N, hitId}`.
 4. Jeśli nie: odpowiada Salva `{status:"ignored"}` i nic nie wysyła (trafienie nie jest zapisywane na później).
+5. Przyjmuje od odbiorników `ack` (potwierdzenie alarmu) i `receiver_location` (pozycję odbiornika) i rozsyła je do wszystkich odbiorników tej operacji.
 
 ---
 
 ## 3. Co robi odbiornik i co dostaje
 
-### Co odbiornik wysyła do serwera (teraz)
+### Co odbiornik wysyła do serwera
 
 Odbiornik łączy się przez WebSocket: `wss://salvahit.bieda.it` i wysyła:
 
 ```json
-{ "type": "register", "opID": "salva-demo" }
+{ "type": "register", "opID": "salva-demo", "id": "receiver-1", "label": "Tablet obserwatora" }
 ```
+
+- `opID` — wymagane,
+- `id` — identyfikator urządzenia odbiornika (małe litery, myślniki, np. `receiver-1`),
+- `label` — czytelna nazwa (np. „Tablet obserwatora”).
 
 Serwer odpowiada:
 
 ```json
-{ "type": "registered", "opID": "salva-demo" }
+{ "type": "registered", "opID": "salva-demo", "id": "receiver-1", "label": "Tablet obserwatora" }
 ```
 
 Potem odbiornik co **25 sekund** wysyła „jestem tu”:
@@ -99,7 +105,7 @@ Serwer odpowiada:
 { "type": "pong", "opID": "salva-demo", "refreshed": 1 }
 ```
 
-Heartbeat utrzymuje operację przy życiu — bez niego (i bez trafień) operacja wygasa po **120 sekundach**. Gdy wygaśnie, serwer wysyła odbiornikowi:
+Heartbeat utrzymuje operację przy życiu — bez niego (i bez trafień/potwierdzeń) operacja wygasa po **120 sekundach**. Gdy wygaśnie, serwer wysyła odbiornikowi:
 
 ```json
 { "type": "operation_expired", "opID": "salva-demo" }
@@ -114,6 +120,7 @@ Gdy Salva zgłosi trafienie na ten `opID`, odbiornik dostaje:
 ```json
 {
   "type": "hit",
+  "hitId": "hit-mfx1a2b3-x9y8z7",
   "opID": "salva-demo",
   "id": "salva-trafienie",
   "lat": 52.23493,
@@ -125,10 +132,62 @@ Gdy Salva zgłosi trafienie na ten `opID`, odbiornik dostaje:
 }
 ```
 
+- `hitId` — unikalny identyfikator tego trafienia (potrzebny do potwierdzenia),
 - `lat`, `lon` — gdzie uderzył pocisk (WGS84, stopnie dziesiętne),
 - `hit_radius` — promień obszaru trafienia w metrach (do narysowania okręgu),
 - `id` — identyfikator zgłoszenia z Salvy (`salva-trafienie`),
 - `timestamp` — czas z Salvy (ISO 8601), `receivedAt` — czas przyjęcia przez serwer.
+
+### Potwierdzenie alarmu (`ack`)
+
+Odbiornik, który dostał alarm, wysyła potwierdzenie:
+
+```json
+{ "type": "ack", "opID": "salva-demo", "hitId": "hit-mfx1a2b3-x9y8z7", "status": "confirmed" }
+```
+
+(`id`/`label` można pominąć — serwer weźmie je z `register`; można też podać jawnie.)
+
+Serwer odpowiada potwierdzającemu:
+
+```json
+{ "type": "ack_ok", "opID": "salva-demo", "hitId": "hit-mfx1a2b3-x9y8z7", "id": "receiver-1",
+  "status": "confirmed", "timestamp": "2026-12-19T00:03:45.000Z" }
+```
+
+i informuje **wszystkie** odbiorniki tej operacji:
+
+```json
+{ "type": "hit_ack", "opID": "salva-demo", "hitId": "hit-mfx1a2b3-x9y8z7", "id": "receiver-1",
+  "label": "Tablet obserwatora", "status": "confirmed",
+  "timestamp": "2026-12-19T00:03:45.000Z", "ackCount": 1 }
+```
+
+- `ackCount` = ile urządzeń potwierdziło dane trafienie.
+- Nieznany `hitId` lub brak rejestracji → `{"type":"error","code":"unknown_hit"|"not_registered","reason":"..."}`.
+- `ack` również podtrzymuje życie operacji.
+
+### Pozycja odbiornika (`receiver_location`)
+
+Odbiornik może zgłosić, gdzie jest (np. co 10–30 s albo przy zmianie):
+
+```json
+{ "type": "receiver_location", "opID": "salva-demo", "id": "receiver-1",
+  "label": "Tablet obserwatora", "lat": 52.2297, "lon": 21.0122,
+  "accuracy_m": 12.5, "time": 1766102620 }
+```
+
+- `id` wymagane (musi być zarejestrowane na `opID`), `lat`/`lon` wymagane, `accuracy_m` i `time` opcjonalne.
+- Serwer zapisuje pozycję i rozsyła ją do wszystkich odbiorników tej operacji:
+
+```json
+{ "type": "receiver_location", "opID": "salva-demo", "id": "receiver-1",
+  "label": "Tablet obserwatora", "lat": 52.2297, "lon": 21.0122,
+  "accuracy_m": 12.5, "timestamp": "2026-12-19T00:03:50.000Z",
+  "receivedAt": "2026-12-19T00:03:50.120Z" }
+```
+
+- Błędne dane (np. `lat` poza zakresem) → `{"type":"error","code":"invalid_location","reason":"..."}`.
 
 Po rozłączeniu odbiornik powinien połączyć się ponownie (np. po 3 s) i jeszcze raz wysłać `register` — inaczej nie dostanie kolejnych trafień.
 
@@ -138,23 +197,25 @@ Po rozłączeniu odbiornik powinien połączyć się ponownie (np. po 3 s) i jes
 
 | Sytuacja | Co się dzieje |
 |---|---|
-| Salva strzela, odbiornik jest połączony i zarejestrowany na `opID` | Odbiornik dostaje `hit`, Salva widzi `ok, delivered: 1` |
+| Salva strzela, odbiornik jest połączony i zarejestrowany na `opID` | Odbiornik dostaje `hit` z `hitId`, Salva widzi `ok, delivered: 1` |
+| Odbiornik potwierdza alarm | Dostaje `ack_ok`, wszyscy odbiorcy operacji dostają `hit_ack` z `ackCount` |
 | Salva strzela, ale nikt nie jest zarejestrowany na `opID` | Serwer zwraca `ignored`, trafienie przepada |
 | Odbiornik rozłączył się na chwilę | Po ponownym połączeniu wysyła `register`; trafienia z czasu rozłączenia przepadają |
 | Odbiornik nie wysyła heartbeatu przez 120 s | Operacja wygasa (`operation_expired`), trzeba ponownie `register` |
 | Salva wyłączyła animację pocisku | Trafienie wysyłane jest od razu po strzale |
+| Restart serwera | Rejestr operacji, trafień, potwierdzeń i pozycji jest w RAM — przepada, odbiorniki rejestrują się od nowa |
 
 ---
 
-## 5. Co jest planowane (jeszcze nie działa)
+## 5. Od czego zacząć w aplikacji odbiornika
 
-To rozszerzenia protokołu, które dopiszemy później — dziś serwer ich nie obsługuje:
+1. Formularz: adres WebSocket (`wss://salvahit.bieda.it`), `opID`, `receiverId`, `label`.
+2. Połącz, wyślij `register`, co 25 s `heartbeat`; po reconnect — znowu `register`; po `operation_expired` — znowu `register`.
+3. Po `hit`: pokaż alarm (lat/lon/hit_radius/hitId) i przycisk **Potwierdź** → wyślij `ack` z `hitId`.
+4. Obsłuż `ack_ok` / `hit_ack` (np. status „potwierdzone przez receiver-1”) i `error`.
+5. Opcjonalnie: wysyłaj `receiver_location` ze swoją pozycją, żeby inni widzieli, gdzie jesteś.
 
-- **potwierdzanie alarmu**: odbiornik ma potwierdzić odbiór trafienia (`ack` z `hitId` i identyfikatorem urządzenia); serwer będzie pilnował, kto potwierdził,
-- **identyfikacja urządzenia odbiornika**: `receiverId` + `label` w `register`, żeby było wiadomo, które urządzenie dostało alarm,
-- **raportowanie pozycji odbiornika**: odbiornik będzie mógł wysyłać swoją lokalizację, żeby było wiadomo, gdzie są użytkownicy.
-
-Na dziś odbiornik wysyła wyłącznie `register` i `heartbeat` z `opID`.
+Wzorzec w kodzie: `test-client/index.html` (pełna implementacja w jednym pliku).
 
 ---
 
@@ -163,7 +224,7 @@ Na dziś odbiornik wysyła wyłącznie `register` i `heartbeat` z `opID`.
 ```bash
 curl "https://salvahit.bieda.it/salva-hit?opID=salva-demo&id=salva-trafienie&lat=52.2297&lon=21.0122&hit_radius=120&time=$(date +%s)"
 # brak odbiornika: {"status":"ignored","reason":"brak aktywnej operacji dla tego opID"}
-# z odbiornikiem:  {"status":"ok","delivered":1}
+# z odbiornikiem:  {"status":"ok","delivered":1,"hitId":"hit-..."}
 ```
 
-Odbiornik można sprawdzić w `test-client/index.html`: wpisz `wss://salvahit.bieda.it`, `opID` np. `salva-demo`, kliknij **Połącz i zarejestruj**, a potem **Wyślij testowe trafienie**.
+Odbiornik można sprawdzić w `test-client/index.html`: wpisz `wss://salvahit.bieda.it`, `opID` np. `salva-demo`, `id` np. `receiver-1`, kliknij **Połącz i zarejestruj**, a potem **Wyślij testowe trafienie**, **Potwierdź** i **Wyślij moją pozycję**.

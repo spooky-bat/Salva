@@ -6,28 +6,21 @@
 <title>Salva Hit Relay — strona testowa</title>
 <!--
   Strona testowa odbiornika (jeden plik, bez instalacji).
-  Otwórz w przeglądarce, wpisz adres WebSocket serwera i opID, połącz się,
-  a następnie wyślij testowe trafienie (albo zrób strzał w Salva).
+  Łączy się z Salva Hit Relay przez WebSocket, rejestruje opID, odbiera trafienia,
+  pozwala potwierdzić alarm (ack), wysłać pozycję odbiornika i zasymulować trafienie.
 -->
 <style>
   :root {
-    --tlo: #0f1620;
-    --panel: #17202c;
-    --panel-2: #1e2937;
-    --ramka: #2b3a4d;
-    --tekst: #e6edf5;
-    --tekst-slaby: #9fb0c4;
-    --akcent: #3ea6ff;
-    --ok: #35c48d;
-    --blad: #ff6b6b;
-    --ostrzezenie: #f0b429;
+    --tlo: #0f1620; --panel: #17202c; --panel-2: #1e2937; --ramka: #2b3a4d;
+    --tekst: #e6edf5; --tekst-slaby: #9fb0c4; --akcent: #3ea6ff;
+    --ok: #35c48d; --blad: #ff6b6b; --ostrzezenie: #f0b429;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0; padding: 24px; background: var(--tlo); color: var(--tekst);
     font: 15px/1.5 "Segoe UI", Roboto, Arial, sans-serif;
   }
-  header, main { max-width: 1000px; margin: 0 auto; }
+  header, main { max-width: 1100px; margin: 0 auto; }
   header { margin-bottom: 20px; }
   h1 { margin: 0 0 4px; font-size: 22px; font-weight: 600; }
   header p { margin: 0; color: var(--tekst-slaby); font-size: 14px; }
@@ -79,6 +72,7 @@
   .wpis.ok { color: var(--ok); }
   .wpis.blad { color: var(--blad); }
   .wpis.ostrzezenie { color: var(--ostrzezenie); }
+  td button { padding: 4px 8px; font-size: 12px; }
 </style>
 </head>
 <body>
@@ -99,6 +93,14 @@
         <label for="opId">Operation ID (opID)</label>
         <input id="opId" type="text" value="salva-demo" spellcheck="false" autocomplete="off">
       </div>
+      <div>
+        <label for="receiverId">Identyfikator odbiornika (id, opcjonalny)</label>
+        <input id="receiverId" type="text" value="receiver-1" spellcheck="false" autocomplete="off">
+      </div>
+      <div>
+        <label for="receiverLabel">Nazwa odbiornika (label, opcjonalna)</label>
+        <input id="receiverLabel" type="text" value="Tablet obserwatora" spellcheck="false" autocomplete="off">
+      </div>
     </div>
     <div class="rzad">
       <button id="connectBtn" class="glowny" type="button">Połącz i zarejestruj</button>
@@ -109,9 +111,30 @@
   </section>
 
   <section class="panel">
+    <h2>Moja pozycja (receiver_location)</h2>
+    <div class="siatka">
+      <div><label for="locLat">lat</label><input id="locLat" type="number" step="0.000001" value="52.2297"></div>
+      <div><label for="locLon">lon</label><input id="locLon" type="number" step="0.000001" value="21.0122"></div>
+      <div><label for="locAcc">accuracy_m</label><input id="locAcc" type="number" step="0.1" value="10"></div>
+    </div>
+    <div class="rzad">
+      <button id="sendLocBtn" type="button" disabled>Wyślij moją pozycję</button>
+    </div>
+    <p class="hint">Pozycja jest rozsyłana do wszystkich odbiorników tej operacji jako <code>receiver_location</code>.</p>
+    <table>
+      <thead>
+        <tr><th>id</th><th>label</th><th>lat</th><th>lon</th><th>accuracy_m</th><th>timestamp</th></tr>
+      </thead>
+      <tbody id="receiversBody">
+        <tr><td colspan="6" class="pusta">Brak zgłoszonych pozycji odbiorników.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel">
     <h2>Symuluj trafienie (GET /salva-hit)</h2>
     <div class="siatka">
-      <div><label for="hitId">id (tracker)</label><input id="hitId" type="text" value="salva-trafienie" spellcheck="false"></div>
+      <div><label for="hitId">id (zgłoszenie)</label><input id="hitId" type="text" value="salva-trafienie" spellcheck="false"></div>
       <div><label for="hitLat">lat</label><input id="hitLat" type="number" step="0.000001" value="52.2297"></div>
       <div><label for="hitLon">lon</label><input id="hitLon" type="number" step="0.000001" value="21.0122"></div>
       <div><label for="hitRadius">hit_radius (m)</label><input id="hitRadius" type="number" step="0.1" value="120"></div>
@@ -134,11 +157,12 @@
           <th>lat</th>
           <th>lon</th>
           <th>hit_radius</th>
-          <th>timestamp</th>
+          <th>hitId</th>
+          <th>Potwierdzenie</th>
         </tr>
       </thead>
       <tbody id="hitsBody">
-        <tr><td colspan="7" class="pusta">Brak trafień — połącz się i wyślij testowe trafienie.</td></tr>
+        <tr><td colspan="8" class="pusta">Brak trafień — połącz się i wyślij testowe trafienie.</td></tr>
       </tbody>
     </table>
   </section>
@@ -154,11 +178,15 @@
   const $ = (id) => document.getElementById(id);
   const wsUrlInput = $('wsUrl');
   const opIdInput = $('opId');
+  const receiverIdInput = $('receiverId');
+  const receiverLabelInput = $('receiverLabel');
   const statusEl = $('status');
   const connectBtn = $('connectBtn');
   const disconnectBtn = $('disconnectBtn');
+  const sendLocBtn = $('sendLocBtn');
   const logEl = $('log');
   const hitsBody = $('hitsBody');
+  const receiversBody = $('receiversBody');
   const hitStatus = $('hitStatus');
   const hitUrlEl = $('hitUrl');
 
@@ -166,7 +194,9 @@
   let heartbeatTimer = null;
   let reconnectTimer = null;
   let registeredOpID = null;
+  let registered = false;
   let hitsCount = 0;
+  let receiversCount = 0;
 
   function log(message, kind = '') {
     const row = document.createElement('div');
@@ -192,9 +222,8 @@
 
   function buildHitUrl() {
     const base = wsToHttpBase(wsUrlInput.value.trim());
-    const opID = opIdInput.value.trim();
     const url = new URL(base + '/salva-hit');
-    url.searchParams.set('opID', opID);
+    url.searchParams.set('opID', opIdInput.value.trim());
     url.searchParams.set('id', $('hitId').value.trim());
     url.searchParams.set('lat', $('hitLat').value.trim());
     url.searchParams.set('lon', $('hitLon').value.trim());
@@ -228,6 +257,8 @@
   function send(obj) {
     if (socket && socket.readyState === WebSocket.OPEN) {
       socket.send(JSON.stringify(obj));
+    } else {
+      log('Brak połączenia — nie wysłano komunikatu.', 'blad');
     }
   }
 
@@ -242,7 +273,7 @@
       Number(hit.lat).toFixed(6),
       Number(hit.lon).toFixed(6),
       String(hit.hit_radius),
-      hit.timestamp,
+      hit.hitId || '—',
     ];
     cells.forEach((value, index) => {
       const td = document.createElement('td');
@@ -250,7 +281,58 @@
       td.textContent = value;
       tr.appendChild(td);
     });
+
+    const actionTd = document.createElement('td');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = 'Potwierdź';
+    button.addEventListener('click', () => {
+      send({
+        type: 'ack',
+        opID: hit.opID,
+        hitId: hit.hitId,
+        id: receiverIdInput.value.trim() || undefined,
+      });
+      button.disabled = true;
+      button.textContent = 'Wysłano ack';
+    });
+    actionTd.appendChild(button);
+    const statusSpan = document.createElement('span');
+    statusSpan.dataset.ackFor = hit.hitId;
+    statusSpan.textContent = ' oczekuje';
+    statusSpan.style.color = 'var(--tekst-slaby)';
+    actionTd.appendChild(statusSpan);
+    tr.appendChild(actionTd);
     hitsBody.prepend(tr);
+  }
+
+  function updateAck(hitId, text) {
+    const span = hitsBody.querySelector(`[data-ack-for="${CSS.escape(hitId || '')}"]`);
+    if (span) {
+      span.textContent = ' ' + text;
+      span.style.color = 'var(--ok)';
+    }
+  }
+
+  function upsertReceiver(loc) {
+    if (receiversCount === 0) receiversBody.innerHTML = '';
+    receiversCount += 1;
+    let row = receiversBody.querySelector(`tr[data-receiver="${CSS.escape(loc.id)}"]`);
+    if (!row) {
+      row = document.createElement('tr');
+      row.dataset.receiver = loc.id;
+      for (let i = 0; i < 6; i += 1) row.appendChild(document.createElement('td'));
+      receiversBody.prepend(row);
+    }
+    const tds = row.children;
+    tds[0].textContent = loc.id;
+    tds[1].textContent = loc.label ?? '—';
+    tds[2].textContent = loc.lat === null || loc.lat === undefined ? '—' : Number(loc.lat).toFixed(6);
+    tds[3].textContent = loc.lon === null || loc.lon === undefined ? '—' : Number(loc.lon).toFixed(6);
+    tds[4].textContent = loc.accuracy_m === null || loc.accuracy_m === undefined ? '—' : String(loc.accuracy_m);
+    tds[5].textContent = loc.receivedAt ?? loc.timestamp ?? '—';
+    tds[2].className = 'num';
+    tds[3].className = 'num';
   }
 
   function disconnect() {
@@ -261,8 +343,11 @@
       socket = null;
       try { old.close(); } catch {}
     }
+    registered = false;
+    registeredOpID = null;
     connectBtn.disabled = false;
     disconnectBtn.disabled = true;
+    sendLocBtn.disabled = true;
     setStatus('Rozłączono.');
   }
 
@@ -292,29 +377,45 @@
     socket = ws;
     connectBtn.disabled = true;
     disconnectBtn.disabled = false;
-    registeredOpID = null;
 
     ws.onopen = () => {
       setStatus('Połączono — rejestruję opID ' + opID + '…');
-      ws.send(JSON.stringify({ type: 'register', opID }));
+      const payload = { type: 'register', opID };
+      const rid = receiverIdInput.value.trim();
+      const label = receiverLabelInput.value.trim();
+      if (rid) payload.id = rid;
+      if (label) payload.label = label;
+      ws.send(JSON.stringify(payload));
     };
 
     ws.onmessage = (event) => {
       let msg;
       try { msg = JSON.parse(event.data); } catch { log('Niepoprawny JSON z serwera', 'blad'); return; }
       if (msg.type === 'registered') {
+        registered = true;
         registeredOpID = msg.opID;
-        setStatus('Zarejestrowano opID: ' + msg.opID + ' — czekam na trafienia.', 'ok');
-        log('Zarejestrowano opID ' + msg.opID, 'ok');
+        sendLocBtn.disabled = false;
+        setStatus('Zarejestrowano opID: ' + msg.opID + (msg.id ? ' (id: ' + msg.id + ')' : '') + ' — czekam na trafienia.', 'ok');
+        log('Zarejestrowano opID ' + msg.opID + (msg.id ? ' jako ' + msg.id : ''), 'ok');
         clearHeartbeat();
         heartbeatTimer = setInterval(() => send({ type: 'heartbeat', opID: registeredOpID }), 25000);
       } else if (msg.type === 'hit') {
         addHit(msg);
-        log('Trafienie: id=' + msg.id + ' lat=' + msg.lat + ' lon=' + msg.lon + ' r=' + msg.hit_radius + ' m', 'ok');
+        log('Trafienie: hitId=' + msg.hitId + ' id=' + msg.id + ' lat=' + msg.lat + ' lon=' + msg.lon + ' r=' + msg.hit_radius + ' m', 'ok');
+      } else if (msg.type === 'ack_ok') {
+        updateAck(msg.hitId, 'potwierdzone (' + msg.status + ')');
+        log('ack_ok: hitId=' + msg.hitId + ' id=' + msg.id + ' status=' + msg.status, 'ok');
+      } else if (msg.type === 'hit_ack') {
+        updateAck(msg.hitId, msg.id + ': ' + msg.status + ' (ack=' + msg.ackCount + ')');
+        log('hit_ack: hitId=' + msg.hitId + ' id=' + msg.id + ' status=' + msg.status, 'ok');
+      } else if (msg.type === 'receiver_location') {
+        upsertReceiver(msg);
+        log('receiver_location: id=' + msg.id + ' lat=' + msg.lat + ' lon=' + msg.lon);
       } else if (msg.type === 'pong') {
         log('Heartbeat OK (refreshed=' + msg.refreshed + ')');
       } else if (msg.type === 'operation_expired') {
         log('Operacja wygasła — ponowna rejestracja…', 'ostrzezenie');
+        registered = false;
         if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'register', opID }));
       } else if (msg.type === 'error') {
         log('Błąd serwera: ' + msg.code + ' — ' + msg.reason, 'blad');
@@ -326,6 +427,9 @@
       clearHeartbeat();
       if (socket === ws) {
         socket = null;
+        registered = false;
+        registeredOpID = null;
+        sendLocBtn.disabled = true;
         connectBtn.disabled = false;
         disconnectBtn.disabled = true;
         setStatus('Połączenie zamknięte — ponowna próba za 3 s…', 'blad');
@@ -356,9 +460,32 @@
     }
   }
 
+  function sendReceiverLocation() {
+    if (!registered || !registeredOpID) {
+      log('Najpierw połącz się i zarejestruj opID.', 'blad');
+      return;
+    }
+    const id = receiverIdInput.value.trim();
+    if (!id) {
+      log('Podaj identyfikator odbiornika (id), żeby wysłać pozycję.', 'blad');
+      return;
+    }
+    const payload = {
+      type: 'receiver_location',
+      opID: registeredOpID,
+      id,
+      label: receiverLabelInput.value.trim() || undefined,
+      lat: Number($('locLat').value),
+      lon: Number($('locLon').value),
+      accuracy_m: Number($('locAcc').value),
+    };
+    send(payload);
+  }
+
   connectBtn.addEventListener('click', connect);
   disconnectBtn.addEventListener('click', () => { clearReconnect(); disconnect(); });
   $('sendHitBtn').addEventListener('click', sendTestHit);
+  sendLocBtn.addEventListener('click', sendReceiverLocation);
   for (const el of [wsUrlInput, opIdInput, $('hitId'), $('hitLat'), $('hitLon'), $('hitRadius')]) {
     el.addEventListener('input', refreshHitUrl);
   }

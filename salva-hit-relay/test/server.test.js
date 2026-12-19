@@ -92,9 +92,12 @@ test('GET /salva-hit przekazuje trafienie odbiornikowi zarejestrowanemu na opID'
     const response = await fetch(hitUrl(base));
     assert.equal(response.status, 200);
     const body = await response.json();
-    assert.deepEqual(body, { status: 'ok', delivered: 1 });
+    assert.equal(body.status, 'ok');
+    assert.equal(body.delivered, 1);
+    assert.ok(typeof body.hitId === 'string' && body.hitId.startsWith('hit-'));
 
     const hit = await client.next((m) => m.type === 'hit');
+    assert.equal(hit.hitId, body.hitId);
     assert.equal(hit.opID, 'salva-demo');
     assert.equal(hit.id, 'salva-trafienie');
     assert.equal(hit.lat, 52.235007);
@@ -120,7 +123,8 @@ test('opID izoluje odbiorniki — trafienie trafia tylko do właściwej operacji
 
     const response = await fetch(hitUrl(base, { opID: 'operacja-a' }));
     const body = await response.json();
-    assert.deepEqual(body, { status: 'ok', delivered: 1 });
+    assert.equal(body.status, 'ok');
+    assert.equal(body.delivered, 1);
 
     const hit = await clientA.next((m) => m.type === 'hit');
     assert.equal(hit.opID, 'operacja-a');
@@ -190,6 +194,100 @@ test('CORS, OPTIONS, zła ścieżka i zła metoda', async () => {
     const ok = await fetch(hitUrl(base));
     assert.equal(ok.headers.get('access-control-allow-origin'), '*');
   } finally {
+    await relay.stop();
+  }
+});
+
+test('receiverId/label w register oraz potwierdzenie alarmu (ack → ack_ok + hit_ack)', async () => {
+  const { relay, base, wsBase } = await startRelay();
+  const client = await connectWs(wsBase);
+  const watcher = await connectWs(wsBase);
+  try {
+    client.send({ type: 'register', opID: 'salva-demo', id: 'receiver-1', label: 'Tablet obserwatora' });
+    const registered = await client.next((m) => m.type === 'registered');
+    assert.equal(registered.opID, 'salva-demo');
+    assert.equal(registered.id, 'receiver-1');
+    assert.equal(registered.label, 'Tablet obserwatora');
+
+    watcher.send({ type: 'register', opID: 'salva-demo', id: 'receiver-2', label: 'Telefon' });
+    await watcher.next((m) => m.type === 'registered');
+
+    const body = await (await fetch(hitUrl(base))).json();
+    const hit = await client.next((m) => m.type === 'hit');
+    assert.equal(hit.hitId, body.hitId);
+
+    client.send({ type: 'ack', opID: 'salva-demo', hitId: hit.hitId, status: 'confirmed' });
+    const ackOk = await client.next((m) => m.type === 'ack_ok');
+    assert.equal(ackOk.hitId, hit.hitId);
+    assert.equal(ackOk.id, 'receiver-1');
+    assert.equal(ackOk.status, 'confirmed');
+
+    const hitAck = await watcher.next((m) => m.type === 'hit_ack');
+    assert.equal(hitAck.hitId, hit.hitId);
+    assert.equal(hitAck.id, 'receiver-1');
+    assert.equal(hitAck.ackCount, 1);
+  } finally {
+    client.close();
+    watcher.close();
+    await relay.stop();
+  }
+});
+
+test('ack z nieznanym hitId lub bez rejestracji zwraca error', async () => {
+  const { relay, wsBase } = await startRelay();
+  const client = await connectWs(wsBase);
+  try {
+    client.send({ type: 'ack', opID: 'salva-demo', hitId: 'hit-x' });
+    const notRegistered = await client.next((m) => m.type === 'error');
+    assert.equal(notRegistered.code, 'not_registered');
+
+    client.send({ type: 'register', opID: 'salva-demo', id: 'receiver-1' });
+    await client.next((m) => m.type === 'registered');
+    client.send({ type: 'ack', opID: 'salva-demo', hitId: 'hit-x' });
+    const unknown = await client.next((m) => m.type === 'error');
+    assert.equal(unknown.code, 'unknown_hit');
+  } finally {
+    client.close();
+    await relay.stop();
+  }
+});
+
+test('receiver_location zapisuje i rozsyła pozycję odbiornika', async () => {
+  const { relay, wsBase } = await startRelay();
+  const client = await connectWs(wsBase);
+  const watcher = await connectWs(wsBase);
+  try {
+    client.send({ type: 'register', opID: 'salva-demo', id: 'receiver-1', label: 'Tablet' });
+    await client.next((m) => m.type === 'registered');
+    watcher.send({ type: 'register', opID: 'salva-demo', id: 'receiver-2' });
+    await watcher.next((m) => m.type === 'registered');
+
+    client.send({
+      type: 'receiver_location',
+      opID: 'salva-demo',
+      id: 'receiver-1',
+      lat: 52.2297,
+      lon: 21.0122,
+      accuracy_m: 12.5,
+    });
+    const loc = await watcher.next((m) => m.type === 'receiver_location');
+    assert.equal(loc.opID, 'salva-demo');
+    assert.equal(loc.id, 'receiver-1');
+    assert.equal(loc.label, 'Tablet');
+    assert.equal(loc.lat, 52.2297);
+    assert.equal(loc.lon, 21.0122);
+    assert.equal(loc.accuracy_m, 12.5);
+    assert.ok(typeof loc.timestamp === 'string' && typeof loc.receivedAt === 'string');
+
+    const list = relay.registry.listReceivers('salva-demo');
+    assert.equal(list.find((r) => r.id === 'receiver-1')?.lat, 52.2297);
+
+    client.send({ type: 'receiver_location', opID: 'salva-demo', id: 'receiver-1', lat: 999, lon: 21 });
+    const err = await client.next((m) => m.type === 'error');
+    assert.equal(err.code, 'invalid_location');
+  } finally {
+    client.close();
+    watcher.close();
     await relay.stop();
   }
 });

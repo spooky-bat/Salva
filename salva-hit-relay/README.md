@@ -29,7 +29,7 @@ GET /salva-hit?opID=<operacja>&id=<salva-trafienie>&lat=<lat>&lon=<lon>&hit_radi
 
 | Sytuacja | HTTP | Body |
 |---|---|---|
-| Przekazano do odbiorników | 200 | `{"status":"ok","delivered":<liczba gniazd>}` |
+| Przekazano do odbiorników | 200 | `{"status":"ok","delivered":<liczba gniazd>,"hitId":"hit-..."}` |
 | Brak aktywnej operacji `opID` (nikt nie zarejestrowany na WS) | 200 | `{"status":"ignored","reason":"brak aktywnej operacji dla tego opID"}` — **brak kolejki**, zgłoszenie przepada |
 | Błędne parametry | 400 | `{"status":"error","reason":"..."}` |
 | Limit zgłoszeń (`RATE_LIMIT_MAX` / okno) | 429 | `{"status":"error","reason":"zbyt wiele zgłoszeń"}` + `Retry-After` (sekundy) |
@@ -44,25 +44,42 @@ Połączenie: `ws://<host>:<port>` lub `wss://<domena>` (dowolna ścieżka, np. 
 Klient (odbiornik) → serwer:
 
 ```json
-{ "type": "register", "opID": "salva-demo" }
+{ "type": "register", "opID": "salva-demo", "id": "receiver-1", "label": "Tablet obserwatora" }
 { "type": "heartbeat", "opID": "salva-demo" }
+{ "type": "ack", "opID": "salva-demo", "hitId": "hit-...", "id": "receiver-1", "status": "confirmed" }
+{ "type": "receiver_location", "opID": "salva-demo", "id": "receiver-1", "label": "Tablet",
+  "lat": 52.2297, "lon": 21.0122, "accuracy_m": 12.5, "time": 1766102620 }
 ```
+
+- `register`: `opID` wymagane; `id` (1–64 znaki `[a-z0-9._:-]`, lowercase) i `label` (max 32 znaki) opcjonalne — identyfikują urządzenie odbiornika (podstawa potwierdzeń `ack`).
+- `ack`: potwierdzenie alarmu; `id`/`label` można pominąć (serwer użyje wartości z `register`). `hitId` musi należeć do aktywnej operacji (zachowane ostatnie 200 trafień).
+- `receiver_location`: raport pozycji odbiornika; wymaga `opID`, `id`, `lat` (−90…90), `lon` (−180…180); `accuracy_m` (0…100000) i `time` opcjonalne. Wymaga wcześniejszego `register` na `opID`.
 
 Serwer → klient:
 
 ```json
-{ "type": "registered", "opID": "salva-demo" }
-{ "type": "hit", "opID": "salva-demo", "id": "salva-trafienie",
+{ "type": "registered", "opID": "salva-demo", "id": "receiver-1", "label": "Tablet obserwatora" }
+{ "type": "hit", "hitId": "hit-...", "opID": "salva-demo", "id": "salva-trafienie",
   "lat": 52.235007, "lon": 21.012883, "hit_radius": 122.5,
   "timestamp": "2026-12-18T22:26:17.000Z", "receivedAt": "2026-12-18T22:26:17.120Z",
   "source": "salva" }
+{ "type": "ack_ok", "opID": "salva-demo", "hitId": "hit-...", "id": "receiver-1",
+  "status": "confirmed", "timestamp": "..." }
+{ "type": "hit_ack", "opID": "salva-demo", "hitId": "hit-...", "id": "receiver-1",
+  "label": "Tablet", "status": "confirmed", "timestamp": "...", "ackCount": 1 }
+{ "type": "receiver_location", "opID": "salva-demo", "id": "receiver-1", "label": "Tablet",
+  "lat": 52.2297, "lon": 21.0122, "accuracy_m": 12.5,
+  "timestamp": "...", "receivedAt": "..." }
 { "type": "pong", "opID": "salva-demo", "refreshed": 1 }
 { "type": "operation_expired", "opID": "salva-demo" }
 { "type": "error", "code": "invalid_opID", "reason": "..." }
 ```
 
+- `hit` dostaje unikalne `hitId` (to samo wraca w odpowiedzi HTTP), które odbiornik potwierdza w `ack`.
+- `ack_ok` trafia do potwierdzającego odbiornika, `hit_ack` — do wszystkich odbiorników danej operacji (`ackCount` = liczba unikalnych potwierdzających).
+- `receiver_location` jest rozsyłane do wszystkich odbiorników danej operacji (i zapisywane w rejestrze operacji; `register` z `id` tworzy wpis odbiornika bez pozycji).
 - Jedno połączenie może zarejestrować wiele `opID`.
-- Operacja żyje `OPERATION_TTL_MS` (domyślnie 120 s); TTL odświeża `register`/`heartbeat` odbiornika **albo** poprawne trafienie HTTP. Wygaśnięcie → `operation_expired`. Stan rejestru jest tylko w RAM (restart = pusty rejestr).
+- Operacja żyje `OPERATION_TTL_MS` (domyślnie 120 s); TTL odświeża `register`/`heartbeat` odbiornika, poprawne trafienie HTTP **albo** `ack`. Wygaśnięcie → `operation_expired`. Stan rejestru (operacje, trafienia, potwierdzenia, pozycje odbiorników) jest tylko w RAM (restart = pusty rejestr).
 - Heartbeat WebSocket (ping/pong) co `WS_HEARTBEAT_INTERVAL_MS` (30 s).
 - `ALLOWED_ORIGINS` (opcjonalnie, po przecinku) ogranicza origin połączeń WS; puste = bez sprawdzania.
 
@@ -85,7 +102,7 @@ curl "http://127.0.0.1:3000/salva-hit?opID=salva-demo&id=salva-trafienie&lat=52.
 # brak odbiornika → {"status":"ignored","reason":"brak aktywnej operacji dla tego opID"}
 ```
 
-**Strona testowa odbiornika:** otwórz `test-client/index.html` w przeglądarce, wpisz `ws://127.0.0.1:3000`, `opID` (np. `salva-demo`), kliknij **Połącz i zarejestruj**, potem **Wyślij testowe trafienie** — wiersz pojawi się w tabeli „Odebrane trafienia”, a `curl` zwróci `delivered: 1`.
+**Strona testowa odbiornika:** otwórz `test-client/index.html` w przeglądarce, wpisz `ws://127.0.0.1:3000`, `opID` (np. `salva-demo`), opcjonalnie `id`/`label` odbiornika, kliknij **Połącz i zarejestruj**, potem **Wyślij testowe trafienie** — wiersz pojawi się w tabeli „Odebrane trafienia” z przyciskiem **Potwierdź** (`ack`), a `curl` zwróci `delivered: 1` i `hitId`. Sekcja **Moja pozycja** wysyła `receiver_location`, a tabela pod nią pokazuje pozycje zgłoszone przez odbiorniki operacji.
 
 ## Konfiguracja (`.env` / zmienne środowiskowe)
 

@@ -119,9 +119,14 @@ function createHitHandler(deps) {
 
       // Poprawne trafienie podtrzymuje życie operacji (jak pakiet trackera w GPS Relay).
       registry.touch(opID);
-      const delivered = hub.broadcastHit(opID, normalized.hit);
-      logger.debug('trafienie przekazane', { opID, id, delivered });
-      sendJson(response, 200, { status: 'ok', delivered });
+      const hitId = `hit-${Date.now().toString(36)}-${Math.random()
+        .toString(36)
+        .slice(2, 8)}`;
+      const hit = { ...normalized.hit, hitId };
+      registry.recordHit(opID, hit);
+      const delivered = hub.broadcastHit(opID, hit);
+      logger.debug('trafienie przekazane', { opID, id, hitId, delivered });
+      sendJson(response, 200, { status: 'ok', delivered, hitId });
     } catch (error) {
       logger.error('błąd obsługi żądania HTTP', { message: error.message });
       if (!response.headersSent) {

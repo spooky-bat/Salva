@@ -10,6 +10,7 @@ function createOperationRegistry(options = {}) {
   const ttlMs = options.ttlMs ?? 120000;
   const sweepIntervalMs = options.sweepIntervalMs ?? 15000;
   const maxOperations = options.maxOperations ?? 1000;
+  const maxHitsPerOperation = options.maxHitsPerOperation ?? 200;
   const now = options.now ?? Date.now;
   const logger = options.logger ?? null;
   const setIntervalImpl = options.setInterval ?? setInterval;
@@ -53,6 +54,8 @@ function createOperationRegistry(options = {}) {
       createdAt: now(),
       expiresAt: now() + ttlMs,
       sockets: new Set(),
+      receivers: new Map(),
+      hits: new Map(),
     };
     operations.set(opID, entry);
     if (logger) logger.info('operacja zarejestrowana', { opID });
@@ -96,10 +99,62 @@ function createOperationRegistry(options = {}) {
     return removed;
   }
 
+  /** Zapisuje trafienie (z hitId) w operacji — do potwierdzeń ack. */
+  function recordHit(opID, hit) {
+    const entry = get(opID);
+    if (!entry) return null;
+    entry.hits.set(hit.hitId, { hit, createdAt: now(), acks: new Map() });
+    while (entry.hits.size > maxHitsPerOperation) {
+      const oldestKey = entry.hits.keys().next().value;
+      entry.hits.delete(oldestKey);
+    }
+    return hit;
+  }
+
+  function getHit(opID, hitId) {
+    const entry = get(opID);
+    return entry ? entry.hits.get(hitId) ?? null : null;
+  }
+
+  /** Zapisuje potwierdzenie alarmu (ack) dla trafienia. */
+  function recordAck(opID, hitId, ack) {
+    const record = getHit(opID, hitId);
+    if (!record) return null;
+    const key = ack.receiverId ?? 'unknown';
+    record.acks.set(key, ack);
+    return { hit: record.hit, ackCount: record.acks.size };
+  }
+
+  /** Zapisuje / aktualizuje ostatnią pozycję odbiornika w operacji. */
+  function recordReceiverLocation(opID, location) {
+    const entry = get(opID);
+    if (!entry) return null;
+    const previous = entry.receivers.get(location.id) ?? {};
+    const merged = {
+      ...previous,
+      ...location,
+      label: location.label ?? previous.label ?? null,
+    };
+    entry.receivers.set(location.id, merged);
+    return merged;
+  }
+
+  function listReceivers(opID) {
+    const entry = get(opID);
+    if (!entry) return [];
+    return Array.from(entry.receivers.values(), (receiver) => ({ ...receiver }));
+  }
+
   function stats() {
     let sockets = 0;
-    for (const entry of operations.values()) sockets += entry.sockets.size;
-    return { operations: operations.size, sockets };
+    let hits = 0;
+    let receivers = 0;
+    for (const entry of operations.values()) {
+      sockets += entry.sockets.size;
+      hits += entry.hits.size;
+      receivers += entry.receivers.size;
+    }
+    return { operations: operations.size, sockets, hits, receivers };
   }
 
   function setExpireHandler(handler) {
@@ -127,6 +182,11 @@ function createOperationRegistry(options = {}) {
     touch,
     attachSocket,
     detachSocket,
+    recordHit,
+    getHit,
+    recordAck,
+    recordReceiverLocation,
+    listReceivers,
     sweep,
     stats,
     setExpireHandler,

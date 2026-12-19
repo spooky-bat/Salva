@@ -4,26 +4,42 @@
  * Protokół WebSocket Salva Hit Relay (JSON, tekst).
  *
  * Klient (odbiornik) -> serwer:
- *   { "type": "register",  "opID": "salva-demo" }
- *   { "type": "heartbeat", "opID": "salva-demo" }   // opID opcjonalne
+ *   { "type": "register", "opID": "salva-demo", "id": "receiver-1", "label": "Tablet" }
+ *   { "type": "heartbeat", "opID": "salva-demo" }
+ *   { "type": "ack", "opID": "salva-demo", "hitId": "hit-...", "id": "receiver-1", "status": "confirmed" }
+ *   { "type": "receiver_location", "opID": "salva-demo", "id": "receiver-1", "label": "Tablet",
+ *     "lat": 52.23, "lon": 21.01, "accuracy_m": 10, "time": <epoch opcjonalnie> }
  *
  * Serwer -> klient:
- *   { "type": "registered", "opID": "salva-demo" }
- *   { "type": "hit", "opID": "...", "id": "salva-trafienie",
- *     "lat": 52.23, "lon": 21.01, "hit_radius": 122.5,
- *     "timestamp": "...", "receivedAt": "...", "source": "salva" }
+ *   { "type": "registered", "opID": "salva-demo", "id": "receiver-1", "label": "Tablet" }
+ *   { "type": "hit", "hitId": "hit-...", "opID": "...", "id": "salva-trafienie",
+ *     "lat": ..., "lon": ..., "hit_radius": 21, "timestamp": "...", "receivedAt": "...", "source": "salva" }
+ *   { "type": "ack_ok", "opID": "...", "hitId": "...", "id": "...", "status": "confirmed", "timestamp": "..." }
+ *   { "type": "hit_ack", "opID": "...", "hitId": "...", "id": "...", "label": "...", "status": "...", "timestamp": "..." }
+ *   { "type": "receiver_location", "opID": "...", "id": "...", "label": "...",
+ *     "lat": ..., "lon": ..., "accuracy_m": ..., "timestamp": "...", "receivedAt": "..." }
  *   { "type": "pong", "opID": "...", "refreshed": 1 }
  *   { "type": "operation_expired", "opID": "..." }
  *   { "type": "error", "code": "...", "reason": "..." }
  */
 
-const { normalizeOpId } = require('../core/validation');
+const {
+  normalizeOpId,
+  normalizeDeviceId,
+  normalizeAck,
+  normalizeReceiverLocation,
+  cleanLabel,
+} = require('../core/validation');
 
 const MESSAGE_TYPES = Object.freeze({
   REGISTER: 'register',
   HEARTBEAT: 'heartbeat',
+  ACK: 'ack',
+  RECEIVER_LOCATION: 'receiver_location',
   REGISTERED: 'registered',
   HIT: 'hit',
+  ACK_OK: 'ack_ok',
+  HIT_ACK: 'hit_ack',
   PONG: 'pong',
   OPERATION_EXPIRED: 'operation_expired',
   ERROR: 'error',
@@ -54,8 +70,23 @@ function parseClientMessage(text, options = {}) {
   if (type === MESSAGE_TYPES.REGISTER) {
     const opResult = normalizeOpId(parsed.opID);
     if (!opResult.ok) return fail('invalid_opID', opResult.reason);
-    return { ok: true, message: { type, opID: opResult.opID } };
+    let receiverId = null;
+    if (parsed.id !== undefined && parsed.id !== null && parsed.id !== '') {
+      const idResult = normalizeDeviceId(parsed.id, 64);
+      if (!idResult.ok) return fail('invalid_id', idResult.reason);
+      receiverId = idResult.id;
+    }
+    return {
+      ok: true,
+      message: {
+        type,
+        opID: opResult.opID,
+        receiverId,
+        label: cleanLabel(parsed.label, 32),
+      },
+    };
   }
+
   if (type === MESSAGE_TYPES.HEARTBEAT) {
     let opID = null;
     if (parsed.opID !== undefined && parsed.opID !== null && parsed.opID !== '') {
@@ -65,16 +96,34 @@ function parseClientMessage(text, options = {}) {
     }
     return { ok: true, message: { type, opID } };
   }
+
+  if (type === MESSAGE_TYPES.ACK) {
+    const result = normalizeAck(parsed, { now: options.now });
+    if (!result.ok) return fail('invalid_ack', result.reason);
+    return { ok: true, message: { type, ...result.ack } };
+  }
+
+  if (type === MESSAGE_TYPES.RECEIVER_LOCATION) {
+    const result = normalizeReceiverLocation(parsed, {
+      now: options.now,
+      maxHitAgeMs: options.maxHitAgeMs,
+      maxFutureSkewMs: options.maxFutureSkewMs,
+    });
+    if (!result.ok) return fail('invalid_location', result.reason);
+    return { ok: true, message: { type, ...result.location } };
+  }
+
   return fail('unknown_type', `nieznany typ komunikatu: ${type}`);
 }
 
-function buildRegistered({ opID }) {
-  return { type: MESSAGE_TYPES.REGISTERED, opID };
+function buildRegistered({ opID, receiverId = null, label = null }) {
+  return { type: MESSAGE_TYPES.REGISTERED, opID, id: receiverId, label };
 }
 
 function buildHit(hit) {
   return {
     type: MESSAGE_TYPES.HIT,
+    hitId: hit.hitId,
     opID: hit.opID,
     id: hit.id,
     lat: hit.lat,
@@ -83,6 +132,44 @@ function buildHit(hit) {
     timestamp: hit.timestamp,
     receivedAt: hit.receivedAt,
     source: hit.source,
+  };
+}
+
+function buildAckOk(ack) {
+  return {
+    type: MESSAGE_TYPES.ACK_OK,
+    opID: ack.opID,
+    hitId: ack.hitId,
+    id: ack.receiverId,
+    status: ack.status,
+    timestamp: ack.receivedAt,
+  };
+}
+
+function buildHitAck(ack, ackCount) {
+  return {
+    type: MESSAGE_TYPES.HIT_ACK,
+    opID: ack.opID,
+    hitId: ack.hitId,
+    id: ack.receiverId,
+    label: ack.label,
+    status: ack.status,
+    timestamp: ack.receivedAt,
+    ackCount,
+  };
+}
+
+function buildReceiverLocation(location) {
+  return {
+    type: MESSAGE_TYPES.RECEIVER_LOCATION,
+    opID: location.opID,
+    id: location.id,
+    label: location.label,
+    lat: location.lat,
+    lon: location.lon,
+    accuracy_m: location.accuracy_m,
+    timestamp: location.timestamp,
+    receivedAt: location.receivedAt,
   };
 }
 
@@ -107,6 +194,9 @@ module.exports = {
   parseClientMessage,
   buildRegistered,
   buildHit,
+  buildAckOk,
+  buildHitAck,
+  buildReceiverLocation,
   buildPong,
   buildOperationExpired,
   buildError,

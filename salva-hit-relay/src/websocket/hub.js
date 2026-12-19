@@ -1,7 +1,8 @@
 'use strict';
 
 /**
- * Hub WebSocket odbiorników: rejestracja po opID, heartbeat, rozsyłanie
+ * Hub WebSocket odbiorników: rejestracja po opID, heartbeat, potwierdzenia
+ * alarmów (ack), raporty pozycji odbiorników (receiver_location) i rozsyłanie
  * trafień tylko do połączeń zasubskrybowanych na dany opID.
  */
 
@@ -42,9 +43,33 @@ function createHub(deps) {
     }
     registry.attachSocket(socket, message.opID);
     socket.opIDs.add(message.opID);
-    safeSend(socket, protocol.buildRegistered({ opID: message.opID }));
+    socket.subscriptions.set(message.opID, {
+      id: message.receiverId,
+      label: message.label,
+    });
+    if (message.receiverId) {
+      registry.recordReceiverLocation(message.opID, {
+        opID: message.opID,
+        id: message.receiverId,
+        label: message.label,
+        lat: null,
+        lon: null,
+        accuracy_m: null,
+        timestamp: null,
+        receivedAt: null,
+      });
+    }
+    safeSend(
+      socket,
+      protocol.buildRegistered({
+        opID: message.opID,
+        receiverId: message.receiverId,
+        label: message.label,
+      })
+    );
     logger.info('odbiornik zarejestrował opID', {
       opID: message.opID,
+      id: message.receiverId,
       sockets: result.entry.sockets.size,
     });
   }
@@ -58,13 +83,80 @@ function createHub(deps) {
     safeSend(socket, protocol.buildPong({ opID: message.opID ?? null, refreshed }));
   }
 
+  function handleAck(socket, message) {
+    if (!socket.opIDs.has(message.opID)) {
+      sendError(socket, 'not_registered', 'najpierw zarejestruj opID');
+      return;
+    }
+    const subscription = socket.subscriptions.get(message.opID);
+    const ack = {
+      ...message,
+      receiverId: message.receiverId ?? subscription?.id ?? null,
+      label: message.label ?? subscription?.label ?? null,
+    };
+    const recorded = registry.recordAck(message.opID, message.hitId, ack);
+    if (!recorded) {
+      sendError(socket, 'unknown_hit', 'brak trafienia o tym hitId w aktywnej operacji');
+      return;
+    }
+    registry.touch(message.opID);
+    safeSend(socket, protocol.buildAckOk(ack));
+    const broadcast = protocol.buildHitAck(ack, recorded.ackCount);
+    const entry = registry.get(message.opID);
+    if (entry) {
+      for (const target of entry.sockets) safeSend(target, broadcast);
+    }
+    logger.info('potwierdzono trafienie', {
+      opID: message.opID,
+      hitId: message.hitId,
+      id: ack.receiverId,
+      status: ack.status,
+    });
+  }
+
+  function handleReceiverLocation(socket, message) {
+    if (!socket.opIDs.has(message.opID)) {
+      sendError(socket, 'not_registered', 'najpierw zarejestruj opID');
+      return;
+    }
+    const subscription = socket.subscriptions.get(message.opID);
+    const location = {
+      ...message,
+      label: message.label ?? subscription?.label ?? null,
+    };
+    const saved = registry.recordReceiverLocation(message.opID, location);
+    if (!saved) {
+      sendError(socket, 'unknown_operation', 'brak aktywnej operacji');
+      return;
+    }
+    socket.subscriptions.set(message.opID, {
+      id: location.id,
+      label: saved.label,
+    });
+    const payload = protocol.buildReceiverLocation(saved);
+    const entry = registry.get(message.opID);
+    if (entry) {
+      for (const target of entry.sockets) safeSend(target, payload);
+    }
+    logger.debug('pozycja odbiornika', {
+      opID: message.opID,
+      id: location.id,
+      lat: location.lat,
+      lon: location.lon,
+    });
+  }
+
   function handleMessage(socket, data, isBinary) {
     if (isBinary) {
       sendError(socket, 'binary_not_supported', 'komunikaty muszą być tekstem JSON');
       return;
     }
     const text = typeof data === 'string' ? data : data.toString('utf8');
-    const parsed = protocol.parseClientMessage(text, { maxBytes: config.maxWsMessageBytes });
+    const parsed = protocol.parseClientMessage(text, {
+      maxBytes: config.maxWsMessageBytes,
+      maxHitAgeMs: config.maxHitAgeMs,
+      maxFutureSkewMs: config.maxFutureSkewMs,
+    });
     if (!parsed.ok) {
       logger.warn('odrzucony komunikat WebSocket', { code: parsed.code, reason: parsed.reason });
       sendError(socket, parsed.code, parsed.reason);
@@ -77,6 +169,12 @@ function createHub(deps) {
         return;
       case protocol.MESSAGE_TYPES.HEARTBEAT:
         handleHeartbeat(socket, parsed.message);
+        return;
+      case protocol.MESSAGE_TYPES.ACK:
+        handleAck(socket, parsed.message);
+        return;
+      case protocol.MESSAGE_TYPES.RECEIVER_LOCATION:
+        handleReceiverLocation(socket, parsed.message);
         return;
       default:
         sendError(socket, 'unknown_type', 'nieobsługiwany typ komunikatu');
@@ -100,6 +198,7 @@ function createHub(deps) {
 
     socket.isAlive = true;
     socket.opIDs = new Set();
+    socket.subscriptions = new Map();
     logger.info('nowe połączenie WebSocket', { total: wss.clients.size });
 
     socket.on('pong', () => {
@@ -116,6 +215,7 @@ function createHub(deps) {
     socket.on('close', () => {
       const removed = registry.detachSocket(socket);
       socket.opIDs.clear();
+      socket.subscriptions.clear();
       logger.info('rozłączenie klienta', {
         operations: removed,
         total: Math.max(0, wss.clients.size - 1),
@@ -143,6 +243,7 @@ function createHub(deps) {
     for (const socket of entry.sockets) {
       safeSend(socket, payload);
       if (socket.opIDs) socket.opIDs.delete(entry.opID);
+      if (socket.subscriptions) socket.subscriptions.delete(entry.opID);
     }
   }
 
