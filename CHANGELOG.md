@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.41.4
+Aktualna wersja: 0.41.5
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.41.5] — 2026-12-19 (gałąź `main`)
+
+### Zmieniono
+- **Przycisk „Wskaż cel na mapie” (`data-ballistic-mark`) podświetla się na ciemno zielono, gdy można wyznaczyć cel** (`mapReady && canMark` — aktywny tryb wskazywania celu): ciemne tło `bg-[var(--surface-elevated)]/95`, zielona ramka i ikona `#22c55e`, hover `#4ade80` — stylistyka jak w gotowym przycisku „Ostrzał” (bez poświaty). Atrybut `data-mark-ready`. Gdy nie można oznaczyć celu — przycisk przygaszony, wyłączony.
 
 ## [0.41.4] — 2026-12-19 (gałąź `main`)
 
