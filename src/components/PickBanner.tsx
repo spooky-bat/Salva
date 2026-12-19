@@ -61,7 +61,7 @@ export function PickBanner() {
             type="button"
             onClick={() => confirmActivePick()}
             data-pick-confirm
-            className="pointer-events-auto flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center rounded-[6px] bg-[var(--accent-primary)] px-2.5 text-[12px] font-medium text-[var(--accent-primary-fg)] transition-colors hover:bg-[var(--accent-primary-hover)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)]"
+            className="pointer-events-auto flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center rounded-[6px] border border-[var(--border-subtle)] bg-[var(--surface-elevated)]/95 px-2.5 text-[12px] font-medium text-[var(--text-primary)] shadow-[var(--shadow-popover)] backdrop-blur transition-colors hover:border-[var(--border-hover)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)]"
           >
             {t('pick.confirm')}
           </button>

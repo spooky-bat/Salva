@@ -1,9 +1,15 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.41.3
+Aktualna wersja: 0.41.4
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.41.4] — 2026-12-19 (gałąź `main`)
+
+### Zmieniono
+- **Przyciski sterowania wyglądem mapy** (przechył 3D, 2D/3D) obniżone o 12 px (`bottom-16` → `bottom-[52px]`).
+- **Zamiana wyglądu przycisków**: „Oznacz / Wskaż cel na mapie” (`data-ballistic-mark`) ma teraz styl główny (wypełnienie `accent-primary`, tekst `accent-primary-fg`), a „Zatwierdź” w trybie wskazywania ma styl przycisku oznaczania celu (obramowanie `border-subtle`, tło `surface-elevated/95`, `backdrop-blur`, cień, tekst `text-primary`).
 
 ## [0.41.3] — 2026-12-19 (gałąź `main`)
 

@@ -87,7 +87,7 @@ export function BallisticMapControls() {
             title={t('ballistic.targetPick')}
             aria-label={t('ballistic.targetPick')}
             data-ballistic-mark
-            className="flex min-h-[44px] min-w-[44px] h-11 w-11 cursor-pointer items-center justify-center rounded-[6px] border border-[var(--border-subtle)] bg-[var(--surface-elevated)]/95 text-[var(--text-primary)] shadow-[var(--shadow-popover)] backdrop-blur transition-colors hover:border-[var(--border-hover)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)] disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex min-h-[44px] min-w-[44px] h-11 w-11 cursor-pointer items-center justify-center rounded-[6px] border border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-primary-fg)] shadow-[var(--shadow-popover)] transition-colors hover:bg-[var(--accent-primary-hover)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)] disabled:cursor-not-allowed disabled:border-[var(--border-subtle)] disabled:bg-[var(--surface-elevated)]/95 disabled:text-[var(--text-muted)]"
           >
             <Crosshair className="h-[18px] w-[18px] shrink-0" />
           </button>

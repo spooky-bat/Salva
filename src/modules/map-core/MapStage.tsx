@@ -206,7 +206,7 @@ export function MapStage() {
       </button>
 
       {/* Przyciski mapy */}
-      <div className="pointer-events-auto absolute right-3 bottom-16 z-20 flex flex-col gap-2">
+      <div className="pointer-events-auto absolute right-3 bottom-[52px] z-20 flex flex-col gap-2">
         <button
           type="button"
           onClick={handleToggleTilt}
