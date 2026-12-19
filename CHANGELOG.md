@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.39.0
+Aktualna wersja: 0.39.1
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.39.1] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
+
+### Zmieniono
+- **Splash screen**: zamiast kwadratu z literą „S” — animowana grafika SVG z rakietami (6 rakiet startujących i wybuchających, SMIL `<animateTransform>`/`<animate>`, wypełnienie `#161616`) nad napisem „Salva”; wysokość grafiki `clamp(150px, 30vh, 240px)`, proporcje 240×500 zachowane.
 
 ## [0.39.0] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
 
