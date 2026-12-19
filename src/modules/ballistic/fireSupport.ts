@@ -22,6 +22,8 @@ export interface RouteWave {
   lateralAmplitudeFraction: number;
   /** Liczba pełnych fal wzdłuż trasy (np. 1.25 → 2–3 zakręty). */
   waves: number;
+  /** Przesunięcie fazy fali w radianach (0 dla bazowego profilu). */
+  phase?: number;
 }
 
 export type RangeStatus = 'too-close' | 'in-range' | 'too-far';
@@ -158,6 +160,21 @@ export function computeFlightDurationMs(
   return Math.round(ms);
 }
 
+/**
+ * Lekko losowa wariacja fali trasy dla pojedynczego strzału (żeby kształt
+ * falistej trasy nie był za każdym razem identyczny): amplituda 85–120%,
+ * liczba fal ±0,25, faza ±0,45 rad. Początek i koniec trasy bez zmian.
+ */
+export function randomizeRouteWave(
+  base: RouteWave,
+  rng: () => number = Math.random
+): RouteWave {
+  const amplitude = base.lateralAmplitudeFraction * (0.85 + rng() * 0.35);
+  const waves = Math.max(0.5, base.waves + (rng() - 0.5) * 0.5);
+  const phase = (rng() - 0.5) * 0.9;
+  return { lateralAmplitudeFraction: amplitude, waves, phase };
+}
+
 export const DEFAULT_FIRE_SUPPORT: FireSupportId = 'mortar';
 
 export function isFireSupportId(value: unknown): value is FireSupportId {
@@ -188,7 +205,8 @@ export function computeRoutePoint(
   const base = destinationPoint(shooter, bearing, total * p);
   if (!route || route.lateralAmplitudeFraction <= 0) return base;
   const wave =
-    Math.sin(Math.PI * p) * Math.sin(2 * Math.PI * route.waves * p);
+    Math.sin(Math.PI * p) *
+    Math.sin(2 * Math.PI * route.waves * p + (route.phase ?? 0));
   const lateral = total * route.lateralAmplitudeFraction * wave;
   if (!Number.isFinite(lateral) || Math.abs(lateral) < 1e-6) return base;
   return destinationPoint(base, bearing + 90, lateral);

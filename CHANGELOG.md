@@ -1,9 +1,16 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.47.0
+Aktualna wersja: 0.48.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.48.0] — 2026-12-19 (gałąź `fix/flight-time-distance`)
+
+### Dodano
+- **Lekko losowa wariacja falistej trasy dla każdego strzału** (`randomizeRouteWave` w `fireSupport.ts`): amplituda 85–120% bazowej, liczba fal ±0,25 (`waves`), faza ±0,45 rad (`RouteWave.phase`); początek i koniec trasy nadal dokładnie w stanowisku i punkcie trafienia.
+- Wariant zapisywany per salwa (`SalvoResult.route`) i używany przez animację na mapie (`BallisticOverlay`) oraz zasłonę 3D (`FlightArcOverlay`) — stare salwy bez `route` korzystają z bazowego profilu.
+- Profile bez `route` (moździerz, artyleria, rakietowa) bez zmian.
 
 ## [0.47.0] — 2026-12-19 (gałąź `fix/flight-time-distance`)
 

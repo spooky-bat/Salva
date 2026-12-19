@@ -510,7 +510,7 @@ export function BallisticOverlay() {
     const shooter = salvo.shooter;
     const impact = salvo.impact;
     const profile = getFireSupportProfile(salvo.fireSupport ?? 'mortar');
-    const route = profile.route;
+    const route = salvo.route ?? profile.route;
     const pointAt = (p: number): { lat: number; lon: number } =>
       computeRoutePoint(shooter, impact, p, route);
 

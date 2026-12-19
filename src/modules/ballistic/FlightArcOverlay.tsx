@@ -59,7 +59,7 @@ export function FlightArcOverlay() {
     const impact = salvo.impact;
     const profile = getFireSupportProfile(salvo.fireSupport ?? 'mortar');
     const arcExponent = profile.arcExponent;
-    const route = profile.route;
+    const route = salvo.route ?? profile.route;
 
     let raf = 0;
     let cancelled = false;

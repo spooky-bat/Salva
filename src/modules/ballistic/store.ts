@@ -19,7 +19,9 @@ import {
   getFireSupportProfile,
   isFireSupportId,
   isInRange,
+  randomizeRouteWave,
   type FireSupportId,
+  type RouteWave,
 } from './fireSupport';
 
 const STORAGE_KEY = 'salva.ballistic.v1';
@@ -46,6 +48,8 @@ export interface SalvoResult {
   uplinkStatus: 'mock';
   /** Środek ogniowy użyty w salwie (starsze zapisy mogą nie mieć pola). */
   fireSupport?: FireSupportId;
+  /** Losowa wariacja falistej trasy dla tej salwy (tylko profile z `route`). */
+  route?: RouteWave;
 }
 
 interface PersistedBallistic {
@@ -153,6 +157,10 @@ export const useBallisticStore = create<BallisticState>((set, get) => ({
     const at = platform.clock.now();
     const mgrs = formatMgrs(impact.lat, impact.lon, 1);
     const wgs84 = formatWgs84(impact.lat, impact.lon, 6);
+    // Falista trasa (np. rakietowa manewrująca) — lekko inna dla każdego strzału.
+    const route = profile.route
+      ? randomizeRouteWave(profile.route)
+      : undefined;
 
     const result: SalvoResult = {
       id: makeId('salvo'),
@@ -169,6 +177,7 @@ export const useBallisticStore = create<BallisticState>((set, get) => ({
       wgs84,
       uplinkStatus: 'mock',
       fireSupport: state.fireSupport,
+      route,
     };
 
     const animate = useAppearanceStore.getState().projectileAnimation;
