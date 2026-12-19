@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.39.4
+Aktualna wersja: 0.39.5
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.39.5] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
+
+### Zmieniono
+- Splash screen: font napisu „Salva” zmieniony na **Chakra Petch** (600) — lokalny `@font-face` z `public/fonts/chakra-petch-latin-600.woff2`, `font-display: swap`; rozmiar 30 px, rozstrzelenie 0.36em. Dodana zależność `@fontsource/chakra-petch` (źródło plików fontu).
 
 ## [0.39.4] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
 
