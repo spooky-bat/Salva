@@ -26,6 +26,18 @@ Mobilny symulator komputera balistycznego do ćwiczeń MILSIM / ASG / LARP. Dzia
 
 Wszystkie dane zostają na urządzeniu (localStorage). Brak chmury i synchronizacji.
 
+## Ekran celowania — opis UI
+
+- **Celownik (środek mapy):** krzyżyk 45×45 px z włosowymi liniami wiodącymi do krawędzi mapy w poziomie i w pionie. Kolor wg Ustawień → Wygląd (czarny/zielony/biały); poza zasięgiem celu zmienia się na **czerwony** z trójkątem „!”. Nad pionową linią — skala azymutu (Ustawienia → Ogólne). Po lewej stronie mapy, pod linią poziomą, w trybie wskazywania środkiem wyświetla się karta podpowiedzi w stylu karty współrzędnych (tekst można zaznaczyć).
+- **Prawy górny róg mapy:** „Wyjdź z trybu ostrzału” (X) oraz okrągły-przycisk ikonowy **„Wskaż cel na mapie”** (`celownik`) — gdy można wyznaczyć cel (trwa wskazywanie i obszar jest ważny), ma **ciemną ramkę i ikonę w kolorze ciemnozielonym** (`#22c55e`); gdy celu nie można wyznaczyć (np. poza zasięgiem — celownik czerwony), jest wyłączony i przygaszony.
+- **Prawa krawędź, środek wysokości ekranu (na linii wiodącej celownika, 12 px od krawędzi):** przycisk **„Ostrzał”** z animowaną ikoną rakiety. Gdy system jest gotowy do strzału (wybrany obszar celu + stanowisko + cel w zasięgu), przycisk ma **ciemne tło i czerwoną ramkę/ikonę** (`#f87171`, bez poświaty). Po strzale, podczas lotu pocisku, przycisk jest zablokowany, rakieta **pulsuje**, a po jego lewej stronie (na linii celownika) pojawia się **licznik odliczania** w stylu etykiet skali azymutu: białe cyfry `font-mono`, ciemne tło, format `0,00 s` (powiększony o 50%).
+- **Dolny pasek mapy:** po lewej ikona celownika centrowania widoku na lokalizacji, na prawo od niej przycisk **GPS** (ikona satelity + napis; kolor statusu: czerwony = wyłączona/błąd, pomarańczowy = łączenie/słaba, zielony = dobra) oraz przycisk **ręcznego ustawienia pozycji** (strzałka w dół w poziomą linię, 44×44 px) — działa też przy aktywnej pozycji GPS i pozwala ją nadpisać. W lewym dolnym rogu mapy ikona celownika centrowania widoku na pozycji.
+- **Prawy dolny róg mapy:** przyciski wyglądu mapy — przechył 3D (góra) i przełącznik 2D/3D (`2D`/`3D`).
+- **Tryb wskazywania (wskaż cel / ręczna pozycja):** przycisk **„Zatwierdź”** jest wyśrodkowany na pionowej linii wiodącej celownika (przy dole mapy, styl ciemny z obramowaniem), a „Anuluj” obok po prawej; podpowiedź jest wyświetlana pod lewą linią wiodącą celownika (karta jak karta współrzędnych).
+- **Lewa strona mapy:** pływająca nakładka **„Ostatni ostrzał”** w stylu karty współrzędnych (pod kartą MGRS/UTM/WGS84 w lewym górnym rogu); przycisk **X** (44×44 px) zamyka nakładkę — na dole paska bocznego pojawia się wtedy ikona „Pokaż ostatni ostrzał”, która ją przywraca. Nowa salwa znów pokazuje nakładkę. Opcja w Ustawienia → Ogólne (domyślnie włączona; po wyłączeniu wynik jest kartą w panelu Ostrzał).
+- **Lewy górny róg mapy:** karta współrzędnych (MGRS / UTM / WGS84 + wysokość) i kompas (kliknięcie ustawia północ u góry).
+- **Lewy pasek boczny:** **Ostrzał** (ikona celownika; aktywny tryb podświetlony), **Rejestr trafień** (osobna szuflada z tabelą trafień i potwierdzeń), **Ustawienia**. Moduły „Narzędzia” i „Warstwy GeoJSON” są wyłączone z paska (opis w Ustawienia → Moduły).
+
 ## Uruchomienie
 
 Wymagania: Node.js + npm.

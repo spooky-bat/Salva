@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.41.6
+Aktualna wersja: 0.41.7
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.41.7] — 2026-12-19 (gałąź `main`)
+
+### Dokumentacja
+- README: dodana sekcja **„Ekran celowania — opis UI”** (celownik i kolory, przyciski prawy górny róg: wyjście i „Wskaż cel” z zielonym podświetleniem, przycisk „Ostrzał” na środku prawej krawędzi z ikoną rakiety/czerwonym stanem gotowości/licznikiem lotu, pasek dolny: GPS + ręczne ustawienie pozycji, przyciski wyglądu mapy, tryb wskazywania z „Zatwierdź”/„Anuluj”/podpowiedzią, nakładka „Ostatni ostrzał” z X i ikoną na pasku, karta współrzędnych/kompas, pasek boczny).
 
 ## [0.41.6] — 2026-12-19 (gałąź `main`)
 
