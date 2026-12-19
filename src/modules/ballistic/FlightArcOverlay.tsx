@@ -9,6 +9,7 @@ import { projectLngLat } from '@/lib/map/api';
 import { useMapRuntime } from '@/lib/map/runtime';
 import { useAppearanceStore } from '@/lib/contracts/appearance';
 import { useBallisticStore } from './store';
+import { getFireSupportProfile } from './fireSupport';
 
 /** Liczba próbek toru (parabola i podstawa zasłony). */
 const SAMPLES = 32;
@@ -21,6 +22,16 @@ const ARC_LEAD_FRACTION = 0.08;
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
+}
+
+/**
+ * Wysokość łuku w punkcie t ∈ [0, 1] dla zadanego kształtu (wykładnik z profilu
+ * środka ogniowego): `H · (4·t·(1−t))^p`.
+ * p = 1 → parabola; p < 1 → spłaszczony szczyt + stromy wzlot i opadanie.
+ */
+function arcHeightAt(t: number, height: number, exponent: number): number {
+  const base = Math.max(0, 4 * t * (1 - t));
+  return height * Math.pow(base, exponent);
 }
 
 /**
@@ -50,6 +61,9 @@ export function FlightArcOverlay() {
     const impact = salvo.impact;
     const totalDistance = distanceM(shooter, impact);
     const bearing = azimuthDeg(shooter, impact);
+    const arcExponent = getFireSupportProfile(
+      salvo.fireSupport ?? 'mortar'
+    ).arcExponent;
 
     let raf = 0;
     let cancelled = false;
@@ -95,7 +109,7 @@ export function FlightArcOverlay() {
         const pt = projectLngLat(pos.lon, pos.lat);
         if (!pt) continue;
         ground.push([pt.x, pt.y]);
-        const h = arcHeight * 4 * t * (1 - t);
+        const h = arcHeightAt(t, arcHeight, arcExponent);
         curve.push([pt.x, pt.y - h]);
       }
       if (curve.length < 2 || ground.length < 2) {
@@ -132,7 +146,7 @@ export function FlightArcOverlay() {
         const pos = destinationPoint(shooter, bearing, totalDistance * t);
         const pt = projectLngLat(pos.lon, pos.lat);
         if (!pt) continue;
-        const h = arcHeight * 4 * t * (1 - t);
+        const h = arcHeightAt(t, arcHeight, arcExponent);
         leadPoints.push([pt.x, pt.y - h]);
       }
       leadRef.current?.setAttribute(

@@ -1,9 +1,16 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.45.0
+Aktualna wersja: 0.46.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.46.0] — 2026-12-19 (gałąź `fix/flight-time-distance`)
+
+### Dodano
+- **Kształt łuku lotu zależny od środka ogniowego** (`arcExponent` w profilu `fireSupport.ts`): `h(t) = H · (4·t·(1−t))^p` w `FlightArcOverlay`.
+  - moździerz i artyleria klasyczna: `p = 1` — dotychczasowa parabola,
+  - **artyleria rakietowa (dalekiego zasięgu): `p = 0.4` — spłaszczona parabola**: stromy wzlot, wypłaszczenie w środku lotu, stromy atak na cel (dotyczy zasłony, śladu i odcinka wiodącego paraboli oraz punktu pocisku).
 
 ## [0.45.0] — 2026-12-19 (gałąź `fix/flight-time-distance`)
 

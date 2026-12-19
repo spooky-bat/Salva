@@ -26,6 +26,12 @@ export interface FireSupportProfile {
   minFlightMs: number;
   maxFlightMs: number;
   /**
+   * Kształt wizualnego łuku lotu (animacja): wykładnik `p` we wzorze
+   * `h(t) = H · (4·t·(1−t))^p`. `p = 1` → zwykła parabola; `p < 1` → łuk
+   * spłaszczony u góry ze stromym wzlotem i stromym opadaniem (np. rakieta).
+   */
+  arcExponent: number;
+  /**
    * Średni rozrzut jako ułamek odległości (np. 0.035 = 3,5% zasięgu).
    * Promień obszaru celowania = odległość do celu × ten współczynnik.
    */
@@ -47,6 +53,7 @@ export const FIRE_SUPPORT_PROFILES: Record<FireSupportId, FireSupportProfile> = 
     maxRangeM: 7000,
     minFlightMs: 1200,
     maxFlightMs: 7000,
+    arcExponent: 1,
     dispersionFraction: 0.035,
   },
   artillery: {
@@ -57,6 +64,7 @@ export const FIRE_SUPPORT_PROFILES: Record<FireSupportId, FireSupportProfile> = 
     maxRangeM: 24000,
     minFlightMs: 1500,
     maxFlightMs: 8000,
+    arcExponent: 1,
     dispersionFraction: 0.025,
   },
   rocket: {
@@ -67,6 +75,9 @@ export const FIRE_SUPPORT_PROFILES: Record<FireSupportId, FireSupportProfile> = 
     maxRangeM: 40000,
     minFlightMs: 1000,
     maxFlightMs: 5000,
+    // Artyleria rakietowa (dalekiego zasięgu): spłaszczony łuk — stromy wzlot,
+    // wypłaszczenie w locie, stromy atak na cel.
+    arcExponent: 0.4,
     dispersionFraction: 0.02,
   },
 };
