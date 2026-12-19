@@ -142,6 +142,8 @@ Gdy Salva zgłosi trafienie na ten `opID`, odbiornik dostaje:
 
 ### Potwierdzenie alarmu (`ack`)
 
+Zalecane statusy: `"acknowledged"` (1. kliknięcie — potwierdź odbiór) i `"dismissed"` (2. kliknięcie — wyłącz). Oba wysyła się jako osobny `ack` z tym samym `hitId`; serwer trzyma najnowszy status per urządzenie (`ackCount` = liczba urządzeń, nie kliknięć). GPS **nie** idzie w `ack` — tylko osobno w `receiver_location`.
+
 Odbiornik, który dostał alarm, wysyła potwierdzenie:
 
 ```json
