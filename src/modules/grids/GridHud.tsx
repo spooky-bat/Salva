@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useI18n } from '@/lib/i18n';
 import { formatMgrs, formatUtm, formatWgs84 } from '@/lib/geo/coords';
 import { easeTo } from '@/lib/map/api';
@@ -58,19 +58,32 @@ function splitUtm(value: string): { prefix: string; main: string } {
  * Prosty kompas — kursor wskazujący północ. Obraca się wraz z mapą
  * (obrót mapy w stopniach, 0 = północ u góry), z płynnym przejściem CSS.
  */
+/** Najkrótsza różnica kątów w stopniach w zakresie [-180, 180). */
+function shortestAngleDelta(delta: number): number {
+  return ((delta % 360) + 540) % 360 - 180;
+}
+
 function MapCompass() {
   const { t } = useI18n();
   const bearing = useMapRuntime((s) => s.bearing);
+  // Ciągły (nierozwinięty) kąt obrotu kompasu — bez przeskoku o 360° przy przejściu
+  // przez południe (bearing -180/180), dzięki czemu animacja CSS nie „zawraca”.
+  const [rotation, setRotation] = useState(() => -bearing);
+
+  useEffect(() => {
+    const target = -bearing;
+    setRotation((prev) => prev + shortestAngleDelta(target - prev));
+  }, [bearing]);
 
   const handleResetNorth = () => {
     easeTo({ bearing: 0, duration: 450 });
   };
 
   // Czubek grotu północy w viewBox 32×32: (16, 4.5) → środek (16, 16), promień 11.5.
-  // SVG ma 44 px (skala 44/32) — liczymy położenie końcówki po obrocie o -bearing,
+  // SVG ma 44 px (skala 44/32) — liczymy położenie końcówki po obrocie o `rotation`,
   // żeby litera „N” była przyczepiona do czubka i zawsze stała czytelnie (bez obrotu).
   const tipRadiusPx = (11.5 * 44) / 32 + 3;
-  const angle = (-bearing * Math.PI) / 180;
+  const angle = (rotation * Math.PI) / 180;
   const tipX = Math.sin(angle) * tipRadiusPx;
   const tipY = -Math.cos(angle) * tipRadiusPx;
 
@@ -89,7 +102,7 @@ function MapCompass() {
         aria-hidden="true"
         className="h-11 w-11 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
         style={{
-          transform: `rotate(${-bearing}deg)`,
+          transform: `rotate(${rotation}deg)`,
           transition: 'transform 120ms linear',
           willChange: 'transform',
         }}

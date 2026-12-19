@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.41.9
+Aktualna wersja: 0.41.10
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.41.10] — 2026-12-19 (gałąź `main`)
+
+### Poprawiono
+- **Kompas nie „zawraca” przy przejściu przez południe** (bearing ±180°): kąt obrotu SVG jest teraz ciągły (nierozwinięty) — `rotation` aktualizowany najkrótszą różnicą kątów (`shortestAngleDelta`), więc animacja CSS `rotate` przechodzi płynnie przez -180/180 zamiast przeskakiwać o 360° i animować długą drogę powrotną. Litera „N” liczona z tego samego ciągłego kąta (obraca się płynnie i pozostaje pozioma).
 
 ## [0.41.9] — 2026-12-19 (gałąź `main`)
 
