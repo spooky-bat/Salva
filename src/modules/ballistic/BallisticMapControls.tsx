@@ -108,7 +108,7 @@ export function BallisticMapControls() {
           height="100"
           viewBox="0 0 100 100"
           aria-hidden="true"
-          className="h-8 w-8 shrink-0"
+          className="h-[42px] w-[42px] shrink-0"
         >
           {/* Kierunek lotu: 45° w lewo i w górę */}
           <g transform="rotate(135 50 50)">
