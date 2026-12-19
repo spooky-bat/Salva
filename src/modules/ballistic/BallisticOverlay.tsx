@@ -7,10 +7,7 @@ import type {
   Polygon,
 } from 'geojson';
 import { useLocationStore } from '@/lib/contracts/location';
-import {
-  FLIGHT_LEAD_COLOR_HEX,
-  useAppearanceStore,
-} from '@/lib/contracts/appearance';
+import { useAppearanceStore } from '@/lib/contracts/appearance';
 import { useFireModeStore } from '@/lib/contracts/fireMode';
 import { platform } from '@/lib/platform';
 import {
@@ -50,6 +47,8 @@ const RANGE_OUTER_STEPS = 128;
 const RANGE_INNER_STEPS = 96;
 /** Długość wiodącej długiej kreski jako ułamek całego toru. */
 const FLIGHT_LEAD_FRACTION = 0.08;
+/** Szary kolor płaskiej linii lotu (wiodącej i śladu) rysowanej po mapie — w obu stylach mapy. */
+const FLIGHT_MAP_LINE_COLOR = '#8c8c8c';
 /** Zewnętrzny pierścień świata (hak dla zaciemnienia poza okręgiem zasięgu). */
 const WORLD_RING: [number, number][] = [
   [-180, -85],
@@ -190,8 +189,8 @@ const LAYERS: MapLayerSpec[] = [
     source: FLIGHT_SOURCE_ID,
     filter: ['==', ['get', 'kind'], 'flight-trail'],
     paint: {
-      // Kolor z Ustawień → Wygląd (ten sam co linia wiodąca w locie).
-      'line-color': '#666666',
+      // Szara linia na mapie w czasie animacji lotu (oba style mapy).
+      'line-color': FLIGHT_MAP_LINE_COLOR,
       'line-opacity': 0.85,
       'line-width': 1.8,
       'line-dasharray': [2, 1.4],
@@ -204,9 +203,9 @@ const LAYERS: MapLayerSpec[] = [
     source: FLIGHT_SOURCE_ID,
     filter: ['==', ['get', 'kind'], 'flight-lead'],
     paint: {
-      // W locie płaska linia wiodąca ma kolor z Ustawień → Wygląd (domyślnie
-      // ciemny szary); biała robi się po uderzeniu (pełna linia strzału).
-      'line-color': '#666666',
+      // W locie płaska linia wiodąca jest szara na mapie (oba style mapy);
+      // po uderzeniu pełna linia strzału jest biała (ciemna mapa) lub czarna (jasna).
+      'line-color': FLIGHT_MAP_LINE_COLOR,
       'line-opacity': 1,
       'line-width': 4,
     },
@@ -240,13 +239,8 @@ export function BallisticOverlay() {
   const rangeRingDimPercent = useAppearanceStore(
     (s) => s.rangeRingDimPercent
   );
-  const flightLeadColor = useAppearanceStore((s) => s.flightLeadColor);
   const mapStyle = useAppearanceStore((s) => s.mapStyle);
   const lightMap = mapStyle === 'light';
-  // Na jasnej mapie lot pocisku rysujemy na czarno (czarna linia w powietrzu).
-  const flightLeadHex = lightMap
-    ? '#000000'
-    : FLIGHT_LEAD_COLOR_HEX[flightLeadColor] ?? '#666666';
 
   // Tryb Ostrzał = trwałe wskazywanie środkiem widoku (celownik od razu).
   // Wyjście z trybu usuwa handler i rysunek ostatniej salwy.
@@ -479,23 +473,22 @@ export function BallisticOverlay() {
     rangeRingDimPercent,
   ]);
 
-  // Kolor płaskiej linii wiodącej i przerywanego śladu w locie
-  // (Ustawienia → Wygląd); na jasnej mapie zawsze czarny dla kontrastu.
-  // Pełna linia strzału po uderzeniu też jest czarna na jasnej mapie.
+  // Płaskie linie lotu na mapie (wiodąca + ślad) są zawsze szare — w obu stylach
+  // mapy. Pełna linia strzału po uderzeniu: biała (ciemna mapa) / czarna (jasna).
   useEffect(() => {
     if (!ready) return;
     for (const layerId of [
       'salva-ballistic-flight-lead',
       'salva-ballistic-flight-trail',
     ]) {
-      setLayerPaintProperty(layerId, 'line-color', flightLeadHex);
+      setLayerPaintProperty(layerId, 'line-color', FLIGHT_MAP_LINE_COLOR);
     }
     setLayerPaintProperty(
       'salva-ballistic-shot-line',
       'line-color',
       lightMap ? '#000000' : '#ffffff'
     );
-  }, [ready, flightLeadHex, lightMap]);
+  }, [ready, lightMap]);
 
   // Wyłączenie animacji w trakcie lotu kończy go natychmiast (trafienie + wynik).
   useEffect(() => {

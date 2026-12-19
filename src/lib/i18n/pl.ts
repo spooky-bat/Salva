@@ -229,14 +229,6 @@ export const pl = {
   'appearance.rangeDimOutsideHint':
     'Przygasza mapę poza pierścieniem zasięgu o {percent}%.',
   'appearance.rangeDimPercent': 'Siła zaciemnienia',
-  'appearance.flightLead.title': 'Linia lotu pocisku',
-  'appearance.flightLead.colorLabel': 'Kolor linii w locie',
-  'appearance.flightLead.hint':
-    'Kolor płaskiej linii wiodącej i przerywanego śladu na mapie w czasie lotu; po uderzeniu linia strzału jest biała. Łuk 3D pozostaje biały.',
-  'appearance.flightLeadColors.dark': 'Ciemny szary',
-  'appearance.flightLeadColors.gray': 'Szary',
-  'appearance.flightLeadColors.light': 'Jasny',
-  'appearance.flightLeadColors.cyan': 'Cyjan',
   'settings.azimuthScale': 'Skala azymutu na celowniku',
   'settings.azimuthScaleHint':
     'Pokazuje skalę azymutu na górze pionowej linii celownika.',

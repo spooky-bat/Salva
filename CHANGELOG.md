@@ -1,9 +1,16 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.44.0
+Aktualna wersja: 0.45.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.45.0] — 2026-12-19 (gałąź `fix/flight-time-distance`)
+
+### Zmieniono
+- **Usunięto wybór koloru linii lotu** z Ustawień → Wygląd (sekcja „Linia lotu pocisku”) oraz zależności w kodzie: `flightLeadColor` / `setFlightLeadColor`, `FlightLeadColorId`, `FLIGHT_LEAD_COLOR_ORDER`, `FLIGHT_LEAD_COLOR_HEX`, `isFlightLeadColor`, klucze i18n `appearance.flightLead.*` i `appearance.flightLeadColors.*` (stare zapisy w `salva.appearance.v1` są ignorowane).
+- **Płaska linia lotu rysowana po mapie jest zawsze szara** (`#8c8c8c`) w czasie animacji — w obu stylach mapy (ciemnym i jasnym); dotyczy linii wiodącej i przerywanego śladu (`salva-ballistic-flight-lead` / `-trail`).
+- **Animowana parabola na warstwie 3D zostaje odpowiednio biała (ciemna mapa) / czarna (jasna mapa)** — bez zmian w `FlightArcOverlay`; pełna linia strzału po uderzeniu: biała (ciemna mapa) / czarna (jasna mapa).
 
 ## [0.44.0] — 2026-12-19 (gałąź `fix/flight-time-distance`)
 

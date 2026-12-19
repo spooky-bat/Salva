@@ -3,8 +3,6 @@ import { cn } from '@/lib/cn';
 import {
   CROSSHAIR_COLOR_HEX,
   CROSSHAIR_COLOR_ORDER,
-  FLIGHT_LEAD_COLOR_HEX,
-  FLIGHT_LEAD_COLOR_ORDER,
   MAP_STYLE_ORDER,
   MAP_STYLE_PRESETS,
   RANGE_DIM_PERCENT_MAX,
@@ -12,7 +10,6 @@ import {
   RANGE_DIM_PERCENT_STEP,
   useAppearanceStore,
   type CrosshairColorId,
-  type FlightLeadColorId,
 } from '@/lib/contracts/appearance';
 import { ToggleRow } from './Controls';
 
@@ -20,13 +17,6 @@ const COLOR_KEYS: Record<CrosshairColorId, MessageKey> = {
   black: 'appearance.colors.black',
   green: 'appearance.colors.green',
   white: 'appearance.colors.white',
-};
-
-const FLIGHT_COLOR_KEYS: Record<FlightLeadColorId, MessageKey> = {
-  dark: 'appearance.flightLeadColors.dark',
-  gray: 'appearance.flightLeadColors.gray',
-  light: 'appearance.flightLeadColors.light',
-  cyan: 'appearance.flightLeadColors.cyan',
 };
 
 /**
@@ -52,8 +42,6 @@ export function AppearanceSettingsCategory() {
   const setRangeRingDimPercent = useAppearanceStore(
     (s) => s.setRangeRingDimPercent
   );
-  const flightLeadColor = useAppearanceStore((s) => s.flightLeadColor);
-  const setFlightLeadColor = useAppearanceStore((s) => s.setFlightLeadColor);
   const color = CROSSHAIR_COLOR_HEX[crosshairColor] ?? '#000000';
 
   return (
@@ -217,51 +205,6 @@ export function AppearanceSettingsCategory() {
       <p className="pt-3 text-[10px] leading-relaxed text-[var(--text-muted)]">
         {t('appearance.crosshair.hint')}
       </p>
-
-      {/* Kolor płaskiej linii wiodącej w czasie lotu pocisku */}
-      <div className="py-3">
-        <div className="mb-2 text-xs font-medium text-[var(--text-primary)]">
-          {t('appearance.flightLead.title')}
-        </div>
-        <div
-          role="group"
-          aria-label={t('appearance.flightLead.colorLabel')}
-          className="grid grid-cols-4 gap-1"
-        >
-          {FLIGHT_LEAD_COLOR_ORDER.map((id) => {
-            const selected = flightLeadColor === id;
-            const name = t(FLIGHT_COLOR_KEYS[id]);
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setFlightLeadColor(id)}
-                aria-pressed={selected}
-                aria-label={name}
-                title={name}
-                data-flight-lead-color={id}
-                className={cn(
-                  'flex min-h-[44px] cursor-pointer items-center justify-center rounded-[6px] border-0 bg-transparent transition-colors hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)]',
-                  selected && 'bg-[var(--surface-hover)]'
-                )}
-              >
-                <span
-                  aria-hidden="true"
-                  style={{ backgroundColor: FLIGHT_LEAD_COLOR_HEX[id] }}
-                  className={cn(
-                    'h-6 w-6 shrink-0 rounded-[4px] border border-[var(--border-strong)]',
-                    selected &&
-                      'ring-2 ring-[var(--accent-primary)] ring-offset-2 ring-offset-[var(--surface-primary)]'
-                  )}
-                />
-              </button>
-            );
-          })}
-        </div>
-        <p className="pt-2 text-[10px] leading-relaxed text-[var(--text-muted)]">
-          {t('appearance.flightLead.hint')}
-        </p>
-      </div>
 
       {/* Przełącznik i jego suwak są jedną grupą — bez linii podziału między nimi */}
       <div data-range-dim-group>

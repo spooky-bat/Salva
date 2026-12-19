@@ -28,23 +28,6 @@ export const CROSSHAIR_COLOR_HEX: Record<CrosshairColorId, string> = {
   white: '#f2f2f2',
 };
 
-export type FlightLeadColorId = 'dark' | 'gray' | 'light' | 'cyan';
-
-/** Kolejność kolorów płaskiej linii wiodącej w locie (Ustawienia → Wygląd). */
-export const FLIGHT_LEAD_COLOR_ORDER: FlightLeadColorId[] = [
-  'dark',
-  'gray',
-  'light',
-  'cyan',
-];
-
-export const FLIGHT_LEAD_COLOR_HEX: Record<FlightLeadColorId, string> = {
-  dark: '#666666',
-  gray: '#8c8c8c',
-  light: '#ededed',
-  cyan: '#67b8cc',
-};
-
 export const RANGE_DIM_PERCENT_MIN = 5;
 export const RANGE_DIM_PERCENT_MAX = 50;
 export const RANGE_DIM_PERCENT_STEP = 5;
@@ -62,10 +45,6 @@ export function clampRangeDimPercent(value: unknown): number {
   );
 }
 
-function isFlightLeadColor(value: unknown): value is FlightLeadColorId {
-  return value === 'dark' || value === 'gray' || value === 'light' || value === 'cyan';
-}
-
 const STORAGE_KEY = 'salva.appearance.v1';
 
 function isCrosshairColor(value: unknown): value is CrosshairColorId {
@@ -79,7 +58,6 @@ interface StoredAppearance {
   dispersionConeVisible?: unknown;
   rangeRingDimOutside?: unknown;
   rangeRingDimPercent?: unknown;
-  flightLeadColor?: unknown;
   azimuthScaleVisible?: unknown;
   anchorAimToLocation?: unknown;
   lastSalvoFloating?: unknown;
@@ -95,7 +73,6 @@ function loadInitial(): {
   dispersionConeVisible: boolean;
   rangeRingDimOutside: boolean;
   rangeRingDimPercent: number;
-  flightLeadColor: FlightLeadColorId;
   azimuthScaleVisible: boolean;
   anchorAimToLocation: boolean;
   lastSalvoFloating: boolean;
@@ -125,9 +102,6 @@ function loadInitial(): {
         ? stored.rangeRingDimOutside
         : false,
     rangeRingDimPercent: clampRangeDimPercent(stored?.rangeRingDimPercent),
-    flightLeadColor: isFlightLeadColor(stored?.flightLeadColor)
-      ? stored.flightLeadColor
-      : 'dark',
     azimuthScaleVisible:
       typeof stored?.azimuthScaleVisible === 'boolean'
         ? stored.azimuthScaleVisible
@@ -164,8 +138,6 @@ interface AppearanceState {
   rangeRingDimOutside: boolean;
   /** Siła zaciemnienia w procentach (5–50, krok 5). */
   rangeRingDimPercent: number;
-  /** Kolor płaskiej linii wiodącej w locie (po uderzeniu linia jest biała). */
-  flightLeadColor: FlightLeadColorId;
   /** Skala azymutu na pionowej linii celownika (domyślnie włączona). */
   azimuthScaleVisible: boolean;
   /** Celowanie 3D: mapa zakotwiczona i obracana w punkcie lokalizacji użytkownika. */
@@ -184,7 +156,6 @@ interface AppearanceState {
   setDispersionConeVisible: (visible: boolean) => void;
   setRangeRingDimOutside: (enabled: boolean) => void;
   setRangeRingDimPercent: (percent: number) => void;
-  setFlightLeadColor: (color: FlightLeadColorId) => void;
   setAzimuthScaleVisible: (visible: boolean) => void;
   setAnchorAimToLocation: (enabled: boolean) => void;
   setLastSalvoFloating: (enabled: boolean) => void;
@@ -210,7 +181,6 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       dispersionConeVisible: get().dispersionConeVisible,
       rangeRingDimOutside: get().rangeRingDimOutside,
       rangeRingDimPercent: get().rangeRingDimPercent,
-      flightLeadColor: get().flightLeadColor,
       azimuthScaleVisible: get().azimuthScaleVisible,
       anchorAimToLocation: get().anchorAimToLocation,
       lastSalvoFloating: get().lastSalvoFloating,
@@ -229,7 +199,6 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       dispersionConeVisible: get().dispersionConeVisible,
       rangeRingDimOutside: get().rangeRingDimOutside,
       rangeRingDimPercent: get().rangeRingDimPercent,
-      flightLeadColor: get().flightLeadColor,
       azimuthScaleVisible: get().azimuthScaleVisible,
       anchorAimToLocation: get().anchorAimToLocation,
       lastSalvoFloating: get().lastSalvoFloating,
@@ -248,7 +217,6 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       dispersionConeVisible: get().dispersionConeVisible,
       rangeRingDimOutside: get().rangeRingDimOutside,
       rangeRingDimPercent: get().rangeRingDimPercent,
-      flightLeadColor: get().flightLeadColor,
       azimuthScaleVisible: get().azimuthScaleVisible,
       anchorAimToLocation: get().anchorAimToLocation,
       lastSalvoFloating: get().lastSalvoFloating,
@@ -267,7 +235,6 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       dispersionConeVisible: get().dispersionConeVisible,
       rangeRingDimOutside: get().rangeRingDimOutside,
       rangeRingDimPercent: get().rangeRingDimPercent,
-      flightLeadColor: get().flightLeadColor,
       azimuthScaleVisible: get().azimuthScaleVisible,
       anchorAimToLocation: get().anchorAimToLocation,
       lastSalvoFloating: get().lastSalvoFloating,
@@ -286,7 +253,6 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       dispersionConeVisible: get().dispersionConeVisible,
       rangeRingDimOutside: get().rangeRingDimOutside,
       rangeRingDimPercent: get().rangeRingDimPercent,
-      flightLeadColor: get().flightLeadColor,
       azimuthScaleVisible: get().azimuthScaleVisible,
       anchorAimToLocation: get().anchorAimToLocation,
       lastSalvoFloating: get().lastSalvoFloating,
@@ -306,27 +272,6 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       dispersionConeVisible: get().dispersionConeVisible,
       rangeRingDimOutside: get().rangeRingDimOutside,
       rangeRingDimPercent: get().rangeRingDimPercent,
-      flightLeadColor: get().flightLeadColor,
-      azimuthScaleVisible: get().azimuthScaleVisible,
-      anchorAimToLocation: get().anchorAimToLocation,
-      lastSalvoFloating: get().lastSalvoFloating,
-      showSplash: get().showSplash,
-      mapPerformanceMode: get().mapPerformanceMode,
-      mapStyle: get().mapStyle,
-    });
-  },
-
-  setFlightLeadColor: (flightLeadColor) => {
-    if (!isFlightLeadColor(flightLeadColor)) return;
-    set({ flightLeadColor });
-    saveStored(STORAGE_KEY, {
-      crosshairColor: get().crosshairColor,
-      rangeRingAlwaysVisible: get().rangeRingAlwaysVisible,
-      projectileAnimation: get().projectileAnimation,
-      dispersionConeVisible: get().dispersionConeVisible,
-      rangeRingDimOutside: get().rangeRingDimOutside,
-      rangeRingDimPercent: get().rangeRingDimPercent,
-      flightLeadColor: get().flightLeadColor,
       azimuthScaleVisible: get().azimuthScaleVisible,
       anchorAimToLocation: get().anchorAimToLocation,
       lastSalvoFloating: get().lastSalvoFloating,
@@ -345,7 +290,6 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       dispersionConeVisible: get().dispersionConeVisible,
       rangeRingDimOutside: get().rangeRingDimOutside,
       rangeRingDimPercent: get().rangeRingDimPercent,
-      flightLeadColor: get().flightLeadColor,
       azimuthScaleVisible: get().azimuthScaleVisible,
       anchorAimToLocation: get().anchorAimToLocation,
       lastSalvoFloating: get().lastSalvoFloating,
@@ -364,7 +308,6 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       dispersionConeVisible: get().dispersionConeVisible,
       rangeRingDimOutside: get().rangeRingDimOutside,
       rangeRingDimPercent: get().rangeRingDimPercent,
-      flightLeadColor: get().flightLeadColor,
       azimuthScaleVisible: get().azimuthScaleVisible,
       anchorAimToLocation: get().anchorAimToLocation,
       lastSalvoFloating: get().lastSalvoFloating,
@@ -383,7 +326,6 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       dispersionConeVisible: get().dispersionConeVisible,
       rangeRingDimOutside: get().rangeRingDimOutside,
       rangeRingDimPercent: get().rangeRingDimPercent,
-      flightLeadColor: get().flightLeadColor,
       azimuthScaleVisible: get().azimuthScaleVisible,
       anchorAimToLocation: get().anchorAimToLocation,
       lastSalvoFloating: get().lastSalvoFloating,
@@ -402,7 +344,6 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       dispersionConeVisible: get().dispersionConeVisible,
       rangeRingDimOutside: get().rangeRingDimOutside,
       rangeRingDimPercent: get().rangeRingDimPercent,
-      flightLeadColor: get().flightLeadColor,
       azimuthScaleVisible: get().azimuthScaleVisible,
       anchorAimToLocation: get().anchorAimToLocation,
       lastSalvoFloating: get().lastSalvoFloating,
@@ -421,7 +362,6 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       dispersionConeVisible: get().dispersionConeVisible,
       rangeRingDimOutside: get().rangeRingDimOutside,
       rangeRingDimPercent: get().rangeRingDimPercent,
-      flightLeadColor: get().flightLeadColor,
       azimuthScaleVisible: get().azimuthScaleVisible,
       anchorAimToLocation: get().anchorAimToLocation,
       lastSalvoFloating: get().lastSalvoFloating,
@@ -441,7 +381,6 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       dispersionConeVisible: get().dispersionConeVisible,
       rangeRingDimOutside: get().rangeRingDimOutside,
       rangeRingDimPercent: get().rangeRingDimPercent,
-      flightLeadColor: get().flightLeadColor,
       azimuthScaleVisible: get().azimuthScaleVisible,
       anchorAimToLocation: get().anchorAimToLocation,
       lastSalvoFloating: get().lastSalvoFloating,
