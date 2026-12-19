@@ -72,6 +72,7 @@ interface StoredAppearance {
   azimuthScaleVisible?: unknown;
   anchorAimToLocation?: unknown;
   lastSalvoFloating?: unknown;
+  showSplash?: unknown;
 }
 
 function loadInitial(): {
@@ -85,6 +86,7 @@ function loadInitial(): {
   azimuthScaleVisible: boolean;
   anchorAimToLocation: boolean;
   lastSalvoFloating: boolean;
+  showSplash: boolean;
 } {
   const stored = loadStored<StoredAppearance>(STORAGE_KEY, {});
   return {
@@ -123,6 +125,8 @@ function loadInitial(): {
       typeof stored?.lastSalvoFloating === 'boolean'
         ? stored.lastSalvoFloating
         : true,
+    showSplash:
+      typeof stored?.showSplash === 'boolean' ? stored.showSplash : true,
   };
 }
 
@@ -146,6 +150,8 @@ interface AppearanceState {
   anchorAimToLocation: boolean;
   /** Ostatni ostrzał jako pływające okno/nakładka po lewej stronie mapy (domyślnie włączone). */
   lastSalvoFloating: boolean;
+  /** Splash screen z animacją rakiet przy uruchomieniu aplikacji (domyślnie włączony). */
+  showSplash: boolean;
   setCrosshairColor: (color: CrosshairColorId) => void;
   setRangeRingAlwaysVisible: (visible: boolean) => void;
   setProjectileAnimation: (enabled: boolean) => void;
@@ -156,6 +162,7 @@ interface AppearanceState {
   setAzimuthScaleVisible: (visible: boolean) => void;
   setAnchorAimToLocation: (enabled: boolean) => void;
   setLastSalvoFloating: (enabled: boolean) => void;
+  setShowSplash: (enabled: boolean) => void;
 }
 
 /**
@@ -179,6 +186,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       azimuthScaleVisible: get().azimuthScaleVisible,
       anchorAimToLocation: get().anchorAimToLocation,
       lastSalvoFloating: get().lastSalvoFloating,
+      showSplash: get().showSplash,
     });
   },
 
@@ -195,6 +203,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       azimuthScaleVisible: get().azimuthScaleVisible,
       anchorAimToLocation: get().anchorAimToLocation,
       lastSalvoFloating: get().lastSalvoFloating,
+      showSplash: get().showSplash,
     });
   },
 
@@ -211,6 +220,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       azimuthScaleVisible: get().azimuthScaleVisible,
       anchorAimToLocation: get().anchorAimToLocation,
       lastSalvoFloating: get().lastSalvoFloating,
+      showSplash: get().showSplash,
     });
   },
 
@@ -227,6 +237,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       azimuthScaleVisible: get().azimuthScaleVisible,
       anchorAimToLocation: get().anchorAimToLocation,
       lastSalvoFloating: get().lastSalvoFloating,
+      showSplash: get().showSplash,
     });
   },
 
@@ -243,6 +254,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       azimuthScaleVisible: get().azimuthScaleVisible,
       anchorAimToLocation: get().anchorAimToLocation,
       lastSalvoFloating: get().lastSalvoFloating,
+      showSplash: get().showSplash,
     });
   },
 
@@ -260,6 +272,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       azimuthScaleVisible: get().azimuthScaleVisible,
       anchorAimToLocation: get().anchorAimToLocation,
       lastSalvoFloating: get().lastSalvoFloating,
+      showSplash: get().showSplash,
     });
   },
 
@@ -277,6 +290,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       azimuthScaleVisible: get().azimuthScaleVisible,
       anchorAimToLocation: get().anchorAimToLocation,
       lastSalvoFloating: get().lastSalvoFloating,
+      showSplash: get().showSplash,
     });
   },
 
@@ -293,6 +307,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       azimuthScaleVisible: get().azimuthScaleVisible,
       anchorAimToLocation: get().anchorAimToLocation,
       lastSalvoFloating: get().lastSalvoFloating,
+      showSplash: get().showSplash,
     });
   },
 
@@ -309,6 +324,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       azimuthScaleVisible: get().azimuthScaleVisible,
       anchorAimToLocation: get().anchorAimToLocation,
       lastSalvoFloating: get().lastSalvoFloating,
+      showSplash: get().showSplash,
     });
   },
 
@@ -325,6 +341,24 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       azimuthScaleVisible: get().azimuthScaleVisible,
       anchorAimToLocation: get().anchorAimToLocation,
       lastSalvoFloating: get().lastSalvoFloating,
+      showSplash: get().showSplash,
+    });
+  },
+
+  setShowSplash: (showSplash) => {
+    set({ showSplash: Boolean(showSplash) });
+    saveStored(STORAGE_KEY, {
+      crosshairColor: get().crosshairColor,
+      rangeRingAlwaysVisible: get().rangeRingAlwaysVisible,
+      projectileAnimation: get().projectileAnimation,
+      dispersionConeVisible: get().dispersionConeVisible,
+      rangeRingDimOutside: get().rangeRingDimOutside,
+      rangeRingDimPercent: get().rangeRingDimPercent,
+      flightLeadColor: get().flightLeadColor,
+      azimuthScaleVisible: get().azimuthScaleVisible,
+      anchorAimToLocation: get().anchorAimToLocation,
+      lastSalvoFloating: get().lastSalvoFloating,
+      showSplash: get().showSplash,
     });
   },
 }));

@@ -18,7 +18,9 @@ createRoot(document.getElementById('root')!).render(<App />);
 const SPLASH_MIN_MS = 3000;
 const SPLASH_FADE_MS = 260;
 const splash = document.getElementById('app-splash');
-if (splash) {
+if (splash && document.documentElement.classList.contains('salva-splash-off')) {
+  splash.remove();
+} else if (splash) {
   const splashStart = (window as unknown as { __salvaSplashStart?: number })
     .__salvaSplashStart;
   const startedAt =

@@ -238,6 +238,9 @@ export const pl = {
   'settings.azimuthScale': 'Skala azymutu na celowniku',
   'settings.azimuthScaleHint':
     'Pokazuje skalę azymutu na górze pionowej linii celownika.',
+  'settings.showSplash': 'Ekran startowy (splash)',
+  'settings.showSplashHint':
+    'Pokazuje przy uruchomieniu animację rakiet na 3 s. Wyłączenie pomija ekran startowy.',
   'settings.lastSalvoFloating': 'Ostatni ostrzał — pływające okno na mapie',
   'settings.lastSalvoFloatingHint':
     'Pokazuje wynik ostatniego ostrzału jako nakładkę po lewej stronie mapy (zamiast karty w panelu Ostrzał).',

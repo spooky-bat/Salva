@@ -44,6 +44,9 @@
         opacity: 0;
         pointer-events: none;
       }
+      html.salva-splash-off #app-splash {
+        display: none !important;
+      }
       #app-splash .splash-rockets {
         display: flex;
         align-items: center;
@@ -69,6 +72,13 @@
     </style>
     <script>
       window.__salvaSplashStart = performance.now();
+      // Splash można wyłączyć w Ustawienia → Ogólne (salva.appearance.v1.showSplash).
+      try {
+        var salvaPrefs = JSON.parse(localStorage.getItem('salva.appearance.v1') || '{}');
+        if (salvaPrefs && salvaPrefs.showSplash === false) {
+          document.documentElement.classList.add('salva-splash-off');
+        }
+      } catch (e) {}
     </script>
   </head>
   <body>

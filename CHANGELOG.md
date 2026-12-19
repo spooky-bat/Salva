@@ -1,9 +1,15 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.39.8
+Aktualna wersja: 0.40.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.40.0] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
+
+### Dodano
+- **Przełącznik splash screena w Ustawienia → Ogólne**: „Ekran startowy (splash)” (`showSplash` w `salva.appearance.v1`, domyślnie włączony). Wyłączenie powoduje pominięcie ekranu startowego — inline script w `index.html` czyta `showSplash` z localStorage przed pierwszym renderem i dodaje `html.salva-splash-off` (CSS `display: none`), a `main.tsx` od razu usuwa element splash.
+- Klucze i18n: `settings.showSplash`, `settings.showSplashHint`.
 
 ## [0.39.8] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
 

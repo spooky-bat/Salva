@@ -29,6 +29,8 @@ export function GeneralSettingsCategory() {
   const setAzimuthScaleVisible = useAppearanceStore(
     (s) => s.setAzimuthScaleVisible
   );
+  const showSplash = useAppearanceStore((s) => s.showSplash);
+  const setShowSplash = useAppearanceStore((s) => s.setShowSplash);
   const lastSalvoFloating = useAppearanceStore((s) => s.lastSalvoFloating);
   const setLastSalvoFloating = useAppearanceStore(
     (s) => s.setLastSalvoFloating
@@ -46,6 +48,13 @@ export function GeneralSettingsCategory() {
       className="divide-y divide-[var(--border-subtle)]"
       data-settings-category="general"
     >
+      <ToggleRow
+        label={t('settings.showSplash')}
+        hint={t('settings.showSplashHint')}
+        checked={showSplash}
+        onChange={setShowSplash}
+      />
+
       <ToggleRow
         label={t('settings.rangeRingAlways')}
         hint={t('settings.rangeRingAlwaysHint')}
