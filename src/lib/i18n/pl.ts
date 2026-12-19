@@ -84,7 +84,7 @@ export const pl = {
   'ballistic.manualPickHint': 'Przesuń mapę, aby ustawić stanowisko w celowniku',
   'ballistic.fire': 'Ostrzał',
   'ballistic.modeExit': 'Wyjdź z trybu ostrzału',
-  'ballistic.flightCountdown': 'Pocisk w locie… Uderzenie za {seconds} s',
+  'ballistic.flightCountdown': '{seconds} s',
   'ballistic.fireHint': 'Wymagany cel i pozycja GPS.',
   'ballistic.fireSupportLabel': 'Rodzaj wsparcia ogniowego',
   'ballistic.fireSupport.mortar': 'Moździerz',

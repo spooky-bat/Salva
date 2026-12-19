@@ -161,17 +161,19 @@ export function BallisticMapControls() {
         </svg>
       </button>
 
-      {/* Odliczanie do uderzenia — na dole/środku obszaru mapy */}
+      {/* Odliczanie do uderzenia — na lewo od przycisku „Ostrzał”, na linii wiodącej celownika;
+          białe cyfry w stylu etykiet skali azymutu (kompasu) */}
       {flight && remainingMs !== null && (
         <div
           data-flight-countdown
-          className="pointer-events-none absolute left-1/2 z-30 -translate-x-1/2 whitespace-nowrap rounded-[6px] border border-[var(--border-subtle)] bg-[var(--surface-elevated)]/95 px-3 py-2 font-mono text-[11px] tabular-nums text-[var(--text-primary)] shadow-[var(--shadow-popover)] backdrop-blur"
+          className="pointer-events-none absolute top-1/2 right-[64px] z-30 -translate-y-1/2 whitespace-nowrap rounded-[2px] px-[3px] font-mono text-[10px] leading-[14px] tabular-nums"
           style={{
-            bottom: 'calc(env(safe-area-inset-bottom, 0px) + 18px)',
+            color: '#ffffff',
+            backgroundColor: 'rgba(10, 10, 10, 0.9)',
           }}
         >
           {t('ballistic.flightCountdown', {
-            seconds: (remainingMs / 1000).toFixed(1),
+            seconds: (remainingMs / 1000).toFixed(2).replace('.', ','),
           })}
         </div>
       )}

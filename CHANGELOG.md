@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.40.7
+Aktualna wersja: 0.40.8
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.40.8] — 2026-12-19 (gałąź `main`)
+
+### Zmieniono
+- **Licznik odliczania lotu pocisku przeniesiony z dołu mapy na lewo od przycisku „Ostrzał”**, na poziomej linii wiodącej celownika (`right: 64 px`, wyśrodkowany pionowo). Wygląd jak etykiety skali azymutu/kompasu: białe cyfry (`#fff`), `font-mono text-[10px] leading-[14px] tabular-nums`, tło `rgba(10,10,10,0.9)`, `rounded-[2px]`; format z przecinkiem i dwoma miejscami: `0,00 s` (`ballistic.flightCountdown` = `{seconds} s`).
 
 ## [0.40.7] — 2026-12-19 (gałąź `main`)
 
