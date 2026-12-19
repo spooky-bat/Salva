@@ -47,7 +47,7 @@ Klient (odbiornik) → serwer:
 ```json
 { "type": "register", "opID": "salva-demo", "id": "receiver-1", "label": "Tablet obserwatora" }
 { "type": "heartbeat", "opID": "salva-demo" }
-{ "type": "ack", "opID": "salva-demo", "hitId": "hit-...", "id": "receiver-1", "status": "confirmed" }
+{ "type": "ack", "opID": "salva-demo", "hitId": "hit-...", "id": "receiver-1", "status": "acknowledged" }
 { "type": "receiver_location", "opID": "salva-demo", "id": "receiver-1", "label": "Tablet",
   "lat": 52.2297, "lon": 21.0122, "accuracy_m": 12.5, "time": 1766102620 }
 ```
@@ -65,9 +65,9 @@ Serwer → klient:
   "timestamp": "2026-12-18T22:26:17.000Z", "receivedAt": "2026-12-18T22:26:17.120Z",
   "source": "salva" }
 { "type": "ack_ok", "opID": "salva-demo", "hitId": "hit-...", "id": "receiver-1",
-  "status": "confirmed", "timestamp": "..." }
+  "status": "acknowledged", "timestamp": "..." }
 { "type": "hit_ack", "opID": "salva-demo", "hitId": "hit-...", "id": "receiver-1",
-  "label": "Tablet", "status": "confirmed", "timestamp": "...", "ackCount": 1 }
+  "label": "Tablet", "status": "acknowledged", "timestamp": "...", "ackCount": 1 }
 { "type": "receiver_location", "opID": "salva-demo", "id": "receiver-1", "label": "Tablet",
   "lat": 52.2297, "lon": 21.0122, "accuracy_m": 12.5,
   "timestamp": "...", "receivedAt": "..." }

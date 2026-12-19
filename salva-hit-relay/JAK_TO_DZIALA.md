@@ -2,7 +2,7 @@
 
 Krótki opis „kto, co, gdzie wysyła i co dostaje z powrotem”. Szczegóły techniczne: `README.md`. Co działa, a czego jeszcze nie ma: `STAN.md`.
 
-> **Ważne:** dziś **Salva nie widzi potwierdzeń alarmu** — `ack`/`hit_ack` widzi serwer (logi, rejestr w RAM) i odbiorniki na tym samym `opID` (np. strona testowa). Salva dostaje tylko `delivered: N` (ile urządzeń dostało `hit`), a nie kto potwierdził. Dodanie podglądu potwierdzeń dla Salvy jest w planach — patrz `STAN.md`.
+> **Ważne (od Salva 0.32.0):** Salva **widzi potwierdzenia alarmu** — po przyjętym trafieniu łączy się z relay jako obserwator WS (`register` z `role: "observer"`, okno 150 s) i odbiera `hit_ack`; pokazuje `hitId` i potwierdzenia w dzienniku wysyłek, liczniki „Trafienia potwierdzone: X / Y” / „Potwierdzenia odbioru: N” w panelu Ostrzał oraz tabelę w osobnej szufladzie „Rejestr trafień” (0.36.0). Brakuje jeszcze trwałego widoku zbiorczego na serwerze — patrz `STAN.md` i `PLAN_PODGLADU.md`.
 
 ## Trzy części
 
