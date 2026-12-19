@@ -1,4 +1,5 @@
 import type { SalvaModule } from '@/lib/modules/types';
+import { useHiddenModulesStore } from '@/lib/contracts/hiddenModules';
 import { mapCoreModule } from './map-core';
 import { gridsModule } from './grids';
 import { locationModule } from './location';
@@ -27,7 +28,18 @@ export const railModules: SalvaModule[] = modules.filter(
   (m) => m.Panel && m.rail !== false
 );
 
-/** Moduły wyłączone z menu (mają panel, ale `rail: false`) — lista w Ustawienia → Moduły. */
-export const hiddenModules: SalvaModule[] = modules.filter(
-  (m) => m.Panel && m.rail === false
+/**
+ * Moduły wyłączone z menu (mają panel, ale `rail: false`) — publikowane przez
+ * kontrakt `lib/contracts/hiddenModules` (lista w Ustawienia → Moduły),
+ * żeby moduł ustawień nie importował rejestru (brak cyklu importów).
+ */
+useHiddenModulesStore.getState().setItems(
+  modules
+    .filter((m) => m.Panel && m.rail === false)
+    .map((m) => ({
+      id: m.id,
+      titleKey: m.titleKey,
+      descriptionKey: m.descriptionKey,
+      icon: m.icon,
+    }))
 );

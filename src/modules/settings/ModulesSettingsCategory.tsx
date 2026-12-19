@@ -1,5 +1,5 @@
 import { useI18n } from '@/lib/i18n';
-import { hiddenModules } from '@/modules/registry';
+import { useHiddenModulesStore } from '@/lib/contracts/hiddenModules';
 
 /**
  * Kategoria Ustawień „Moduły” — lista modułów wyłączonych z menu (paska bocznego).
@@ -7,6 +7,7 @@ import { hiddenModules } from '@/modules/registry';
  */
 export function ModulesSettingsCategory() {
   const { t } = useI18n();
+  const hiddenModules = useHiddenModulesStore((s) => s.items);
 
   return (
     <div className="space-y-3" data-settings-category="modules">

@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.40.0
+Aktualna wersja: 0.40.1
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.40.1] — 2026-12-19 (gałąź `review/2026-12-19-kontrola`)
+
+### Poprawiono
+- **Cykl importów** przy kontroli kodu: `ModulesSettingsCategory` importował `@/modules/registry` (rejestr importuje moduł ustawień → cykl; przy HMR `ReferenceError: Cannot access 'settingsModule' before initialization`). Dodano kontrakt `lib/contracts/hiddenModules.ts` (`useHiddenModulesStore`); rejestr publikuje tam listę modułów `rail: false`, a kategoria „Moduły” czyta wyłącznie kontrakt z `lib/`.
 
 ## [0.40.0] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
 
