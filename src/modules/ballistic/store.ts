@@ -76,15 +76,18 @@ interface BallisticState extends PersistedBallistic {
   fireSupport: FireSupportId;
   /** Czy rysować linię i punkt ostatniej salwy (czyści się przy wyjściu z trybu). */
   showSalvo: boolean;
-  /** Trwający lot pocisku (animacja); null gdy brak. */
-  flight: ActiveFlight | null;
+  /** Trwające loty pocisków (animacja) — może ich być kilka jednocześnie. */
+  flights: ActiveFlight[];
   setFireSupport: (fireSupport: FireSupportId) => void;
   dismissSalvo: () => void;
   setTarget: (target: TargetCenter | null) => void;
   fire: () => SalvoResult | null;
-  /** Kończy lot: zapisuje salwę, wysyła uplink i pokazuje trafienie. */
-  completeFlight: () => SalvoResult | null;
-  /** Przerywa lot bez zapisu (wyjście z trybu). */
+  /**
+   * Kończy lot: zapisuje salwę, wysyła uplink i pokazuje trafienie.
+   * Z `salvoId` kończy tylko ten pocisk; bez niego — wszystkie aktywne loty.
+   */
+  completeFlight: (salvoId?: string) => SalvoResult | null;
+  /** Przerywa wszystkie aktywne loty bez zapisu (wyjście z trybu). */
   cancelFlight: () => void;
 }
 
@@ -107,7 +110,7 @@ export const useBallisticStore = create<BallisticState>((set, get) => ({
     ? persisted.fireSupport
     : DEFAULT_FIRE_SUPPORT,
   showSalvo: false,
-  flight: null,
+  flights: [],
 
   setFireSupport: (fireSupport) => {
     if (!isFireSupportId(fireSupport)) return;
@@ -117,7 +120,7 @@ export const useBallisticStore = create<BallisticState>((set, get) => ({
 
   dismissSalvo: () => set({ showSalvo: false }),
 
-  cancelFlight: () => set({ flight: null }),
+  cancelFlight: () => set({ flights: [] }),
 
   setTarget: (target) => {
     set({ target });
@@ -128,7 +131,7 @@ export const useBallisticStore = create<BallisticState>((set, get) => ({
     const state = get();
     const target = state.target;
     const position = useLocationStore.getState().position;
-    if (!target || !position || state.flight) return null;
+    if (!target || !position) return null;
 
     const shooter = { lat: position.lat, lon: position.lon };
 
@@ -183,13 +186,15 @@ export const useBallisticStore = create<BallisticState>((set, get) => ({
     const animate = useAppearanceStore.getState().projectileAnimation;
     if (animate) {
       // Lot pocisku: stara salwa znika, wpis/uplink dopiero po uderzeniu.
+      // Kolejne strzały mogą startować, gdy poprzednie pociski są jeszcze w locie.
+      const newFlight: ActiveFlight = {
+        salvo: result,
+        startedAt: at,
+        durationMs: computeFlightDurationMs(profile, result.distanceM),
+      };
       set({
         showSalvo: false,
-        flight: {
-          salvo: result,
-          startedAt: at,
-          durationMs: computeFlightDurationMs(profile, result.distanceM),
-        },
+        flights: [...state.flights, newFlight],
       });
       return result;
     }
@@ -210,23 +215,42 @@ export const useBallisticStore = create<BallisticState>((set, get) => ({
     return result;
   },
 
-  completeFlight: () => {
+  completeFlight: (salvoId) => {
     const state = get();
-    const flight = state.flight;
-    if (!flight) return null;
+    const finished = salvoId
+      ? state.flights.filter((f) => f.salvo.id === salvoId)
+      : state.flights;
+    if (finished.length === 0) return null;
+    const finishedIds = new Set(finished.map((f) => f.salvo.id));
     const completedAt = platform.clock.now();
-    const completed: SalvoResult = { ...flight.salvo, at: completedAt };
-    const salvos = [completed, ...state.salvos].slice(0, MAX_SALVOS);
-    set({ salvos, flight: null, showSalvo: true });
-    saveStored(STORAGE_KEY, snapshot({ ...get(), salvos }));
-    void useUplinkStore.getState().submitSalvo({
-      lat: completed.impact.lat,
-      lon: completed.impact.lon,
-      mgrs: completed.mgrs,
-      wgs84: completed.wgs84,
+    const completedSalvos: SalvoResult[] = finished.map((f) => ({
+      ...f.salvo,
       at: completedAt,
-      hitRadiusM: completed.radiusM,
+    }));
+    // Nowsze (później wystrzelone) na początku historii.
+    const salvos = [
+      ...[...completedSalvos].reverse(),
+      ...state.salvos,
+    ].slice(0, MAX_SALVOS);
+    const remainingFlights = state.flights.filter(
+      (f) => !finishedIds.has(f.salvo.id)
+    );
+    set({
+      salvos,
+      flights: remainingFlights,
+      showSalvo: true,
     });
-    return completed;
+    saveStored(STORAGE_KEY, snapshot({ ...get(), salvos }));
+    for (const completed of completedSalvos) {
+      void useUplinkStore.getState().submitSalvo({
+        lat: completed.impact.lat,
+        lon: completed.impact.lon,
+        mgrs: completed.mgrs,
+        wgs84: completed.wgs84,
+        at: completedAt,
+        hitRadiusM: completed.radiusM,
+      });
+    }
+    return completedSalvos[completedSalvos.length - 1] ?? null;
   },
 }));

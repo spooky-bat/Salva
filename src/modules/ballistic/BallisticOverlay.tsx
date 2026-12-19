@@ -223,7 +223,7 @@ export function BallisticOverlay() {
   const target = useBallisticStore((s) => s.target);
   const fireSupport = useBallisticStore((s) => s.fireSupport);
   const latest = useBallisticStore((s) => s.salvos[0] ?? null);
-  const flight = useBallisticStore((s) => s.flight);
+  const flights = useBallisticStore((s) => s.flights);
   const position = useLocationStore((s) => s.position);
   const rangeRingAlwaysVisible = useAppearanceStore(
     (s) => s.rangeRingAlwaysVisible
@@ -491,45 +491,52 @@ export function BallisticOverlay() {
     );
   }, [ready, lightMap]);
 
-  // Wyłączenie animacji w trakcie lotu kończy go natychmiast (trafienie + wynik).
+  // Wyłączenie animacji w trakcie lotu kończy wszystkie aktywne loty natychmiast.
   useEffect(() => {
-    if (flight && !projectileAnimation) {
+    if (flights.length > 0 && !projectileAnimation) {
       useBallisticStore.getState().completeFlight();
     }
-  }, [flight, projectileAnimation]);
+  }, [flights, projectileAnimation]);
 
-  // Animacja lotu: wiodąca długa kreska + przerywany ślad za nią.
-  // Punkt trafienia jest wylosowany, ale niewidoczny aż do uderzenia.
+  // Animacja lotu (także wielu pocisków naraz): dla każdego aktywnego lotu
+  // rysujemy wiodącą długą kreskę i przerywany ślad. Punkt trafienia jest
+  // wylosowany, ale niewidoczny aż do uderzenia.
   useEffect(() => {
     if (!ready) return;
-    if (!flight) {
+    if (flights.length === 0) {
       upsertGeoJsonSource(FLIGHT_SOURCE_ID, EMPTY_FC);
       return;
     }
-    const { salvo, startedAt, durationMs } = flight;
-    const shooter = salvo.shooter;
-    const impact = salvo.impact;
-    const profile = getFireSupportProfile(salvo.fireSupport ?? 'mortar');
-    const route = salvo.route ?? profile.route;
-    const pointAt = (p: number): { lat: number; lon: number } =>
-      computeRoutePoint(shooter, impact, p, route);
 
     let raf = 0;
     let cancelled = false;
     const tick = () => {
       if (cancelled) return;
-      const now = platform.clock.now();
-      const p = Math.min(
-        1,
-        Math.max(0, (now - startedAt) / Math.max(1, durationMs))
-      );
-      if (p >= 1) {
+      const active = useBallisticStore.getState().flights;
+      if (active.length === 0) {
         upsertGeoJsonSource(FLIGHT_SOURCE_ID, EMPTY_FC);
-        useBallisticStore.getState().completeFlight();
         return;
       }
+      const now = platform.clock.now();
       const features: Feature<LineString, { kind: string }>[] = [];
-      if (p > 0) {
+      const finishedIds: string[] = [];
+
+      for (const flight of active) {
+        const p = Math.min(
+          1,
+          Math.max(0, (now - flight.startedAt) / Math.max(1, flight.durationMs))
+        );
+        if (p >= 1) {
+          finishedIds.push(flight.salvo.id);
+          continue;
+        }
+        if (p <= 0) continue;
+        const salvo = flight.salvo;
+        const profile = getFireSupportProfile(salvo.fireSupport ?? 'mortar');
+        const route = salvo.route ?? profile.route;
+        const pointAt = (q: number): { lat: number; lon: number } =>
+          computeRoutePoint(salvo.shooter, salvo.impact, q, route);
+
         // Przebyty ślad i odcinek wiodący próbkowane wzdłuż trasy (prosta lub fala).
         const trailCoords: [number, number][] = [];
         for (let i = 0; i <= 28; i++) {
@@ -553,10 +560,18 @@ export function BallisticOverlay() {
           geometry: { type: 'LineString', coordinates: leadCoords },
         });
       }
+
       upsertGeoJsonSource(FLIGHT_SOURCE_ID, {
         type: 'FeatureCollection',
         features,
       });
+
+      if (finishedIds.length > 0) {
+        for (const id of finishedIds) {
+          useBallisticStore.getState().completeFlight(id);
+        }
+        return;
+      }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -564,7 +579,7 @@ export function BallisticOverlay() {
       cancelled = true;
       cancelAnimationFrame(raf);
     };
-  }, [ready, flight]);
+  }, [ready, flights]);
 
   return <FlightArcOverlay />;
 }

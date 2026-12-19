@@ -44,7 +44,6 @@ export function BallisticPanel() {
   const position = useLocationStore((s) => s.position);
   const target = useBallisticStore((s) => s.target);
   const salvos = useBallisticStore((s) => s.salvos);
-  const flight = useBallisticStore((s) => s.flight);
   const fireSupport = useBallisticStore((s) => s.fireSupport);
   const setFireSupport = useBallisticStore((s) => s.setFireSupport);
   const fire = useBallisticStore((s) => s.fire);
@@ -62,7 +61,7 @@ export function BallisticPanel() {
       ? classifyRange(profile, targetDistanceM)
       : null;
   const canFire = Boolean(
-    target && position && rangeStatus === 'in-range' && !flight
+    target && position && rangeStatus === 'in-range'
   );
   const dispersionRadiusM =
     targetDistanceM !== null
@@ -73,7 +72,7 @@ export function BallisticPanel() {
 
   const handleFire = () => {
     const result = fire();
-    if (result && !useBallisticStore.getState().flight) {
+    if (result && useBallisticStore.getState().flights.length === 0) {
       requestAnimationFrame(() => {
         resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       });

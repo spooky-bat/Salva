@@ -3,7 +3,7 @@ import { platform } from '@/lib/platform';
 import { projectLngLat } from '@/lib/map/api';
 import { useMapRuntime } from '@/lib/map/runtime';
 import { useAppearanceStore } from '@/lib/contracts/appearance';
-import { useBallisticStore } from './store';
+import { useBallisticStore, type ActiveFlight } from './store';
 import {
   computeRoutePoint,
   getFireSupportProfile,
@@ -33,19 +33,20 @@ function arcHeightAt(t: number, height: number, exponent: number): number {
 }
 
 /**
- * Wizualna (nie fizyczna) parabola lotu pocisku na półprzezroczystej
+ * Wizualna (nie fizyczna) parabola jednego lotu pocisku na półprzezroczystej
  * „zasłonie” stojącej pionowo nad osią strzału. Rysowana w SVG nad mapą,
- * rzutowana przez `projectLngLat` w każdym kroku animacji (podąża za ruchem,
- * zoomem, obrotem i przechyłem kamery). Pokazuje wyłącznie przebyty fragment
- * toru — nic przed pociskiem, więc punkt trafienia pozostaje ukryty.
+ * rzutowana przez `projectLngLat` w każdym kroku animacji. Pokazuje wyłącznie
+ * przebyty fragment toru — nic przed pociskiem, więc punkt trafienia pozostaje ukryty.
  */
-export function FlightArcOverlay() {
-  const ready = useMapRuntime((s) => s.ready);
-  const flight = useBallisticStore((s) => s.flight);
-  const mapStyle = useAppearanceStore((s) => s.mapStyle);
-  // Na jasnej mapie parabola i pocisk są czarne (czarna linia w powietrzu).
-  const lightMap = mapStyle === 'light';
-
+function FlightArc({
+  flight,
+  ready,
+  lightMap,
+}: {
+  flight: ActiveFlight;
+  ready: boolean;
+  lightMap: boolean;
+}) {
   const sheetRef = useRef<SVGPolygonElement>(null);
   const trailRef = useRef<SVGPathElement>(null);
   const leadRef = useRef<SVGPathElement>(null);
@@ -53,7 +54,7 @@ export function FlightArcOverlay() {
   const glowRef = useRef<SVGCircleElement>(null);
 
   useEffect(() => {
-    if (!ready || !flight) return;
+    if (!ready) return;
     const { salvo, startedAt, durationMs } = flight;
     const shooter = salvo.shooter;
     const impact = salvo.impact;
@@ -173,7 +174,7 @@ export function FlightArcOverlay() {
     };
   }, [ready, flight]);
 
-  if (!flight || !ready) return null;
+  const gradientId = `salva-arc-sheet-${flight.salvo.id}`;
 
   return (
     <svg
@@ -182,7 +183,7 @@ export function FlightArcOverlay() {
       aria-hidden="true"
     >
       <defs>
-        <linearGradient id="salva-arc-sheet" x1="0" y1="1" x2="0" y2="0">
+        <linearGradient id={gradientId} x1="0" y1="1" x2="0" y2="0">
           {lightMap ? (
             <>
               <stop offset="0%" stopColor="#000000" stopOpacity="0.16" />
@@ -204,7 +205,7 @@ export function FlightArcOverlay() {
         ref={sheetRef}
         data-flight-arc-sheet
         points=""
-        fill="url(#salva-arc-sheet)"
+        fill={`url(#${gradientId})`}
         stroke={lightMap ? 'rgba(0,0,0,0.28)' : 'rgba(255,255,255,0.28)'}
         strokeWidth={1}
         strokeLinejoin="round"
@@ -258,5 +259,31 @@ export function FlightArcOverlay() {
         opacity={0}
       />
     </svg>
+  );
+}
+
+/**
+ * Nakładka łuków lotu — renderuje osobny łuk dla każdego aktywnego pocisku
+ * (kilka rakiet może być w locie jednocześnie).
+ */
+export function FlightArcOverlay() {
+  const ready = useMapRuntime((s) => s.ready);
+  const flights = useBallisticStore((s) => s.flights);
+  const mapStyle = useAppearanceStore((s) => s.mapStyle);
+  const lightMap = mapStyle === 'light';
+
+  if (!ready || flights.length === 0) return null;
+
+  return (
+    <>
+      {flights.map((flight) => (
+        <FlightArc
+          key={flight.salvo.id}
+          flight={flight}
+          ready={ready}
+          lightMap={lightMap}
+        />
+      ))}
+    </>
   );
 }

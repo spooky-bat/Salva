@@ -1,9 +1,19 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.48.0
+Aktualna wersja: 0.49.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.49.0] — 2026-12-19 (gałąź `fix/flight-time-distance`)
+
+### Zmieniono
+- **Można strzelać kolejne pociski, gdy poprzednie są jeszcze w locie** — pojedynczy `flight` zastąpiony listą `flights` w `ballistic/store.ts`:
+  - `fire()` nie blokuje się już przy aktywnym locie — każdy strzał dodaje nowy lot (własny tor, czas, uderzenie); `completeFlight(salvoId?)` kończy pojedynczy lot lub wszystkie (każdy zakończony pocisk trafia do historii i wysyłki osobno),
+  - przycisk „Ostrzał” jest gotowy do strzału także podczas lotu poprzednich pocisków (czerwona ramka), rakieta pulsuje, dopóki leci co najmniej jeden pocisk,
+  - licznik na mapie pokazuje czas do **najbliższego** uderzenia (`useFlightRemainingMs` — minimum z aktywnych lotów),
+  - mapa rysuje ślady i linie wiodące **wszystkich** aktywnych pocisków jednocześnie, a nakładka 3D (`FlightArcOverlay`) renderuje osobny łuk dla każdego lotu (unikalne gradienty),
+  - wyłączenie animacji / wyjście z trybu kończy wszystkie aktywne loty.
 
 ## [0.48.0] — 2026-12-19 (gałąź `fix/flight-time-distance`)
 

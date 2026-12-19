@@ -29,7 +29,7 @@ export function BallisticMapControls() {
   const canMark = canMarkPick && pickValid;
   const target = useBallisticStore((s) => s.target);
   const fireSupport = useBallisticStore((s) => s.fireSupport);
-  const flight = useBallisticStore((s) => s.flight);
+  const flights = useBallisticStore((s) => s.flights);
   const position = useLocationStore((s) => s.position);
   const remainingMs = useFlightRemainingMs();
 
@@ -42,11 +42,12 @@ export function BallisticMapControls() {
     targetDistanceM !== null
       ? classifyRange(profile, targetDistanceM)
       : null;
+  // Można strzelać kolejne pociski, nawet gdy poprzednie są jeszcze w locie.
   const canFire = Boolean(
-    target && position && rangeStatus === 'in-range' && !flight
+    target && position && rangeStatus === 'in-range'
   );
-  /** Animacja rakiety tylko po strzale — gdy trwa lot i przycisk jest zablokowany. */
-  const animateIcon = Boolean(flight);
+  /** Animacja rakiety — gdy trwa lot (co najmniej jednego pocisku). */
+  const animateIcon = flights.length > 0;
 
   const handleExit = () => {
     useFireModeStore.getState().exit();
@@ -171,7 +172,7 @@ export function BallisticMapControls() {
 
       {/* Odliczanie do uderzenia — na lewo od przycisku „Ostrzał”, na linii wiodącej celownika;
           białe cyfry w stylu etykiet skali azymutu (kompasu) */}
-      {flight && remainingMs !== null && (
+      {flights.length > 0 && remainingMs !== null && (
         <div
           data-flight-countdown
           className="pointer-events-none absolute top-1/2 right-[64px] z-30 -translate-y-1/2 whitespace-nowrap rounded-[3px] px-[5px] font-mono text-[15px] leading-[21px] tabular-nums"
