@@ -4,6 +4,8 @@ Mały serwer (Node.js + `ws`), który przyjmuje **zgłoszenia trafienia** z Salv
 
 Wzorowany na `Node_GPS_Relay`, ale to **nowy, osobny protokół** (bez OsmAnd, bez parametrów `alt`/`speed`/`bearing`/`batt`). HTTP i WebSocket dzielą jeden port.
 
+> Prosty opis „po ludzku” (kto co gdzie wysyła i co dostaje): **[JAK_TO_DZIALA.md](./JAK_TO_DZIALA.md)**.
+
 ## Protokół — HTTP (Salva → serwer)
 
 ```http
