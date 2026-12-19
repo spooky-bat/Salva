@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.34.0
+Aktualna wersja: 0.34.1
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.34.1] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
+
+### Zmieniono
+- **Moduł „Warstwy GeoJSON” wyłączony z menu** (`draw`: `rail: false`, dodane `descriptionKey: 'draw.description'`) — moduł i jego kod zostają, ale nie ma go na pasku bocznym; widnieje w **Ustawienia → Moduły** jako „Wyłączony” (obok Narzędzi).
 
 ## [0.34.0] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
 
