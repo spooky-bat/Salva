@@ -179,6 +179,31 @@ export const pl = {
   'settings.category.general': 'Ogólne',
   'settings.category.uplink': 'Wysyłka',
   'settings.category.appearance': 'Wygląd',
+  'settings.category.qr': 'Kod QR',
+  'settings.qr.description':
+    'Generator kodu QR konfiguracji dla Salva RX (format JSON: serverUrl, opID, receiverId, label). Po zeskanowaniu odbiornik wypełnia formularz — nie łączy się automatycznie.',
+  'settings.qr.serverUrl': 'Adres serwera (wss://)',
+  'settings.qr.serverUrlPlaceholder': 'wss://salvahit.bieda.it',
+  'settings.qr.opID': 'Operation ID (opID)',
+  'settings.qr.opIDPlaceholder': 'Salva-Op1',
+  'settings.qr.receiverId': 'Identyfikator odbiornika (receiverId, opcjonalny)',
+  'settings.qr.receiverIdPlaceholder': 'receiver-tablet-1',
+  'settings.qr.label': 'Nazwa urządzenia (label, opcjonalna)',
+  'settings.qr.labelPlaceholder': 'Tablet obserwatora',
+  'settings.qr.payload': 'Payload JSON',
+  'settings.qr.hint':
+    'Korekcja błędów M, margines 4 moduły, ciemny kod na jasnym tle. Po zeskanowaniu w Salva RX sprawdź pola i kliknij Połącz.',
+  'settings.qr.empty': 'Uzupełnij adres serwera i opID, aby wygenerować kod.',
+  'settings.qr.warn.ws':
+    'ws:// jest dopuszczalne, ale zalecane jest wss://.',
+  'settings.qr.error.serverUrl':
+    'Adres serwera musi mieć schemat wss:// lub ws:// i niepusty host.',
+  'settings.qr.error.opID':
+    'opID: 1–64 znaki [A-Za-z0-9._:-], musi zaczynać się literą lub cyfrą.',
+  'settings.qr.error.receiverId':
+    'receiverId: 1–64 znaki, wyłącznie małe litery, cyfry oraz . _ : -',
+  'settings.qr.error.label': 'label: maksymalnie 32 znaki.',
+  'settings.qr.error.tooLong': 'Kod przekracza 2048 znaków.',
   'settings.category.modules': 'Moduły',
   'settings.modules.description':
     'Moduły wyłączone z paska bocznego. Lista wyłącznie informacyjna — moduły są ukryte w menu.',

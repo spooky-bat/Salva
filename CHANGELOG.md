@@ -1,9 +1,19 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.34.1
+Aktualna wersja: 0.35.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.35.0] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
+
+### Dodano
+- **Generator kodów QR dla Salva RX**: **Ustawienia → Kod QR** (ikona `QrCode`) — formularz `serverUrl` (wss://, wstępnie wypełniany z endpointu Wysyłki), `opID` (wstępnie z Wysyłki), `receiverId` (opcjonalny) i `label` (opcjonalna, max 32 znaki) z podglądem kodu QR i payloadu JSON.
+  - Format **JSON** wg `FORMATY_QR.md` (`{ "serverUrl", "opID", "receiverId"?, "label"? }`, UTF-8), korekcja błędów **M**, margines **4 moduły**, ciemny kod na jasnym tle.
+  - Walidacja jak w Salva RX: `serverUrl` tylko `wss://`/`ws://` z hostem (dla `ws://` ostrzeżenie), `opID` wg `^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$`, `receiverId` opcjonalny wg `^[a-z0-9._:-]{1,64}$`, `label` ≤ 32 znaki, payload ≤ 2048 znaków; błędy pokazywane na liście zamiast kodu.
+  - Konfiguracja generatora zapisywana lokalnie w `salva.qr.config.v1`.
+  - Nowa zależność: `uqr` (render SVG po stronie klienta, bez sieci).
+- Klucze i18n: `settings.category.qr`, `settings.qr.*`.
 
 ## [0.34.1] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
 

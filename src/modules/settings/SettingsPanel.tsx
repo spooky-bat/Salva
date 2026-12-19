@@ -3,6 +3,7 @@ import {
   Grid3X3,
   Palette,
   Plug,
+  QrCode,
   Send,
   Settings2,
   Wrench,
@@ -16,8 +17,16 @@ import { UplinkSettingsCategory } from './UplinkSettingsCategory';
 import { AppearanceSettingsCategory } from './AppearanceSettingsCategory';
 import { DevSettingsCategory } from './DevSettingsCategory';
 import { ModulesSettingsCategory } from './ModulesSettingsCategory';
+import { QrSettingsCategory } from './QrSettingsCategory';
 
-type CategoryId = 'grids' | 'general' | 'uplink' | 'appearance' | 'modules' | 'dev';
+type CategoryId =
+  | 'grids'
+  | 'general'
+  | 'uplink'
+  | 'qr'
+  | 'appearance'
+  | 'modules'
+  | 'dev';
 
 const CATEGORIES: Array<{
   id: CategoryId;
@@ -27,6 +36,7 @@ const CATEGORIES: Array<{
   { id: 'grids', labelKey: 'settings.category.grids', Icon: Grid3X3 },
   { id: 'general', labelKey: 'settings.category.general', Icon: Settings2 },
   { id: 'uplink', labelKey: 'settings.category.uplink', Icon: Send },
+  { id: 'qr', labelKey: 'settings.category.qr', Icon: QrCode },
   { id: 'appearance', labelKey: 'settings.category.appearance', Icon: Palette },
   { id: 'modules', labelKey: 'settings.category.modules', Icon: Plug },
   { id: 'dev', labelKey: 'settings.category.dev', Icon: Wrench },
@@ -82,6 +92,8 @@ export function SettingsPanel() {
           <GeneralSettingsCategory />
         ) : category === 'uplink' ? (
           <UplinkSettingsCategory />
+        ) : category === 'qr' ? (
+          <QrSettingsCategory />
         ) : category === 'appearance' ? (
           <AppearanceSettingsCategory />
         ) : category === 'modules' ? (
