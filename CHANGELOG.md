@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.42.2
+Aktualna wersja: 0.42.3
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.42.3] — 2026-12-19 (gałąź `fix/flight-time-distance`)
+
+### Dokumentacja
+- `PLAN.md`: dodana sekcja **„7. Poradnik użytkownika ze zrzutami ekranu (na koniec)”** — zapisany plan wykonania poradnika ze zrzutami z podglądu przeglądarki (lista ujęć, mock GPS, przywrócenie `localStorage`, katalog docelowy, ograniczenia); zaktualizowany kamień milowy adaptera GET (Salva Hit Relay — zrobione).
 
 ## [0.42.2] — 2026-12-19 (gałąź `fix/flight-time-distance`)
 

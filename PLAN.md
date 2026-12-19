@@ -78,7 +78,7 @@ Każdy moduł: `index.ts` z manifestem `SalvaModule` (`id`, `titleKey`, `icon`, 
 - [x] Mapa + 3D teren + siatki MGRS/UTM/WGS84 + GPS
 - [x] Narzędzia pomiarowe + minimalny GeoJSON
 - [x] Obszar celu (koło) + losowanie punktu + linia + geometria + „Ostrzał” + mock uplink
-- [ ] Adapter GET pod właściwy serwer (po ustaleniu protokołu)
+- [x] Adapter GET pod właściwy serwer — Salva Hit Relay (`salva-hit-relay/`, `/salva-hit`, `opID`, `hit_radius`, potwierdzenia `hit_ack`)
 - [ ] Później: PMTiles/offline, elipsa rozrzutu, salwy, trajektoria (szczegóły dot. 3D — sekcja 6)
 
 ## 6. Pomysł na przyszłość — symulacja trajektorii 3D (odłożone)
@@ -111,3 +111,25 @@ Symulacja toru pocisku (balistyka) widoczna w rzucie 3D / izometrycznym na mapie
 - spójność wysokości DEM vs GPS/mock,
 - tor wychodzący poza ekran przy dużych zasięgach,
 - to nadal symulacja, nie fizyka wojskowa — parametry należy oznaczyć jako robocze.
+
+## 7. Poradnik użytkownika ze zrzutami ekranu (na koniec)
+
+**Status: zaplanowane — do wykonania na końcu prac (gdy interfejs się ustabilizuje).**
+
+Cel: przygotować pełnoprawny poradnik użytkownika Salvy z realnymi zrzutami ekranu zrobionymi w podglądzie przeglądarki (dev/preview), w widoku mobilnym (np. 390×844, ciemny motyw).
+
+Plan wykonania:
+1. Uruchomić aplikację lokalnie (`npm run dev` / `npm run preview`) i otworzyć podgląd w przeglądarce.
+2. Przygotować stan przez `localStorage` i mock GPS (pozycja, środek ogniowy, cel w zasięgu / poza zasięgiem, skonfigurowana wysyłka) — po zrzutach przywrócić `localStorage`.
+3. Zrobić zrzuty PNG m.in.:
+   - splash screen (animacja rakiet, 3 s),
+   - ekran celowania: celownik w zasięgu, celownik czerwony z „!” poza zasięgiem, podświetlony przycisk „Wskaż cel” (ciemnozielony), przycisk „Ostrzał” gotowy (ciemne tło + czerwona ramka/ikona), lot z licznikiem `0,00 s` i pulsującą rakietą,
+   - tryb wskazywania celu (podpowiedź pod lewą linią celownika, „Zatwierdź” na pionowej linii, „Anuluj”),
+   - ręczne ustawianie pozycji (przycisk strzałki obok GPS),
+   - panel Ostrzał (środki ogniowe, obszar celu, stanowisko, wynik, historia salw),
+   - nakładka „Ostatni ostrzał” po lewej stronie mapy (włączona i wyłączona),
+   - Rejestr trafień (tabela z potwierdzeniami),
+   - Ustawienia: Siatki, Ogólne, Wysyłka, Kod QR (wygenerowany kod), Wygląd, Moduły, Deweloperskie,
+   - pasek boczny i karta współrzędnych/kompas z literą „N”.
+4. Zapisać zrzuty w katalogu dokumentacji (np. `docs/poradnik/img/*.png`) i złożyć poradnik w Markdownie (kroki, opisy, zrzuty) — najpierw roboczo, docelowo `PORADNIK.md` lub `docs/poradnik/README.md`, z linkiem z `README.md`.
+5. Ograniczenia do odnotowania w poradniku: zrzuty z podglądu (nie z fizycznego telefonu), mock GPS zamiast prawdziwego, ewentualne symulowane potwierdzenie wpisu w dzienniku/rejestrze trzeba opisać jako przykład; realne zdjęcia z drugiego telefonu (Salva RX) tylko jako uzupełnienie.
