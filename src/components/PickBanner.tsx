@@ -32,7 +32,7 @@ export function PickBanner() {
           aria-live="polite"
           data-shell="pick-hint"
           data-pick-mode="center"
-          className="salva-fade-in pointer-events-none absolute z-40 flex max-w-[calc(50%_-_16px)] items-center gap-1.5 rounded-[6px] border border-[var(--status-clear)]/45 bg-[var(--surface-primary)]/95 px-2 py-1 text-[11px] leading-snug text-[var(--text-primary)] shadow-[var(--shadow-popover)] backdrop-blur"
+          className="salva-fade-in pointer-events-none absolute z-40 flex max-w-[calc(50%_-_16px)] items-center gap-1.5 border-0 bg-[var(--surface-primary)]/85 px-2.5 py-2 font-mono text-[10px] leading-[1.55] text-[var(--text-primary)] backdrop-blur-sm"
           style={{
             top: 'calc(50% + 10px)',
             left: '8px',

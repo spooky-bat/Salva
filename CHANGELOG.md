@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.41.1
+Aktualna wersja: 0.41.2
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.41.2] — 2026-12-19 (gałąź `main`)
+
+### Zmieniono
+- Karta podpowiedzi trybu wskazywania środkiem (`pick-hint`) stylizowana jak karta współrzędnych (`GridHud`): bez ramki i zaokrągleń, `bg-[var(--surface-primary)]/85`, `px-2.5 py-2`, `font-mono text-[10px] leading-[1.55]`, `backdrop-blur-sm`, tekst `text-[var(--text-primary)]`.
 
 ## [0.41.1] — 2026-12-19 (gałąź `main`)
 
