@@ -6,6 +6,7 @@ import type {
   HttpPort,
   PlatformPorts,
   StoragePort,
+  UplinkAckPort,
   UplinkPort,
 } from './ports';
 
@@ -144,6 +145,8 @@ const webUplink: UplinkPort = {
         return {
           status: 'sent',
           detail: `Wysłano (delivered: ${body.delivered ?? 0})`,
+          hitId: typeof body.hitId === 'string' ? body.hitId : undefined,
+          delivered: typeof body.delivered === 'number' ? body.delivered : 0,
         };
       }
       if (body && body.status === 'ignored') {
@@ -168,6 +171,112 @@ const webUplink: UplinkPort = {
   },
 };
 
+/** Zamienia endpoint HTTP(S) na adres WebSocket tego samego serwera (ws:// lub wss://). */
+export function buildUplinkWsUrl(endpoint: string): string {
+  const url = new URL(endpoint);
+  url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
+  url.pathname = '/';
+  url.search = '';
+  url.hash = '';
+  return url.toString();
+}
+
+/**
+ * Nasłuch potwierdzeń (hit_ack) jako obserwator operacji — po reconnect
+ * ponawia `register` z `role: "observer"`, dopóki watcher nie zostanie zamknięty.
+ */
+const webUplinkAcks: UplinkAckPort = {
+  watch(endpoint, opID, handlers) {
+    let closed = false;
+    let socket: WebSocket | null = null;
+    let retryTimer: ReturnType<typeof setTimeout> | null = null;
+
+    let wsUrl: string;
+    try {
+      wsUrl = buildUplinkWsUrl(endpoint);
+    } catch {
+      handlers.onError?.('Nieprawidłowy adres endpointu');
+      return { close() {} };
+    }
+    if (typeof WebSocket === 'undefined') {
+      handlers.onError?.('Brak wsparcia WebSocket');
+      return { close() {} };
+    }
+
+    const connect = () => {
+      if (closed) return;
+      let ws: WebSocket;
+      try {
+        ws = new WebSocket(wsUrl);
+      } catch (error) {
+        handlers.onError?.(
+          error instanceof Error && error.message
+            ? error.message
+            : 'Nie udało się otworzyć połączenia WebSocket'
+        );
+        retryTimer = setTimeout(connect, 2000);
+        return;
+      }
+      socket = ws;
+      ws.onopen = () => {
+        if (closed) return;
+        ws.send(JSON.stringify({ type: 'register', opID, role: 'observer' }));
+      };
+      ws.onmessage = (event) => {
+        let msg: Record<string, unknown> | null = null;
+        try {
+          msg = JSON.parse(String(event.data));
+        } catch {
+          return;
+        }
+        if (!msg || typeof msg !== 'object') return;
+        if (msg.type === 'hit_ack' && typeof msg.hitId === 'string') {
+          handlers.onAck({
+            hitId: msg.hitId,
+            receiverId: typeof msg.id === 'string' ? msg.id : null,
+            label: typeof msg.label === 'string' ? msg.label : null,
+            status: typeof msg.status === 'string' ? msg.status : 'acknowledged',
+            timestamp: typeof msg.timestamp === 'string' ? msg.timestamp : '',
+            ackCount: typeof msg.ackCount === 'number' ? msg.ackCount : 1,
+          });
+        } else if (msg.type === 'error' && typeof msg.reason === 'string') {
+          handlers.onError?.(msg.reason);
+        }
+      };
+      ws.onclose = () => {
+        if (socket === ws) socket = null;
+        if (!closed) retryTimer = setTimeout(connect, 2000);
+      };
+      ws.onerror = () => {
+        // Zamknięcie nastąpi automatycznie — onclose zaplanuje reconnect.
+      };
+    };
+
+    connect();
+
+    return {
+      close() {
+        if (closed) return;
+        closed = true;
+        if (retryTimer) {
+          clearTimeout(retryTimer);
+          retryTimer = null;
+        }
+        if (socket) {
+          const old = socket;
+          socket = null;
+          try {
+            old.close();
+          } catch {
+            // już zamknięte
+          }
+        }
+        handlers.onClosed?.();
+      },
+    };
+  },
+};
+
 const clock: ClockPort = {
   now: () => Date.now(),
 };
@@ -177,5 +286,6 @@ export const platform: PlatformPorts = {
   geo: webGeo,
   http: webHttp,
   uplink: webUplink,
+  uplinkAcks: webUplinkAcks,
   clock,
 };

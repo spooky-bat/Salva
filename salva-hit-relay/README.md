@@ -52,7 +52,7 @@ Klient (odbiornik) → serwer:
   "lat": 52.2297, "lon": 21.0122, "accuracy_m": 12.5, "time": 1766102620 }
 ```
 
-- `register`: `opID` wymagane; `id` (1–64 znaki `[a-z0-9._:-]`, lowercase) i `label` (max 32 znaki) opcjonalne — identyfikują urządzenie odbiornika (podstawa potwierdzeń `ack`).
+- `register`: `opID` wymagane; `id` (1–64 znaki `[a-z0-9._:-]`, lowercase) i `label` (max 32 znaki) opcjonalne — identyfikują urządzenie odbiornika (podstawa potwierdzeń `ack`). Opcjonalne `role`: `"receiver"` (domyślnie) lub `"observer"` — obserwator (np. Salva) podłącza się tylko do **istniejącej** operacji, otrzymuje wyłącznie `hit_ack` (oraz `operation_expired`), **nie** jest liczony w `delivered`, nie tworzy operacji i jego `heartbeat` nie odświeża TTL; `registered` zwraca `role`. Obserwator na nieistniejącej operacji → `error: unknown_operation`.
 - `ack`: potwierdzenie alarmu; `id`/`label` można pominąć (serwer użyje wartości z `register`). `hitId` musi należeć do aktywnej operacji (zachowane ostatnie 200 trafień).
 - `receiver_location`: raport pozycji odbiornika; wymaga `opID`, `id`, `lat` (−90…90), `lon` (−180…180); `accuracy_m` (0…100000) i `time` opcjonalne. Wymaga wcześniejszego `register` na `opID`.
 
@@ -77,7 +77,7 @@ Serwer → klient:
 ```
 
 - `hit` dostaje unikalne `hitId` (to samo wraca w odpowiedzi HTTP), które odbiornik potwierdza w `ack`.
-- `ack_ok` trafia do potwierdzającego odbiornika, `hit_ack` — do wszystkich odbiorników danej operacji (`ackCount` = liczba unikalnych potwierdzających).
+- `ack_ok` trafia do potwierdzającego odbiornika, `hit_ack` — do wszystkich odbiorników danej operacji **oraz obserwatorów** (`ackCount` = liczba unikalnych potwierdzających).
 - `receiver_location` jest rozsyłane do wszystkich odbiorników danej operacji (i zapisywane w rejestrze operacji; `register` z `id` tworzy wpis odbiornika bez pozycji).
 - Jedno połączenie może zarejestrować wiele `opID`.
 - Operacja żyje `OPERATION_TTL_MS` (domyślnie 120 s); TTL odświeża `register`/`heartbeat` odbiornika, poprawne trafienie HTTP **albo** `ack`. Wygaśnięcie → `operation_expired`. Stan rejestru (operacje, trafienia, potwierdzenia, pozycje odbiorników) jest tylko w RAM (restart = pusty rejestr).

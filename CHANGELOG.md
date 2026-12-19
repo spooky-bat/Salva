@@ -1,9 +1,23 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.31.0
+Aktualna wersja: 0.32.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.32.0] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
+
+### Dodano
+- **Hit counter w Salvie — potwierdzenia odbioru (ack)**:
+  - po przyjęciu trafienia (GET `ok` z `hitId`) Salva otwiera połączenie WebSocket do tego samego serwera jako **obserwator** (`{"type":"register","opID":...,"role":"observer"}`) i nasłuchuje `hit_ack` (kto potwierdził odbiór: `id`, `label`, `status`, `timestamp`, `ackCount`),
+  - nasłuch żyje okno **150 s** od ostatniego trafienia (TTL operacji 120 s + zapas) i zamyka się sam; nie wysyła `hit`/`ack`/pozycji — Salva nadal jest bezstanowa poza tym oknem,
+  - dziennik wysyłek (Ustawienia → Wysyłka) pokazuje `hitId` i listę potwierdzeń (`receiverId (label): status`), zapisywane w `salva.uplink.log.v1`,
+  - panel **Ostrzał**: nowe odczyty „Trafienia potwierdzone: X / Y” oraz „Potwierdzenia odbioru: N” (liczone z dziennika wysyłek).
+- **Serwer — rola `observer` w WebSocket** (`salva-hit-relay`): `register` z `role: "observer"` (domyślnie `receiver`) podłącza nasłuch do **istniejącej** operacji, otrzymuje `hit_ack`, nie jest liczony w `delivered`, nie tworzy operacji i nie podtrzymuje TTL (`heartbeat` obserwatora nie odświeża operacji); `registered` zwraca `role`. Test integracyjny +1 (10/10).
+- `UplinkAckPort` (`src/lib/platform`) — port nasłuchu potwierdzeń (web: WebSocket, reconnect co 2 s, `buildUplinkWsUrl`).
+
+### Zweryfikowano
+- Lokalnie: Salva (przeglądarka) + lokalny relay (3100) + odbiornik WS `receiver-1`/„Tablet testowy”: strzał → `hit` z `hitId` → `ack` → Salva dostała `hit_ack` (`acknowledged`), wpis w dzienniku ma `hitId` i potwierdzenie, liczniki `confirmed: 1`, `acks: 1`; `delivered` nie wlicza obserwatora Salvy.
 
 ## [0.31.0] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
 

@@ -5,6 +5,7 @@
  *
  * Klient (odbiornik) -> serwer:
  *   { "type": "register", "opID": "salva-demo", "id": "receiver-1", "label": "Tablet" }
+ *   { "type": "register", "opID": "salva-demo", "role": "observer" }   // tylko nasłuch hit_ack (np. Salva)
  *   { "type": "heartbeat", "opID": "salva-demo" }
  *   { "type": "ack", "opID": "salva-demo", "hitId": "hit-...", "id": "receiver-1", "status": "confirmed" }
  *   { "type": "receiver_location", "opID": "salva-demo", "id": "receiver-1", "label": "Tablet",
@@ -70,6 +71,13 @@ function parseClientMessage(text, options = {}) {
   if (type === MESSAGE_TYPES.REGISTER) {
     const opResult = normalizeOpId(parsed.opID);
     if (!opResult.ok) return fail('invalid_opID', opResult.reason);
+    let role = 'receiver';
+    if (parsed.role !== undefined && parsed.role !== null && parsed.role !== '') {
+      if (parsed.role !== 'receiver' && parsed.role !== 'observer') {
+        return fail('invalid_role', 'nieznana rola (dozwolone: receiver, observer)');
+      }
+      role = parsed.role;
+    }
     let receiverId = null;
     if (parsed.id !== undefined && parsed.id !== null && parsed.id !== '') {
       const idResult = normalizeDeviceId(parsed.id, 64);
@@ -83,6 +91,7 @@ function parseClientMessage(text, options = {}) {
         opID: opResult.opID,
         receiverId,
         label: cleanLabel(parsed.label, 32),
+        role,
       },
     };
   }
@@ -116,8 +125,8 @@ function parseClientMessage(text, options = {}) {
   return fail('unknown_type', `nieznany typ komunikatu: ${type}`);
 }
 
-function buildRegistered({ opID, receiverId = null, label = null }) {
-  return { type: MESSAGE_TYPES.REGISTERED, opID, id: receiverId, label };
+function buildRegistered({ opID, receiverId = null, label = null, role = 'receiver' }) {
+  return { type: MESSAGE_TYPES.REGISTERED, opID, id: receiverId, label, role };
 }
 
 function buildHit(hit) {

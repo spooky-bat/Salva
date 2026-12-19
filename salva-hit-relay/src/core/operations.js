@@ -54,6 +54,7 @@ function createOperationRegistry(options = {}) {
       createdAt: now(),
       expiresAt: now() + ttlMs,
       sockets: new Set(),
+      observers: new Set(),
       receivers: new Map(),
       hits: new Map(),
     };
@@ -83,10 +84,20 @@ function createOperationRegistry(options = {}) {
     return entry;
   }
 
+  /** Podłącza obserwatora (np. Salva) do istniejącej operacji — bez tworzenia nowej. */
+  function attachObserver(socket, opID) {
+    const entry = get(opID);
+    if (!entry) return null;
+    entry.observers.add(socket);
+    return entry;
+  }
+
   function detachSocket(socket) {
     let removed = 0;
     for (const entry of operations.values()) {
-      if (entry.sockets.delete(socket)) removed += 1;
+      const wasReceiver = entry.sockets.delete(socket);
+      const wasObserver = entry.observers.delete(socket);
+      if (wasReceiver || wasObserver) removed += 1;
     }
     return removed;
   }
@@ -147,14 +158,16 @@ function createOperationRegistry(options = {}) {
 
   function stats() {
     let sockets = 0;
+    let observers = 0;
     let hits = 0;
     let receivers = 0;
     for (const entry of operations.values()) {
       sockets += entry.sockets.size;
+      observers += entry.observers.size;
       hits += entry.hits.size;
       receivers += entry.receivers.size;
     }
-    return { operations: operations.size, sockets, hits, receivers };
+    return { operations: operations.size, sockets, observers, hits, receivers };
   }
 
   function setExpireHandler(handler) {
@@ -181,6 +194,7 @@ function createOperationRegistry(options = {}) {
     get,
     touch,
     attachSocket,
+    attachObserver,
     detachSocket,
     recordHit,
     getHit,

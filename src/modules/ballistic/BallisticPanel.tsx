@@ -4,6 +4,10 @@ import { useI18n } from '@/lib/i18n';
 import { cn } from '@/lib/cn';
 import { useLocationStore } from '@/lib/contracts/location';
 import {
+  selectUplinkCounters,
+  useUplinkStore,
+} from '@/lib/contracts/uplink';
+import {
   formatMgrs,
   formatUtm,
   formatWgs84,
@@ -45,8 +49,10 @@ export function BallisticPanel() {
   const fireSupport = useBallisticStore((s) => s.fireSupport);
   const setFireSupport = useBallisticStore((s) => s.setFireSupport);
   const fire = useBallisticStore((s) => s.fire);
+  const uplinkLog = useUplinkStore((s) => s.log);
 
   const resultRef = useRef<HTMLDivElement>(null);
+  const uplinkCounters = selectUplinkCounters(uplinkLog);
 
   const profile = getFireSupportProfile(fireSupport);
   const targetDistanceM =
@@ -279,6 +285,27 @@ export function BallisticPanel() {
                 label={t('ballistic.uplinkLabel')}
                 value={t('ballistic.uplinkMock')}
                 valueClassName="text-[var(--text-muted)]"
+              />
+              <ReadoutRow
+                label={t('ballistic.hitCounterLabel')}
+                value={t('ballistic.hitCounterValue', {
+                  confirmed: uplinkCounters.confirmed,
+                  sent: uplinkCounters.sent,
+                })}
+                valueClassName={
+                  uplinkCounters.confirmed > 0
+                    ? 'text-[var(--status-clear)]'
+                    : 'text-[var(--text-muted)]'
+                }
+              />
+              <ReadoutRow
+                label={t('ballistic.hitAcksLabel')}
+                value={String(uplinkCounters.acks)}
+                valueClassName={
+                  uplinkCounters.acks > 0
+                    ? 'text-[var(--status-clear)]'
+                    : 'text-[var(--text-muted)]'
+                }
               />
               <ReadoutRow
                 label={t('location.updatedAt')}

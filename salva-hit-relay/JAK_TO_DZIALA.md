@@ -168,6 +168,7 @@ i informuje **wszystkie** odbiorniki tej operacji:
 ```
 
 - `ackCount` = ile urządzeń potwierdziło dane trafienie.
+- `hit_ack` dostają też **obserwatorzy** (`register` z `role: "observer"`, np. Salva) — nie są liczeni w `delivered`, nie tworzą operacji i nie podtrzymują TTL; `hit_ack` jest dla nich tylko do odczytu (licznik potwierdzeń w Salvie).
 - Nieznany `hitId` lub brak rejestracji → `{"type":"error","code":"unknown_hit"|"not_registered","reason":"..."}`.
 - `ack` również podtrzymuje życie operacji.
 
@@ -217,7 +218,7 @@ Po rozłączeniu odbiornik powinien połączyć się ponownie (np. po 3 s) i jes
 2. Połącz, wyślij `register`, co 25 s `heartbeat`; po reconnect — znowu `register`; po `operation_expired` — znowu `register`.
 3. Po `hit`: pokaż alarm (lat/lon/hit_radius/hitId) i przycisk **Potwierdź** → wyślij `ack` z `hitId`.
 4. Obsłuż `ack_ok` / `hit_ack` (np. status „potwierdzone przez receiver-1”) i `error`.
-5. Wyślij `receiver_location` ze swoją pozycją — w ćwiczeniu **(wymagane)**: przy potwierdzeniu odbioru (`ack`) i/lub po przyj�ciu `hit`, żeby serwer i inni odbiorcy mieli dowód, gdzie użytkownik był w chwili trafienia.
+5. Wyślij `receiver_location` ze swoją pozycją — w ćwiczeniu **(wymagane)**: przy potwierdzeniu odbioru (`ack`) i/lub po `hit`, żeby serwer i inni odbiorcy mieli dowód, gdzie użytkownik był w chwili trafienia.
 
 Wzorzec w kodzie: `test-client/index.html` (pełna implementacja w jednym pliku).
 

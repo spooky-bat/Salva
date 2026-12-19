@@ -104,6 +104,9 @@ export const pl = {
   'ballistic.emptyHistory': 'Brak zapisanych salw.',
   'ballistic.uplinkLabel': 'Wysyłka',
   'ballistic.uplinkMock': 'GET /salva-hit (dziennik wysyłek)',
+  'ballistic.hitCounterLabel': 'Trafienia potwierdzone',
+  'ballistic.hitCounterValue': '{confirmed} / {sent}',
+  'ballistic.hitAcksLabel': 'Potwierdzenia odbioru',
   'ballistic.impactElev': 'Wys. trafienia',
 
   'tools.title': 'Narzędzia',
@@ -157,6 +160,9 @@ export const pl = {
   'uplink.status.ignored': 'Zignorowano (brak odbiornika)',
   'uplink.status.error': 'Błąd wysyłki',
   'uplink.payload': 'WGS84',
+  'uplink.hitId': 'hitId',
+  'uplink.acks': 'Potwierdzenia',
+  'uplink.acksNone': 'brak potwierdzeń',
 
   'settings.title': 'Ustawienia',
   'settings.categoriesLabel': 'Kategorie ustawień',

@@ -1,6 +1,6 @@
 # Salva Hit Relay — stan bieżący (jedno źródło prawdy)
 
-Ostatnia aktualizacja: 2026-12-19 (Salva 0.31.0, relay commit `12428e5`).
+Ostatnia aktualizacja: 2026-12-19 (Salva 0.32.0, relay: rola `observer` + hitId/ack/location).
 
 Ten plik mówi **co już działa, czego jeszcze nie ma i co planujemy**. Po każdej zmianie w protokole/kliencie aktualizuj ten plik razem z `README.md` i `JAK_TO_DZIALA.md`.
 
@@ -20,12 +20,15 @@ Ten plik mówi **co już działa, czego jeszcze nie ma i co planujemy**. Po każ
 | Wdrożenie na Mikrusie (`salvahit.bieda.it`, port 40258, bez Caddy) | ✅ działa | `README.md` |
 | Strzał z Salvy przez Internet do odbiornika WS (`https://salvahit.bieda.it/salva-hit` → `wss://salvahit.bieda.it`) | ✅ zweryfikowane 2026-12-19 (Salva 0.31.0, `delivered: 1`, odbiornik dostał `hit`) | ten plik |
 | Alarm na fizycznym telefonie przez Internet (apka odbiornika zarejestrowana na `salva-demo` + `wss://salvahit.bieda.it`) | ✅ zweryfikowane 2026-12-19: trafienie poza pozycją → „poza zasięgiem”; trafienie w pozycję (53.0171, 18.6210, r=150 m) → alarm „w zasięgu” | ten plik |
+| Serwer: rola `observer` w WS (`register` z `role: "observer"`) — nasłuch `hit_ack`, nie liczony w `delivered`, nie tworzy/podtrzymuje operacji | ✅ działa lokalnie (test 10/10); **wymaga redeployu na Mikrusie** | `README.md`, `JAK_TO_DZIALA.md` |
+| Salva: hit counter — po trafieniu Salva słucha `hit_ack` (obserwator 150 s) i pokazuje `hitId`, potwierdzenia w dzienniku oraz „Trafienia potwierdzone: X / Y” i „Potwierdzenia odbioru: N” w panelu Ostrzał | ✅ działa lokalnie (0.32.0); **wymaga deployu PWA (Vercel) i redeployu relay** | `../UPLINK.md`, `../CHANGELOG.md` |
 
-> **Stan wdrożenia (2026-12-19, po redeployu w Portainerze):** działa nowy build — zweryfikowane zdalnie na `wss://salvahit.bieda.it`: `registered` z `id`/`label`, `hit` z `hitId`, HTTP `ok` z `hitId` + `delivered`, `ack` → `ack_ok` + `hit_ack` (`ackCount: 1`, `status: "acknowledged"`), `receiver_location` zwrócone z `timestamp`/`receivedAt`.
+> **Stan wdrożenia (2026-12-19, po redeployu w Portainerze):** działa build z `hitId`/`ack`/`receiver_location` — zweryfikowane zdalnie na `wss://salvahit.bieda.it`: `registered` z `id`/`label`, `hit` z `hitId`, HTTP `ok` z `hitId` + `delivered`, `ack` → `ack_ok` + `hit_ack` (`ackCount: 1`, `status: "acknowledged"`), `receiver_location` zwrócone z `timestamp`/`receivedAt`.
+> **Do wdrożenia dla hit countera (0.32.0):** (1) redeploy stacka w Portainerze (rola `observer` w `hub.js`/`protocol.js`), (2) deploy Salvy na Vercelu (PWA 0.32.0 — wysyłka + nasłuch `hit_ack` + liczniki).
 
 ## Czego jeszcze nie ma (świadome braki)
 
-1. **Salva (PWA) nie widzi potwierdzeń.** Salva tylko wysyła GET i dostaje `delivered: N` (ile gniazd dostało `hit`), ale **nie wie, kto kliknął „Potwierdź”**. `ack` / `hit_ack` trafiają dziś wyłącznie do serwera (logi, rejestr w RAM) i odbiorników na tym `opID` (np. druga strona testowa).
+1. **Salva widzi potwierdzenia tylko przez okno 150 s po trafieniu (0.32.0) i tylko w dzienniku/licznikach** — bez historii po zamknięciu przeglądarki poza ostatnimi 30 wpisami dziennika, bez widoku „kto jest online” i bez podglądu z serwera. Po restarcie serwera / wygaśnięciu operacji `hit_ack` przepada.
 2. **Brak widoku zbiorczego na serwerze.** Nie ma panelu/endpointu pokazującego: aktywne `opID`, kto jest online (`receiverId`/`label`), które trafienia są potwierdzone, kto i kiedy potwierdził, gdzie są odbiorniki. Dane są w RAM (`operations.js`), widoczne tylko w logach i przez `registry.listReceivers()`/`getHit()` w testach.
 3. **Brak autoryzacji.** Każdy znający `opID` może się zarejestrować, wysłać `ack`/`receiver_location` lub trafienie. Prototyp — do zamkniętej sieci/znajomych.
 4. **Brak trwałości.** Restart kontenera = pusty rejestr (operacje, trafienia, potwierdzenia, pozycje). Odbiorniki muszą się ponownie zarejestrować (i tak robią po reconnect).
@@ -35,7 +38,7 @@ Ten plik mówi **co już działa, czego jeszcze nie ma i co planujemy**. Po każ
 
 ## Decyzje projektowe (ustalone)
 
-- **Salva (terminal ostrzału) wysyła trafienia przez HTTP GET `/salva-hit`** — bezstanowo, bez utrzymywania połączenia; nie nasłuchuje WS. Przełączanie Salvy na WSS jako nadawcę odrzucone (zysk minimalny, koszt: reconnect w tle na telefonie, nowy typ komunikatu, walidacja).
+- **Salva (terminal ostrzału) wysyła trafienia przez HTTP GET `/salva-hit`** — bezstanowo. Nie utrzymuje stałego WS i nie wysyła nic przez WS; po przyjętym trafieniu otwiera **tylko na okno 150 s** połączenie WS jako `observer` (nasłuch `hit_ack` do licznika potwierdzeń). Przełączanie Salvy na WSS jako nadawcę odrzucone (zysk minimalny, koszt: reconnect w tle na telefonie, nowy typ komunikatu, walidacja).
 - **Odbiornik musi nasłuchiwać ciągle** — stałe połączenie WS, `heartbeat` co 25 s (TTL operacji 120 s), automatyczny reconnect i ponowny `register`, alarm lokalnie liczony z `hit_radius` + własnej pozycji.
 - **`ack` tylko na potwierdzenie odbioru** (`status: "acknowledged"`); wyłączenie alarmu nie jest raportowane.
 - **`receiver_location` w ćwiczeniu wymagane** — pozycja odbiornika (dowód, że urządzenie było w zasięgu); nie opcjonalny opt-in per alarm.
@@ -44,9 +47,7 @@ Ten plik mówi **co już działa, czego jeszcze nie ma i co planujemy**. Po każ
 
 > **Backend odczytu ostrzałów i trafień („centrum operacji”)** — pełny plan w **[PLAN_PODGLADU.md](./PLAN_PODGLADU.md)** (status: plan, nierozpoczęte): SQLite, API z tokenem, strona admin, wyliczanie „trafiony/poza/nieznana pozycja” z `hit` + `receiver_location`.
 
-- **Salva widzi potwierdzenia** — dwie opcje:
-  - A: Salva łączy się z relay przez WebSocket na swój `opID` (drugi kanał obok GET) i odbiera `hit_ack` → pokazuje „potwierdzone przez receiver-1” w dzienniku/powiadomieniu,
-  - B: HTTP `GET /salva-hit/status?opID=..&hitId=..` (lub `?opID=..`) zwraca listę odbiorników, trafień i potwierdzeń; Salva odpytuje po wysłaniu trafienia.
+- ~~**Salva widzi potwierdzenia**~~ → zrobione w 0.32.0 (opcja A: obserwator WS + `hit_ack`, licznik w panelu Ostrzał i dzienniku).
 - **Podgląd operacji** — `GET /salva-hit/operations` (zabezpieczony tokenem) lub minimalistyczna strona „nasłuch” (jak `test-client`) pokazująca online odbiorniki, trafienia, potwierdzenia i pozycje.
 - **Ponawianie alarmu** do czasu `ack` (np. co 15 s przez TTL okna).
 - **Autoryzacja** (wspólny token/klucz per `opID`) — jeśli relay ma wyjść poza zaufane grono.

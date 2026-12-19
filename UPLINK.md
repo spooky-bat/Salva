@@ -2,6 +2,8 @@
 
 Dokument roboczy: co już działa, co wysyłamy, czego brakuje i co trzeba ustalić przed rozwojem integracji. Stan kodu: **Salva 0.29.0** (commit `4d86cca`).
 
+> **Aktualizacja (0.32.0):** po przyjętym trafieniu (`ok` + `hitId`) Salva otwiera na **150 s** połączenie WebSocket do tego samego serwera jako **obserwator** (`{"type":"register","opID":...,"role":"observer"}`) i nasłuchuje `hit_ack` — pokazuje `hitId`, potwierdzenia w dzienniku wysyłek oraz liczniki w panelu Ostrzał: „Trafienia potwierdzone: X / Y” i „Potwierdzenia odbioru: N”. Relay musi mieć rolę `observer` (redeploy). Salva nadal nie wysyła trafień przez WSS — tylko GET.
+>
 > **Aktualizacja (0.31.0):** Salva wysyła już nowy protokół **Salva Hit Relay** (`salva-hit-relay/`): `GET /salva-hit?opID=<opID>&id=<trackerId>&lat=<lat>&lon=<lon>&hit_radius=<m>&time=<epoch s>`, czyta odpowiedź (`ok`/`ignored`/błąd) i pokazuje `delivered` w dzienniku. `hit_radius` = promień obszaru uderzenia/rozrzutu (`SalvoResult.radiusM`, metry). Konfiguracja: Ustawienia → Wysyłka (endpoint, `opID`, `id`). Szczegóły serwera: `salva-hit-relay/README.md`. Poniższe sekcje opisują wcześniejszy prototyp `/osmand` (historycznie).
 
 ## 1. Cel

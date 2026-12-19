@@ -178,6 +178,24 @@ export function UplinkSettingsCategory() {
                   <div className="break-all text-[var(--text-secondary)]">
                     MGRS: {entry.payload.mgrs}
                   </div>
+                  {entry.hitId && (
+                    <div className="break-all text-[var(--text-secondary)]">
+                      {t('uplink.hitId')}: {entry.hitId}
+                    </div>
+                  )}
+                  <div className="break-all text-[var(--text-secondary)]">
+                    {t('uplink.acks')}:{' '}
+                    {entry.acks.length > 0
+                      ? entry.acks
+                          .map(
+                            (ack) =>
+                              `${ack.receiverId ?? '?'}${
+                                ack.label ? ` (${ack.label})` : ''
+                              }: ${ack.status}`
+                          )
+                          .join(' · ')
+                      : t('uplink.acksNone')}
+                  </div>
                   <div className="mt-0.5 text-[var(--text-muted)]">
                     {entry.detail}
                   </div>

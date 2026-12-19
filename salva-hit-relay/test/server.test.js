@@ -292,6 +292,54 @@ test('receiver_location zapisuje i rozsyła pozycję odbiornika', async () => {
   }
 });
 
+test('observer (Salva) dostaje hit_ack, ale nie jest liczony w delivered i nie tworzy operacji', async () => {
+  const { relay, base, wsBase } = await startRelay();
+  const observerOnly = await connectWs(wsBase);
+  const receiver = await connectWs(wsBase);
+  const observer = await connectWs(wsBase);
+  try {
+    // Obserwator bez odbiornika nie tworzy operacji.
+    observerOnly.send({ type: 'register', opID: 'salva-demo', role: 'observer' });
+    const unknown = await observerOnly.next((m) => m.type === 'error');
+    assert.equal(unknown.code, 'unknown_operation');
+
+    receiver.send({ type: 'register', opID: 'salva-demo', id: 'receiver-1', label: 'Telefon' });
+    await receiver.next((m) => m.type === 'registered');
+
+    observer.send({ type: 'register', opID: 'salva-demo', role: 'observer' });
+    const registered = await observer.next((m) => m.type === 'registered');
+    assert.equal(registered.role, 'observer');
+
+    const body = await (await fetch(hitUrl(base))).json();
+    assert.equal(body.status, 'ok');
+    assert.equal(body.delivered, 1, 'obserwator nie jest liczony w delivered');
+
+    const hit = await receiver.next((m) => m.type === 'hit');
+    assert.equal(hit.hitId, body.hitId);
+
+    receiver.send({ type: 'ack', opID: 'salva-demo', hitId: hit.hitId, status: 'acknowledged' });
+    await receiver.next((m) => m.type === 'ack_ok');
+
+    const ack = await observer.next((m) => m.type === 'hit_ack');
+    assert.equal(ack.hitId, hit.hitId);
+    assert.equal(ack.id, 'receiver-1');
+    assert.equal(ack.status, 'acknowledged');
+    assert.equal(ack.ackCount, 1);
+
+    // Observer nie odświeża TTL operacji.
+    const refreshedBefore = relay.registry.get('salva-demo').expiresAt;
+    observer.send({ type: 'heartbeat', opID: 'salva-demo' });
+    const pong = await observer.next((m) => m.type === 'pong');
+    assert.equal(pong.refreshed, 0);
+    assert.equal(relay.registry.get('salva-demo').expiresAt, refreshedBefore);
+  } finally {
+    observerOnly.close();
+    receiver.close();
+    observer.close();
+    await relay.stop();
+  }
+});
+
 test('heartbeat odświeża operację i zwraca pong', async () => {
   const { relay, wsBase } = await startRelay();
   const client = await connectWs(wsBase);

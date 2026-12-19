@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { makeId } from '@/lib/id';
 import {
   platform,
+  type UplinkAck,
   type UplinkEndpointConfig,
   type UplinkRequest,
   type UplinkResult,
@@ -12,6 +13,11 @@ import { loadStored, saveStored } from '@/lib/persist';
 const CONFIG_KEY = 'salva.uplink.config.v1';
 const LOG_KEY = 'salva.uplink.log.v1';
 const MAX_LOG = 30;
+/**
+ * Jak długo po ostatnim trafieniu Salva nasłuchuje potwierdzeń (hit_ack)
+ * jako obserwator operacji. TTL operacji na serwerze to 120 s — 150 s z zapasem.
+ */
+const OBSERVER_WINDOW_MS = 150000;
 
 export type UplinkConfig = UplinkEndpointConfig;
 export type SalvoPayload = UplinkRequest;
@@ -22,6 +28,35 @@ export interface UplinkLogEntry {
   payload: SalvoPayload;
   status: UplinkStatus;
   detail: string;
+  /** Identyfikator trafienia nadany przez serwer (do dopasowania hit_ack). */
+  hitId: string | null;
+  /** Liczba odbiorników, do których serwer przekazał trafienie (delivered). */
+  delivered: number | null;
+  /** Potwierdzenia odbioru (hit_ack) dla tego trafienia — unikalne per odbiornik. */
+  acks: UplinkAck[];
+}
+
+export interface UplinkCounters {
+  /** Trafienia przyjęte przez serwer (status sent + hitId). */
+  sent: number;
+  /** Trafienia z co najmniej jednym potwierdzeniem odbioru. */
+  confirmed: number;
+  /** Łączna liczba potwierdzeń (unikalnych odbiorników). */
+  acks: number;
+}
+
+/** Liczniki trafień/potwierdzeń z dziennika wysyłek (do panelu Ostrzał). */
+export function selectUplinkCounters(log: UplinkLogEntry[]): UplinkCounters {
+  let sent = 0;
+  let confirmed = 0;
+  let acks = 0;
+  for (const entry of log) {
+    if (entry.status !== 'sent' || !entry.hitId) continue;
+    sent += 1;
+    if (entry.acks.length > 0) confirmed += 1;
+    acks += entry.acks.length;
+  }
+  return { sent, confirmed, acks };
 }
 
 interface UplinkState {
@@ -42,44 +77,127 @@ function loadConfig(): UplinkConfig {
   };
 }
 
-export const useUplinkStore = create<UplinkState>((set, get) => ({
-  config: loadConfig(),
-  log: loadStored<UplinkLogEntry[]>(LOG_KEY, []),
+function normalizeLog(raw: unknown): UplinkLogEntry[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((item): item is UplinkLogEntry => Boolean(item) && typeof item === 'object')
+    .map((item) => ({
+      ...item,
+      hitId: typeof item.hitId === 'string' ? item.hitId : null,
+      delivered: typeof item.delivered === 'number' ? item.delivered : null,
+      acks: Array.isArray(item.acks)
+        ? item.acks.filter(
+            (ack): ack is UplinkAck =>
+              Boolean(ack) && typeof ack.hitId === 'string'
+          )
+        : [],
+    }))
+    .slice(0, MAX_LOG);
+}
 
-  setConfig: (config) => {
-    saveStored(CONFIG_KEY, config);
-    set({ config });
-  },
+export const useUplinkStore = create<UplinkState>((set, get) => {
+  let watcher: {
+    key: string;
+    close: () => void;
+    timer: ReturnType<typeof setTimeout>;
+  } | null = null;
 
-  submitSalvo: async (payload) => {
-    let result: UplinkResult;
-    try {
-      result = await platform.uplink.send(payload, get().config);
-    } catch (error) {
-      result = {
-        status: 'error',
-        detail:
-          error instanceof Error && error.message
-            ? error.message
-            : 'Nie udało się wysłać punktu trafienia.',
-      };
-    }
+  const closeWatcher = () => {
+    if (!watcher) return;
+    clearTimeout(watcher.timer);
+    const { close } = watcher;
+    watcher = null;
+    close();
+  };
 
-    const entry: UplinkLogEntry = {
-      id: makeId('uplink'),
-      at: platform.clock.now(),
-      payload,
-      status: result.status,
-      detail: result.detail,
-    };
-    const log = [entry, ...get().log].slice(0, MAX_LOG);
+  const applyAck = (ack: UplinkAck) => {
+    let changed = false;
+    const log = get().log.map((entry) => {
+      if (entry.hitId !== ack.hitId) return entry;
+      changed = true;
+      const key = ack.receiverId ?? 'unknown';
+      const exists = entry.acks.some(
+        (item) => (item.receiverId ?? 'unknown') === key
+      );
+      const acks = exists
+        ? entry.acks.map((item) =>
+            (item.receiverId ?? 'unknown') === key ? ack : item
+          )
+        : [...entry.acks, ack];
+      return { ...entry, acks };
+    });
+    if (!changed) return;
     saveStored(LOG_KEY, log);
     set({ log });
-    return entry;
-  },
+  };
 
-  clearLog: () => {
-    saveStored(LOG_KEY, []);
-    set({ log: [] });
-  },
-}));
+  const armObserver = (config: UplinkConfig) => {
+    const endpoint = config.endpoint.trim();
+    const opID = config.opID.trim();
+    if (!endpoint || !opID) return;
+    const key = `${endpoint}|${opID}`;
+    if (watcher && watcher.key === key) {
+      clearTimeout(watcher.timer);
+      watcher.timer = setTimeout(closeWatcher, OBSERVER_WINDOW_MS);
+      return;
+    }
+    closeWatcher();
+    const handle = platform.uplinkAcks.watch(endpoint, opID, {
+      onAck: applyAck,
+    });
+    watcher = {
+      key,
+      close: () => handle.close(),
+      timer: setTimeout(closeWatcher, OBSERVER_WINDOW_MS),
+    };
+  };
+
+  return {
+    config: loadConfig(),
+    log: normalizeLog(loadStored<unknown>(LOG_KEY, [])),
+
+    setConfig: (config) => {
+      saveStored(CONFIG_KEY, config);
+      closeWatcher();
+      set({ config });
+    },
+
+    submitSalvo: async (payload) => {
+      const config = get().config;
+      let result: UplinkResult;
+      try {
+        result = await platform.uplink.send(payload, config);
+      } catch (error) {
+        result = {
+          status: 'error',
+          detail:
+            error instanceof Error && error.message
+              ? error.message
+              : 'Nie udało się wysłać punktu trafienia.',
+        };
+      }
+
+      const entry: UplinkLogEntry = {
+        id: makeId('uplink'),
+        at: platform.clock.now(),
+        payload,
+        status: result.status,
+        detail: result.detail,
+        hitId: result.hitId ?? null,
+        delivered: result.delivered ?? null,
+        acks: [],
+      };
+      const log = [entry, ...get().log].slice(0, MAX_LOG);
+      saveStored(LOG_KEY, log);
+      set({ log });
+      // Nasłuch hit_ack (bezstanowa Salva: obserwator żyje tylko okno po trafieniu).
+      if (result.status === 'sent' && result.hitId) armObserver(config);
+      return entry;
+    },
+
+    clearLog: () => {
+      saveStored(LOG_KEY, []);
+      set({ log: [] });
+    },
+  };
+});

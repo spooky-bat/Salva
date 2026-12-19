@@ -58,6 +58,42 @@ export type UplinkStatus = 'mock' | 'sent' | 'ignored' | 'error';
 export interface UplinkResult {
   status: UplinkStatus;
   detail: string;
+  /** Identyfikator trafienia nadany przez serwer (gdy status === 'sent'). */
+  hitId?: string;
+  /** Liczba odbiorników (gniazd), do których serwer przekazał trafienie. */
+  delivered?: number;
+}
+
+/** Potwierdzenie odbioru alarmu (hit_ack) od odbiornika. */
+export interface UplinkAck {
+  hitId: string;
+  receiverId: string | null;
+  label: string | null;
+  status: string;
+  timestamp: string;
+  ackCount: number;
+}
+
+export interface UplinkAckHandlers {
+  onAck: (ack: UplinkAck) => void;
+  onError?: (reason: string) => void;
+  onClosed?: () => void;
+}
+
+export interface UplinkAckWatcher {
+  close(): void;
+}
+
+/**
+ * Port nasłuchu potwierdzeń (hit_ack) po WebSocket jako obserwator operacji
+ * (`register` z `role: "observer"` — nie jest liczony jako odbiornik).
+ */
+export interface UplinkAckPort {
+  watch(
+    endpoint: string,
+    opID: string,
+    handlers: UplinkAckHandlers
+  ): UplinkAckWatcher;
 }
 
 /**
@@ -81,5 +117,6 @@ export interface PlatformPorts {
   geo: GeoPort;
   http: HttpPort;
   uplink: UplinkPort;
+  uplinkAcks: UplinkAckPort;
   clock: ClockPort;
 }

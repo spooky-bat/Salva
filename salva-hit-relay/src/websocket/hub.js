@@ -35,6 +35,36 @@ function createHub(deps) {
   }
 
   function handleRegister(socket, message) {
+    if (message.role === 'observer') {
+      // Obserwator (np. Salva) nasłuchuje hit_ack na istniejącej operacji.
+      // Nie tworzy operacji, nie jest liczony w delivered i nie podtrzymuje TTL.
+      const entry = registry.get(message.opID);
+      if (!entry) {
+        sendError(socket, 'unknown_operation', 'brak aktywnej operacji dla tego opID');
+        return;
+      }
+      registry.attachObserver(socket, message.opID);
+      socket.opIDs.add(message.opID);
+      socket.subscriptions.set(message.opID, {
+        role: 'observer',
+        id: null,
+        label: null,
+      });
+      safeSend(
+        socket,
+        protocol.buildRegistered({
+          opID: message.opID,
+          receiverId: null,
+          label: null,
+          role: 'observer',
+        })
+      );
+      logger.info('obserwator podłączony do operacji', {
+        opID: message.opID,
+        observers: entry.observers.size,
+      });
+      return;
+    }
     const result = registry.register(message.opID);
     if (!result.ok) {
       logger.warn('odrzucona rejestracja operacji', { opID: message.opID, reason: result.reason });
@@ -44,6 +74,7 @@ function createHub(deps) {
     registry.attachSocket(socket, message.opID);
     socket.opIDs.add(message.opID);
     socket.subscriptions.set(message.opID, {
+      role: 'receiver',
       id: message.receiverId,
       label: message.label,
     });
@@ -65,6 +96,7 @@ function createHub(deps) {
         opID: message.opID,
         receiverId: message.receiverId,
         label: message.label,
+        role: 'receiver',
       })
     );
     logger.info('odbiornik zarejestrował opID', {
@@ -78,6 +110,7 @@ function createHub(deps) {
     const targets = message.opID ? [message.opID] : Array.from(socket.opIDs);
     let refreshed = 0;
     for (const opID of targets) {
+      if (socket.subscriptions.get(opID)?.role === 'observer') continue;
       if (registry.touch(opID)) refreshed += 1;
     }
     safeSend(socket, protocol.buildPong({ opID: message.opID ?? null, refreshed }));
@@ -105,6 +138,7 @@ function createHub(deps) {
     const entry = registry.get(message.opID);
     if (entry) {
       for (const target of entry.sockets) safeSend(target, broadcast);
+      for (const target of entry.observers) safeSend(target, broadcast);
     }
     logger.info('potwierdzono trafienie', {
       opID: message.opID,
@@ -240,7 +274,7 @@ function createHub(deps) {
 
   function notifyOperationExpired(entry) {
     const payload = protocol.buildOperationExpired({ opID: entry.opID });
-    for (const socket of entry.sockets) {
+    for (const socket of [...entry.sockets, ...entry.observers]) {
       safeSend(socket, payload);
       if (socket.opIDs) socket.opIDs.delete(entry.opID);
       if (socket.subscriptions) socket.subscriptions.delete(entry.opID);
