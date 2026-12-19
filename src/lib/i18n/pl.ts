@@ -92,6 +92,7 @@ export const pl = {
   'ballistic.fireSupport.mortar': 'Moździerz',
   'ballistic.fireSupport.artillery': 'Artyleria klasyczna',
   'ballistic.fireSupport.rocket': 'Artyleria rakietowa',
+  'ballistic.fireSupport.cruise': 'Rakietowa manewrująca',
   'ballistic.rangeInfo': 'Zasięg: {min} – {max} · optymalny {optimal}',
   'ballistic.targetDistance': 'Odległość do celu',
   'ballistic.rangeTooClose':

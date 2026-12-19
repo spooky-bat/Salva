@@ -1,11 +1,28 @@
 import type { MessageKey } from '@/lib/i18n';
+import {
+  azimuthDeg,
+  destinationPoint,
+  distanceM,
+  type LatLon,
+} from '@/lib/geo/geometry';
 
 /**
  * Rodzaje wsparcia ogniowego (środek ogniowy). Każdy profil definiuje własne
  * ograniczenia zasięgu — od nich zależy, czy można oddać strzał do celu.
  * Wartości są roboczymi założeniami symulacji (konfigurowalne w jednym miejscu).
  */
-export type FireSupportId = 'mortar' | 'artillery' | 'rocket';
+export type FireSupportId = 'mortar' | 'artillery' | 'rocket' | 'cruise';
+
+/**
+ * Falisty tor lotu w poziomie (dla rakiet manewrujących): poprzeczne odchylenie
+ * od prostej stanowisko→cel jako fala `sin(π·p) · sin(2π·waves·p)`.
+ */
+export interface RouteWave {
+  /** Maksymalne poprzeczne odchylenie jako ułamek długości trasy (np. 0.12 = 12%). */
+  lateralAmplitudeFraction: number;
+  /** Liczba pełnych fal wzdłuż trasy (np. 1.25 → 2–3 zakręty). */
+  waves: number;
+}
 
 export type RangeStatus = 'too-close' | 'in-range' | 'too-far';
 
@@ -31,6 +48,8 @@ export interface FireSupportProfile {
    * spłaszczony u góry ze stromym wzlotem i stromym opadaniem (np. rakieta).
    */
   arcExponent: number;
+  /** Opcjonalny falisty tor poziomy (np. rakieta manewrująca); brak = prosta. */
+  route?: RouteWave;
   /**
    * Średni rozrzut jako ułamek odległości (np. 0.035 = 3,5% zasięgu).
    * Promień obszaru celowania = odległość do celu × ten współczynnik.
@@ -42,6 +61,7 @@ export const FIRE_SUPPORT_ORDER: FireSupportId[] = [
   'mortar',
   'artillery',
   'rocket',
+  'cruise',
 ];
 
 export const FIRE_SUPPORT_PROFILES: Record<FireSupportId, FireSupportProfile> = {
@@ -79,6 +99,19 @@ export const FIRE_SUPPORT_PROFILES: Record<FireSupportId, FireSupportProfile> = 
     // wypłaszczenie w locie, stromy atak na cel.
     arcExponent: 0.4,
     dispersionFraction: 0.02,
+  },
+  cruise: {
+    id: 'cruise',
+    labelKey: 'ballistic.fireSupport.cruise',
+    minRangeM: 3000,
+    optimalRangeM: 25000,
+    maxRangeM: 60000,
+    minFlightMs: 2000,
+    maxFlightMs: 9000,
+    arcExponent: 0.4,
+    // Falisty tor w poziomie: kilka zakrętów (jak trasa manewrująca).
+    route: { lateralAmplitudeFraction: 0.12, waves: 1.25 },
+    dispersionFraction: 0.015,
   },
 };
 
@@ -128,7 +161,37 @@ export function computeFlightDurationMs(
 export const DEFAULT_FIRE_SUPPORT: FireSupportId = 'mortar';
 
 export function isFireSupportId(value: unknown): value is FireSupportId {
-  return value === 'mortar' || value === 'artillery' || value === 'rocket';
+  return (
+    value === 'mortar' ||
+    value === 'artillery' ||
+    value === 'rocket' ||
+    value === 'cruise'
+  );
+}
+
+/**
+ * Punkt trasy lotu dla postępu p ∈ [0, 1]. Dla profili bez `route` to zwykła
+ * prosta (geodezyjna) stanowisko→cel; z `route` — poprzeczna fala sinusoidalna
+ * zaczynająca i kończąca się dokładnie w stanowisku i celu.
+ */
+export function computeRoutePoint(
+  shooter: LatLon,
+  impact: LatLon,
+  progress: number,
+  route?: RouteWave
+): LatLon {
+  const p = Math.min(1, Math.max(0, progress));
+  if (p <= 0) return { lat: shooter.lat, lon: shooter.lon };
+  if (p >= 1) return { lat: impact.lat, lon: impact.lon };
+  const total = distanceM(shooter, impact);
+  const bearing = azimuthDeg(shooter, impact);
+  const base = destinationPoint(shooter, bearing, total * p);
+  if (!route || route.lateralAmplitudeFraction <= 0) return base;
+  const wave =
+    Math.sin(Math.PI * p) * Math.sin(2 * Math.PI * route.waves * p);
+  const lateral = total * route.lateralAmplitudeFraction * wave;
+  if (!Number.isFinite(lateral) || Math.abs(lateral) < 1e-6) return base;
+  return destinationPoint(base, bearing + 90, lateral);
 }
 
 export function getFireSupportProfile(id: FireSupportId): FireSupportProfile {

@@ -36,6 +36,7 @@ import {
 import { useBallisticStore } from './store';
 import {
   computeDispersionRadiusM,
+  computeRoutePoint,
   getFireSupportProfile,
   isInRange,
 } from './fireSupport';
@@ -508,13 +509,10 @@ export function BallisticOverlay() {
     const { salvo, startedAt, durationMs } = flight;
     const shooter = salvo.shooter;
     const impact = salvo.impact;
-    const totalDistance = distanceM(shooter, impact);
-    const bearing = azimuthDeg(shooter, impact);
-    const pointAt = (p: number): { lat: number; lon: number } => {
-      if (p <= 0) return shooter;
-      if (p >= 1) return impact;
-      return destinationPoint(shooter, bearing, totalDistance * p);
-    };
+    const profile = getFireSupportProfile(salvo.fireSupport ?? 'mortar');
+    const route = profile.route;
+    const pointAt = (p: number): { lat: number; lon: number } =>
+      computeRoutePoint(shooter, impact, p, route);
 
     let raf = 0;
     let cancelled = false;
@@ -530,31 +528,29 @@ export function BallisticOverlay() {
         useBallisticStore.getState().completeFlight();
         return;
       }
-      const current = pointAt(p);
-      const leadStart = pointAt(Math.max(0, p - FLIGHT_LEAD_FRACTION));
       const features: Feature<LineString, { kind: string }>[] = [];
       if (p > 0) {
+        // Przebyty ślad i odcinek wiodący próbkowane wzdłuż trasy (prosta lub fala).
+        const trailCoords: [number, number][] = [];
+        for (let i = 0; i <= 28; i++) {
+          const pt = pointAt((p * i) / 28);
+          trailCoords.push([pt.lon, pt.lat]);
+        }
+        const leadStartP = Math.max(0, p - FLIGHT_LEAD_FRACTION);
+        const leadCoords: [number, number][] = [];
+        for (let i = 0; i <= 8; i++) {
+          const pt = pointAt(leadStartP + ((p - leadStartP) * i) / 8);
+          leadCoords.push([pt.lon, pt.lat]);
+        }
         features.push({
           type: 'Feature',
           properties: { kind: 'flight-trail' },
-          geometry: {
-            type: 'LineString',
-            coordinates: [
-              [shooter.lon, shooter.lat],
-              [current.lon, current.lat],
-            ],
-          },
+          geometry: { type: 'LineString', coordinates: trailCoords },
         });
         features.push({
           type: 'Feature',
           properties: { kind: 'flight-lead' },
-          geometry: {
-            type: 'LineString',
-            coordinates: [
-              [leadStart.lon, leadStart.lat],
-              [current.lon, current.lat],
-            ],
-          },
+          geometry: { type: 'LineString', coordinates: leadCoords },
         });
       }
       upsertGeoJsonSource(FLIGHT_SOURCE_ID, {

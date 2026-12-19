@@ -1,9 +1,20 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.46.0
+Aktualna wersja: 0.47.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.47.0] — 2026-12-19 (gałąź `fix/flight-time-distance`)
+
+### Dodano
+- **Nowy środek ogniowy „Rakietowa manewrująca”** (`cruise`) z **falistą trasą lotu** — pozostałe profile (moździerz, artyleria klasyczna, artyleria rakietowa) bez zmian:
+  - profil: zasięg 3000–60 000 m (optymalny 25 000 m), czas lotu 2,0–9,0 s, spłaszczony łuk (`arcExponent 0.4`), rozrzut 1,5%,
+  - `route: { lateralAmplitudeFraction: 0.12, waves: 1.25 }` — poprzeczna fala `sin(π·p)·sin(2π·waves·p)` (2–3 zakręty), zaczyna i kończy się dokładnie w stanowisku i celu,
+  - `computeRoutePoint(shooter, impact, p, route)` w `fireSupport.ts` — wspólny licznik pozycji na trasie (prosta dla pozostałych profili, fala dla `cruise`),
+  - animacja na mapie (`BallisticOverlay`): ślad i linia wiodąca próbkowane wzdłuż trasy (krzywa na mapie zamiast prostej), punkt pocisku i odliczanie bez zmian,
+  - zasłona 3D (`FlightArcOverlay`): podstawa/parabola podąża za falistą trasą,
+  - UI panelu Ostrzał: siatka środków ogniowych 2×2 (4 przyciski), nowy klucz i18n `ballistic.fireSupport.cruise`.
 
 ## [0.46.0] — 2026-12-19 (gałąź `fix/flight-time-distance`)
 

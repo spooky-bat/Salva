@@ -1,15 +1,13 @@
 import { useEffect, useRef } from 'react';
 import { platform } from '@/lib/platform';
-import {
-  azimuthDeg,
-  destinationPoint,
-  distanceM,
-} from '@/lib/geo/geometry';
 import { projectLngLat } from '@/lib/map/api';
 import { useMapRuntime } from '@/lib/map/runtime';
 import { useAppearanceStore } from '@/lib/contracts/appearance';
 import { useBallisticStore } from './store';
-import { getFireSupportProfile } from './fireSupport';
+import {
+  computeRoutePoint,
+  getFireSupportProfile,
+} from './fireSupport';
 
 /** Liczba próbek toru (parabola i podstawa zasłony). */
 const SAMPLES = 32;
@@ -59,11 +57,9 @@ export function FlightArcOverlay() {
     const { salvo, startedAt, durationMs } = flight;
     const shooter = salvo.shooter;
     const impact = salvo.impact;
-    const totalDistance = distanceM(shooter, impact);
-    const bearing = azimuthDeg(shooter, impact);
-    const arcExponent = getFireSupportProfile(
-      salvo.fireSupport ?? 'mortar'
-    ).arcExponent;
+    const profile = getFireSupportProfile(salvo.fireSupport ?? 'mortar');
+    const arcExponent = profile.arcExponent;
+    const route = profile.route;
 
     let raf = 0;
     let cancelled = false;
@@ -105,7 +101,7 @@ export function FlightArcOverlay() {
       const curve: Array<[number, number]> = [];
       for (let i = 0; i <= SAMPLES; i++) {
         const t = (p * i) / SAMPLES;
-        const pos = destinationPoint(shooter, bearing, totalDistance * t);
+        const pos = computeRoutePoint(shooter, impact, t, route);
         const pt = projectLngLat(pos.lon, pos.lat);
         if (!pt) continue;
         ground.push([pt.x, pt.y]);
@@ -143,7 +139,7 @@ export function FlightArcOverlay() {
       const leadPoints: Array<[number, number]> = [];
       for (let i = 0; i <= 8; i++) {
         const t = leadStartT + ((p - leadStartT) * i) / 8;
-        const pos = destinationPoint(shooter, bearing, totalDistance * t);
+        const pos = computeRoutePoint(shooter, impact, t, route);
         const pt = projectLngLat(pos.lon, pos.lat);
         if (!pt) continue;
         const h = arcHeightAt(t, arcHeight, arcExponent);

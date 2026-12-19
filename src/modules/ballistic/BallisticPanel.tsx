@@ -88,7 +88,7 @@ export function BallisticPanel() {
           role="group"
           aria-label={t('ballistic.fireSupportLabel')}
           data-fire-support-switch
-          className="grid grid-cols-3 gap-1 rounded-[6px] border border-[var(--border-subtle)] bg-[var(--surface-inset)] p-0.5"
+          className="grid grid-cols-2 gap-1 rounded-[6px] border border-[var(--border-subtle)] bg-[var(--surface-inset)] p-0.5"
         >
           {FIRE_SUPPORT_ORDER.map((id) => {
             const option = getFireSupportProfile(id);
