@@ -1,6 +1,6 @@
 # Salva Hit Relay — stan bieżący (jedno źródło prawdy)
 
-Ostatnia aktualizacja: 2026-12-19 (Salva 0.32.0, relay: rola `observer` + hitId/ack/location).
+Ostatnia aktualizacja: 2026-12-19 (Salva 0.40.0: hit counter + rejestr trafień w osobnej szufladzie, pływający „Ostatni ostrzał”, generator QR, splash z przełącznikiem; relay: rola `observer` + hitId/ack/location).
 
 Ten plik mówi **co już działa, czego jeszcze nie ma i co planujemy**. Po każdej zmianie w protokole/kliencie aktualizuj ten plik razem z `README.md` i `JAK_TO_DZIALA.md`.
 

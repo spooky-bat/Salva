@@ -23,10 +23,11 @@ src/
    ├─ map-core/            # jedyny właściciel instancji MapLibre (Stage)
    ├─ grids/               # siatki, HUD współrzędnych, kompas
    ├─ location/            # GPS, mock GPS
-   ├─ ballistic/           # Ostrzał: rozrzut, lot, parabola, salwy
-   ├─ tools/               # pomiar, znaczniki
-   ├─ draw/                # warstwy GeoJSON
-   └─ settings/            # kategorie ustawień
+   ├─ ballistic/           # Ostrzał: rozrzut, lot, parabola, salwy, nakładka „Ostatni ostrzał” + RailExtra
+   ├─ hits/                # Rejestr trafień (tabela trafień i potwierdzeń)
+   ├─ tools/               # pomiar, znaczniki (rail: false)
+   ├─ draw/                # warstwy GeoJSON (rail: false)
+   └─ settings/            # kategorie ustawień (siatki, ogólne, wysyłka, kod QR, wygląd, moduły, dev)
 ```
 
 Rejestr modułów: `src/modules/registry.ts` (jedyny punkt dodania/usunięcia modułu).
@@ -41,7 +42,7 @@ Rejestr modułów: `src/modules/registry.ts` (jedyny punkt dodania/usunięcia mo
 3. **`map-core` jest jedynym adapterem mapy.** Tworzy mapę, rejestruje ją przez `setMapInstance(map)` i zdejmuje przy demontażu. Style i konfiguracja MapLibre żyją w `lib/map/layers.ts` / `map-core`.
 4. **Warstwy i źródła mapy są własnością modułu.** Prefiks ID: `salva-<moduł>-...`. Dodawanie i sprzątanie w `useEffect` zależnym od `ready`; na końcu `removeLayer` / `removeSource`. Moduł nie usuwa źródeł innego modułu.
 5. **Nowa operacja mapy = nowa funkcja w `lib/map/api.ts`.** Jeśli moduł potrzebuje czegoś, czego fasada nie ma, dodajemy funkcję operującą na `lat/lon`, ID lub `MapLayerSpec` — nie eksportujemy `MapLibreMap`.
-6. **Shell jest generyczny.** `App.tsx` i `LeftRail.tsx` nie znają ID modułów ani ich store'ów. Dodatkowe zachowanie ikony (np. trwały tryb Ostrzał) opisuje manifest `SalvaModule`: `useRailActive()` i `onRailSelect()`.
+6. **Shell jest generyczny.** `App.tsx` i `LeftRail.tsx` nie znają ID modułów ani ich store'ów. Dodatkowe zachowanie ikony (np. trwały tryb Ostrzał) opisuje manifest `SalvaModule`: `useRailActive()`, `onRailSelect()`, `RailExtra` (dodatkowa ikona/akcja na dole paska) oraz `rail: false` (moduł ukryty w menu — trafia do listy „wyłączonych modułów” w Ustawieniach → Moduły, `hiddenModules` w `modules/registry.ts`).
 7. **Domena w czystym TS.** Store'y i logika modułów nie używają DOM ani `localStorage`; czas przez `platform.clock.now()`, zapis przez `platform.storage` / `lib/persist`. `requestAnimationFrame` w overlayach i komponentach UI jest dopuszczalny (warstwa prezentacji).
 8. **UI:** mobile-first, tylko ciemny motyw, tokeny z `styles/globals.css`, wszystkie teksty przez `i18n` (`t('...')`), listy ustawień płaskie (`divide-y`, bez kartek wokół opcji).
 9. **Zapis lokalny:** klucze `salva.<obszar>.vN`. Każde nowe pole odczytu jest walidowane i ma wartość domyślną (stare zapisy muszą działać bez migracji).
@@ -65,7 +66,7 @@ UI modułu / komponent
 ## 4. Checklisty
 
 ### Nowy moduł
-- [ ] `src/modules/<id>/index.ts` z manifestem `SalvaModule` (`id`, `titleKey`, `icon`, `order`, opcjonalnie `Panel`, `MapOverlay`, `Hud`, `MapControls`, `useRailActive`, `onRailSelect`).
+- [ ] `src/modules/<id>/index.ts` z manifestem `SalvaModule` (`id`, `titleKey`, opcjonalnie `descriptionKey`, `icon`, `order`, `rail`, `Panel`, `MapOverlay`, `Hud`, `MapControls`, `RailExtra`, `useRailActive`, `onRailSelect`).
 - [ ] Własny store/logika w katalogu modułu (bez importów z innych modułów).
 - [ ] Klucze i18n w `lib/i18n/pl.ts`; przy stałym trybie — hooki manifestu zamiast zmian w `App.tsx`.
 - [ ] Wpis w `modules/registry.ts`.
