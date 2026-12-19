@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.40.1
+Aktualna wersja: 0.40.2
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.40.2] — 2026-12-19 (gałąź `main`)
+
+### Zmieniono
+- **Przycisk „Ostrzał” (bomba) przeniesiony na wysokość połowy ekranu** — na prawej krawędzi mapy, w połowie poziomej linii wiodącej celownika (`absolute right-3 top-1/2 -translate-y-1/2`, z-30), z zachowanym dotychczasowym odstępem od krawędzi (`right-3` = 12 px). Przyciski „Wyjdź z trybu ostrzału” i „Oznacz” zostały w prawym górnym rogu.
 
 ## [0.40.1] — 2026-12-19 (gałąź `review/2026-12-19-kontrola`)
 

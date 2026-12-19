@@ -89,20 +89,21 @@ export function BallisticMapControls() {
           >
             <Crosshair className="h-[18px] w-[18px] shrink-0" />
           </button>
-
-          <button
-            type="button"
-            onClick={handleFire}
-            disabled={!canFire}
-            title={t('ballistic.fire')}
-            aria-label={t('ballistic.fire')}
-            data-ballistic-fire
-            className="flex min-h-[44px] min-w-[44px] h-11 w-11 cursor-pointer items-center justify-center rounded-[6px] border border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-primary-fg)] shadow-[var(--shadow-popover)] transition-colors hover:bg-[var(--accent-primary-hover)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)] disabled:cursor-not-allowed disabled:border-[var(--border-subtle)] disabled:bg-[var(--surface-elevated)]/95 disabled:text-[var(--text-muted)]"
-          >
-            <Bomb className="h-[18px] w-[18px] shrink-0" />
-          </button>
         </div>
       </div>
+
+      {/* Przycisk „Ostrzał” — na wysokości połowy ekranu, na prawej krawędzi (odstęp jak dotychczas: right-3) */}
+      <button
+        type="button"
+        onClick={handleFire}
+        disabled={!canFire}
+        title={t('ballistic.fire')}
+        aria-label={t('ballistic.fire')}
+        data-ballistic-fire
+        className="pointer-events-auto absolute right-3 top-1/2 z-30 flex min-h-[44px] min-w-[44px] h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[6px] border border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-primary-fg)] shadow-[var(--shadow-popover)] transition-colors hover:bg-[var(--accent-primary-hover)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)] disabled:cursor-not-allowed disabled:border-[var(--border-subtle)] disabled:bg-[var(--surface-elevated)]/95 disabled:text-[var(--text-muted)]"
+      >
+        <Bomb className="h-[18px] w-[18px] shrink-0" />
+      </button>
 
       {/* Odliczanie do uderzenia — na dole/środku obszaru mapy */}
       {flight && remainingMs !== null && (
