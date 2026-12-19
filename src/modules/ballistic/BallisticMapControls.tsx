@@ -1,4 +1,4 @@
-import { Bomb, Crosshair, X } from 'lucide-react';
+import { Crosshair, X } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
 import { useFireModeStore } from '@/lib/contracts/fireMode';
 import { useShellStore } from '@/lib/contracts/shell';
@@ -102,7 +102,54 @@ export function BallisticMapControls() {
         data-ballistic-fire
         className="pointer-events-auto absolute right-3 top-1/2 z-30 flex min-h-[44px] min-w-[44px] h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[6px] border border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-primary-fg)] shadow-[var(--shadow-popover)] transition-colors hover:bg-[var(--accent-primary-hover)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)] disabled:cursor-not-allowed disabled:border-[var(--border-subtle)] disabled:bg-[var(--surface-elevated)]/95 disabled:text-[var(--text-muted)]"
       >
-        <Bomb className="h-[18px] w-[18px] shrink-0" />
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="100"
+          height="100"
+          viewBox="0 0 100 100"
+          aria-hidden="true"
+          className="h-8 w-8 shrink-0"
+        >
+          {/* Kierunek lotu: 45° w lewo i w górę */}
+          <g transform="rotate(135 50 50)">
+            {/* Animacja pulsowania */}
+            <g>
+              <animateTransform
+                attributeName="transform"
+                type="translate"
+                values="0 0;0 4;0 0;0 -4;0 0"
+                dur="0.8s"
+                repeatCount="indefinite"
+                calcMode="spline"
+                keyTimes="0;.25;.5;.75;1"
+                keySplines=".42 0 .58 1;
+                            .42 0 .58 1;
+                            .42 0 .58 1;
+                            .42 0 .58 1"
+              />
+              <g transform="translate(50 34) scale(.8 .95)" fill="currentColor">
+                {/* Sylwetka rakiety */}
+                <path
+                  d="
+                    M-6 15H6V42
+                    Q6 53 0 62
+                    Q-6 53 -6 42Z
+                    M-6 17L-12 8V28L-6 34Z
+                    M6 17L12 8V28L6 34Z"
+                />
+                {/* Strugi powietrza */}
+                <path
+                  d="M0 11V-15 M-7 5V-7 M7 5V-7"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  opacity=".55"
+                />
+              </g>
+            </g>
+          </g>
+        </svg>
       </button>
 
       {/* Odliczanie do uderzenia — na dole/środku obszaru mapy */}

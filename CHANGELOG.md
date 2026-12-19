@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.40.2
+Aktualna wersja: 0.40.3
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.40.3] — 2026-12-19 (gałąź `main`)
+
+### Zmieniono
+- **Przycisk „Ostrzał” (na środku prawej krawędzi) ma animowaną ikonę rakiety** — inline SVG 100×100 (obrót 135°, pulsowanie `translate` 0,8 s w pętli, wypełnienie `currentColor`), rozmiar 32×32 px zamiast statycznej ikony `Bomb`.
 
 ## [0.40.2] — 2026-12-19 (gałąź `main`)
 
