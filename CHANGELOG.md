@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.40.6
+Aktualna wersja: 0.40.7
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.40.7] — 2026-12-19 (gałąź `main`)
+
+### Zmieniono
+- Animowana ikona rakiety na przycisku „Ostrzał” **pulsuje tylko po strzale, gdy trwa lot i przycisk jest zablokowany** (`flight`); gdy przycisk jest gotowy do strzału (lub bez celu) ikona jest statyczna — `<animateTransform>` montowany warunkowo.
 
 ## [0.40.6] — 2026-12-19 (gałąź `main`)
 

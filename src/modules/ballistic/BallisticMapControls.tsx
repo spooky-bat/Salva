@@ -42,6 +42,8 @@ export function BallisticMapControls() {
   const canFire = Boolean(
     target && position && rangeStatus === 'in-range' && !flight
   );
+  /** Animacja rakiety tylko po strzale — gdy trwa lot i przycisk jest zablokowany. */
+  const animateIcon = Boolean(flight);
 
   const handleExit = () => {
     useFireModeStore.getState().exit();
@@ -117,21 +119,23 @@ export function BallisticMapControls() {
         >
           {/* Kierunek lotu: 45° w lewo i w górę */}
           <g transform="rotate(135 50 50)">
-            {/* Animacja pulsowania */}
+            {/* Animacja pulsowania — tylko po strzale (podczas lotu, przycisk zablokowany) */}
             <g>
-              <animateTransform
-                attributeName="transform"
-                type="translate"
-                values="0 0;0 4;0 0;0 -4;0 0"
-                dur="0.8s"
-                repeatCount="indefinite"
-                calcMode="spline"
-                keyTimes="0;.25;.5;.75;1"
-                keySplines=".42 0 .58 1;
-                            .42 0 .58 1;
-                            .42 0 .58 1;
-                            .42 0 .58 1"
-              />
+              {animateIcon && (
+                <animateTransform
+                  attributeName="transform"
+                  type="translate"
+                  values="0 0;0 4;0 0;0 -4;0 0"
+                  dur="0.8s"
+                  repeatCount="indefinite"
+                  calcMode="spline"
+                  keyTimes="0;.25;.5;.75;1"
+                  keySplines=".42 0 .58 1;
+                              .42 0 .58 1;
+                              .42 0 .58 1;
+                              .42 0 .58 1"
+                />
+              )}
               <g transform="translate(50 34) scale(.8 .95)" fill="currentColor">
                 {/* Sylwetka rakiety */}
                 <path
