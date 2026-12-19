@@ -26,6 +26,13 @@ import {
 
 const STORAGE_KEY = 'salva.ballistic.v1';
 const MAX_SALVOS = 12;
+/** Szybkie strzały: maksymalna liczba pocisków jednocześnie w locie. */
+export const RAPID_FIRE_MAX_CONCURRENT = 4;
+/**
+ * Minimalny odstęp między kolejnymi strzałami (ms) — chroni serwer relay
+ * przed spamem (przy 1,5 s maks. ~40 strzałów/min < limit 60/min na opID:id).
+ */
+export const FIRE_COOLDOWN_MS = 1500;
 
 export interface TargetCenter {
   lat: number;
@@ -78,6 +85,8 @@ interface BallisticState extends PersistedBallistic {
   showSalvo: boolean;
   /** Trwające loty pocisków (animacja) — może ich być kilka jednocześnie. */
   flights: ActiveFlight[];
+  /** Znacznik czasu (ms), do którego trwa przerwa między strzałami. */
+  fireCooldownUntil: number;
   setFireSupport: (fireSupport: FireSupportId) => void;
   dismissSalvo: () => void;
   setTarget: (target: TargetCenter | null) => void;
@@ -111,6 +120,7 @@ export const useBallisticStore = create<BallisticState>((set, get) => ({
     : DEFAULT_FIRE_SUPPORT,
   showSalvo: false,
   flights: [],
+  fireCooldownUntil: 0,
 
   setFireSupport: (fireSupport) => {
     if (!isFireSupportId(fireSupport)) return;
@@ -132,6 +142,19 @@ export const useBallisticStore = create<BallisticState>((set, get) => ({
     const target = state.target;
     const position = useLocationStore.getState().position;
     if (!target || !position) return null;
+
+    const startedAt = platform.clock.now();
+    const rapidFire = useAppearanceStore.getState().rapidFireEnabled;
+    // Limit tempa: minimalny odstęp między strzałami (zawsze).
+    if (startedAt < state.fireCooldownUntil) return null;
+    // Limit równoległych lotów: bez trybu szybkich strzałów tylko jeden pocisk;
+    // z włączonym trybem maks. RAPID_FIRE_MAX_CONCURRENT pocisków naraz.
+    if (
+      state.flights.length > 0 &&
+      (!rapidFire || state.flights.length >= RAPID_FIRE_MAX_CONCURRENT)
+    ) {
+      return null;
+    }
 
     const shooter = { lat: position.lat, lon: position.lon };
 
@@ -157,7 +180,7 @@ export const useBallisticStore = create<BallisticState>((set, get) => ({
         ? impactElevM - shooterElevM
         : null;
 
-    const at = platform.clock.now();
+    const at = startedAt;
     const mgrs = formatMgrs(impact.lat, impact.lon, 1);
     const wgs84 = formatWgs84(impact.lat, impact.lon, 6);
     // Falista trasa (np. rakietowa manewrująca) — lekko inna dla każdego strzału.
@@ -195,6 +218,7 @@ export const useBallisticStore = create<BallisticState>((set, get) => ({
       set({
         showSalvo: false,
         flights: [...state.flights, newFlight],
+        fireCooldownUntil: at + FIRE_COOLDOWN_MS,
       });
       return result;
     }
@@ -202,6 +226,7 @@ export const useBallisticStore = create<BallisticState>((set, get) => ({
     set({
       salvos: [result, ...state.salvos].slice(0, MAX_SALVOS),
       showSalvo: true,
+      fireCooldownUntil: at + FIRE_COOLDOWN_MS,
     });
     saveStored(STORAGE_KEY, snapshot({ ...get() }));
     void useUplinkStore.getState().submitSalvo({

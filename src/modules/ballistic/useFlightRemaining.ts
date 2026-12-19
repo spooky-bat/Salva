@@ -32,3 +32,29 @@ export function useFlightRemainingMs(): number | null {
 
   return flights.length > 0 ? remaining : null;
 }
+
+/**
+ * Czy trwa przerwa między strzałami (cooldown) — reaktywnie wyłącza się po
+ * upływie `fireCooldownUntil`. Używane do blokady przycisku „Ostrzał”.
+ */
+export function useFireCooldownActive(fireCooldownUntil: number): boolean {
+  const [active, setActive] = useState(
+    () => fireCooldownUntil > platform.clock.now()
+  );
+
+  useEffect(() => {
+    const now = platform.clock.now();
+    if (fireCooldownUntil <= now) {
+      setActive(false);
+      return;
+    }
+    setActive(true);
+    const timer = window.setTimeout(
+      () => setActive(false),
+      Math.max(0, fireCooldownUntil - now)
+    );
+    return () => window.clearTimeout(timer);
+  }, [fireCooldownUntil]);
+
+  return active;
+}

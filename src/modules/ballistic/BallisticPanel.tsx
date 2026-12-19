@@ -26,7 +26,11 @@ import {
   ReadoutRow,
   SectionCard,
 } from '@/components/ui';
-import { useBallisticStore } from './store';
+import {
+  RAPID_FIRE_MAX_CONCURRENT,
+  useBallisticStore,
+} from './store';
+import { useFireCooldownActive } from './useFlightRemaining';
 import {
   FIRE_SUPPORT_ORDER,
   classifyRange,
@@ -49,6 +53,10 @@ export function BallisticPanel() {
   const fire = useBallisticStore((s) => s.fire);
   const uplinkLog = useUplinkStore((s) => s.log);
   const lastSalvoFloating = useAppearanceStore((s) => s.lastSalvoFloating);
+  const rapidFireEnabled = useAppearanceStore((s) => s.rapidFireEnabled);
+  const flights = useBallisticStore((s) => s.flights);
+  const fireCooldownUntil = useBallisticStore((s) => s.fireCooldownUntil);
+  const cooldownActive = useFireCooldownActive(fireCooldownUntil);
 
   const resultRef = useRef<HTMLDivElement>(null);
   const uplinkCounters = selectUplinkCounters(uplinkLog);
@@ -60,8 +68,15 @@ export function BallisticPanel() {
     targetDistanceM !== null
       ? classifyRange(profile, targetDistanceM)
       : null;
+  const flightsBlocked = rapidFireEnabled
+    ? flights.length >= RAPID_FIRE_MAX_CONCURRENT
+    : flights.length > 0;
   const canFire = Boolean(
-    target && position && rangeStatus === 'in-range'
+    target &&
+      position &&
+      rangeStatus === 'in-range' &&
+      !cooldownActive &&
+      !flightsBlocked
   );
   const dispersionRadiusM =
     targetDistanceM !== null

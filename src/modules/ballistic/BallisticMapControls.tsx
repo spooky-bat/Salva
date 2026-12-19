@@ -5,8 +5,15 @@ import { useShellStore } from '@/lib/contracts/shell';
 import { useLocationStore } from '@/lib/contracts/location';
 import { distanceM } from '@/lib/geo/geometry';
 import { confirmActivePick, useMapRuntime } from '@/lib/map/runtime';
-import { useBallisticStore } from './store';
-import { useFlightRemainingMs } from './useFlightRemaining';
+import { useAppearanceStore } from '@/lib/contracts/appearance';
+import {
+  RAPID_FIRE_MAX_CONCURRENT,
+  useBallisticStore,
+} from './store';
+import {
+  useFireCooldownActive,
+  useFlightRemainingMs,
+} from './useFlightRemaining';
 import {
   classifyRange,
   getFireSupportProfile,
@@ -30,6 +37,9 @@ export function BallisticMapControls() {
   const target = useBallisticStore((s) => s.target);
   const fireSupport = useBallisticStore((s) => s.fireSupport);
   const flights = useBallisticStore((s) => s.flights);
+  const fireCooldownUntil = useBallisticStore((s) => s.fireCooldownUntil);
+  const rapidFireEnabled = useAppearanceStore((s) => s.rapidFireEnabled);
+  const cooldownActive = useFireCooldownActive(fireCooldownUntil);
   const position = useLocationStore((s) => s.position);
   const remainingMs = useFlightRemainingMs();
 
@@ -42,9 +52,17 @@ export function BallisticMapControls() {
     targetDistanceM !== null
       ? classifyRange(profile, targetDistanceM)
       : null;
-  // Można strzelać kolejne pociski, nawet gdy poprzednie są jeszcze w locie.
+  // Limity: przerwa między strzałami (zawsze) + równoległe loty tylko w trybie
+  // szybkich strzałów (maks. RAPID_FIRE_MAX_CONCURRENT); bez niego czekamy na uderzenie.
+  const flightsBlocked = rapidFireEnabled
+    ? flights.length >= RAPID_FIRE_MAX_CONCURRENT
+    : flights.length > 0;
   const canFire = Boolean(
-    target && position && rangeStatus === 'in-range'
+    target &&
+      position &&
+      rangeStatus === 'in-range' &&
+      !cooldownActive &&
+      !flightsBlocked
   );
   /** Animacja rakiety — gdy trwa lot (co najmniej jednego pocisku). */
   const animateIcon = flights.length > 0;

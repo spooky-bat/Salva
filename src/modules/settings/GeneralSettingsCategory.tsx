@@ -31,6 +31,10 @@ export function GeneralSettingsCategory() {
   );
   const showSplash = useAppearanceStore((s) => s.showSplash);
   const setShowSplash = useAppearanceStore((s) => s.setShowSplash);
+  const rapidFireEnabled = useAppearanceStore((s) => s.rapidFireEnabled);
+  const setRapidFireEnabled = useAppearanceStore(
+    (s) => s.setRapidFireEnabled
+  );
   const mapPerformanceMode = useAppearanceStore((s) => s.mapPerformanceMode);
   const setMapPerformanceMode = useAppearanceStore(
     (s) => s.setMapPerformanceMode
@@ -57,6 +61,13 @@ export function GeneralSettingsCategory() {
         hint={t('settings.showSplashHint')}
         checked={showSplash}
         onChange={setShowSplash}
+      />
+
+      <ToggleRow
+        label={t('settings.rapidFire')}
+        hint={t('settings.rapidFireHint')}
+        checked={rapidFireEnabled}
+        onChange={setRapidFireEnabled}
       />
 
       <ToggleRow

@@ -1,9 +1,24 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.49.0
+Aktualna wersja: 0.50.1
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.50.1] — 2026-12-19 (gałąź `fix/flight-time-distance`)
+
+### Dokumentacja
+- `PLAN.md`: zapisane ustalenie **„7a. Limity ognia per środek ogniowy”** — każdemu środkowi ogniowemu przypiszemy maksymalny ROF oraz jednostkę ognia na salwę; limity mają wynikać z profilu środka ogniowego zamiast globalnych stałych (wartości do ustalenia przy wdrażaniu).
+
+## [0.50.0] — 2026-12-19 (gałąź `fix/flight-time-distance`)
+
+### Dodano
+- **Opcjonalny tryb „Szybkie strzały (wiele pocisków w locie)”** — przełącznik w Ustawienia → Ogólne (`rapidFireEnabled` w `salva.appearance.v1`, **domyślnie wyłączony** = jeden pocisk naraz, jak wcześniej).
+- **Limity chroniące serwer relay przed spamem:**
+  - **cooldown 1,5 s** między kolejnymi strzałami (`FIRE_COOLDOWN_MS = 1500`) — zawsze, niezależnie od trybu i animacji; przycisk „Ostrzał” jest wtedy zablokowany (`useFireCooldownActive`, `fireCooldownUntil` w store); maks. ~40 strzałów/min < limit serwera 60/min na `opID:id`,
+  - **maks. 4 pociski jednocześnie w locie** (`RAPID_FIRE_MAX_CONCURRENT = 4`) — tylko przy włączonych szybkich strzałach; po przekroczeniu przycisk zablokowany do uderzenia któregokolwiek pocisku,
+  - walidacja także w `fire()` (zwraca `null` przy naruszeniu limitu — nie tylko blokada UI).
+- README: opis przełącznika i limitów.
 
 ## [0.49.0] — 2026-12-19 (gałąź `fix/flight-time-distance`)
 

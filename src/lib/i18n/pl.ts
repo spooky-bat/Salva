@@ -233,6 +233,9 @@ export const pl = {
   'settings.azimuthScale': 'Skala azymutu na celowniku',
   'settings.azimuthScaleHint':
     'Pokazuje skalę azymutu na górze pionowej linii celownika.',
+  'settings.rapidFire': 'Szybkie strzały (wiele pocisków w locie)',
+  'settings.rapidFireHint':
+    'Pozwala strzelać kolejne pociski przed uderzeniem poprzednich — maks. 4 w locie, min. 1,5 s przerwy między strzałami. Domyślnie wyłączone (jeden pocisk naraz).',
   'settings.mapPerformanceMode': 'Tryb oszczędny mapy (2D)',
   'settings.mapPerformanceModeHint':
     'Wyłącza teren 3D, hillshade, DEM i ogranicza rozdzielczość renderowania — dla słabszych urządzeń i WebView.',
