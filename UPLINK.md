@@ -6,6 +6,25 @@ Dokument roboczy: co już działa, co wysyłamy, czego brakuje i co trzeba ustal
 >
 > **Aktualizacja (0.31.0):** Salva wysyła już nowy protokół **Salva Hit Relay** (`salva-hit-relay/`): `GET /salva-hit?opID=<opID>&id=<trackerId>&lat=<lat>&lon=<lon>&hit_radius=<m>&time=<epoch s>`, czyta odpowiedź (`ok`/`ignored`/błąd) i pokazuje `delivered` w dzienniku. `hit_radius` = promień obszaru uderzenia/rozrzutu (`SalvoResult.radiusM`, metry). Konfiguracja: Ustawienia → Wysyłka (endpoint, `opID`, `id`). Szczegóły serwera: `salva-hit-relay/README.md`. Poniższe sekcje opisują wcześniejszy prototyp `/osmand` (historycznie).
 
+## Gdzie w Salvie widać potwierdzenia (0.32.0)
+
+Potwierdzenie (`hit_ack` od odbiornika) **nie jest popupem** — pojawia się na żywo (gdy Salva ma otwarte okno nasłuchu) w dwóch miejscach:
+
+1. **Panel „Ostrzał” → karta „Ostatni ostrzał”** (sekcja wyników ostatniej salwy, pod wierszem „Wysyłka”):
+   - **„Trafienia potwierdzone”** — `X / Y` (potwierdzone / wysłane przyjęte przez serwer; zielone, gdy `X > 0`),
+   - **„Potwierdzenia odbioru”** — `N` (łączna liczba potwierdzeń, unikalnych odbiorników; zielone, gdy `N > 0`).
+   Wiersze są widoczne, gdy istnieje ostatni ostrzał (po strzale).
+2. **Ustawienia → Wysyłka → „Dziennik wysyłek”** — każdy wpis pokazuje:
+   - status (`Wysłano` / `Zignorowano (brak odbiornika)` / `Błąd wysyłki`),
+   - `hitId: hit-...` (gdy serwer przyjął trafienie),
+   - `Potwierdzenia: receiver-1 (Tablet testowy): acknowledged` albo `Potwierdzenia: brak potwierdzeń`.
+
+Zasady:
+- Nasłuch trwa **150 s od ostatniego przyjętego trafienia** (TTL operacji na serwerze 120 s + zapas); kolejne trafienie w oknie przedłuża okno. Po 150 s bez trafień Salva zamyka połączenie WS i późniejsze `ack` nie jest już odbierany.
+- Salva łączy się jako `observer` (`{"type":"register","opID":"...","role":"observer"}`) — nie jest liczona w `delivered`, nie tworzy operacji i nie podtrzymuje TTL.
+- Potwierdzenia i `hitId` są zapisywane w `salva.uplink.log.v1` (ostatnie 30 wpisów dziennika); liczniki w panelu Ostrzał są liczone z tego dziennika (filtrują wpisy ze statusem `Wysłano` i `hitId`).
+- Odbiornik musi wysłać `ack` w tym oknie; jeśli serwer nie ma aktywnej operacji (wygasła / restart), `hit_ack` nie dotrze.
+
 ## 1. Cel
 
 Po zakończeniu animacji pocisku (wizualne uderzenie w wylosowany punkt) Salva ma wysłać do serwera relay zapytanie HTTP, a serwer ma przekazać informację do aplikacji mobilnej. Dziś przesyłany jest tylko **punkt trafienia**; docelowo chcemy też przekazywać **promień uderzenia / rażenia**, żeby aplikacja mobilna mogła zaznaczyć obszar bez przeliczania typu amunicji po swojej stronie.
