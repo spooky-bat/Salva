@@ -179,7 +179,7 @@ export const useBallisticStore = create<BallisticState>((set, get) => ({
         flight: {
           salvo: result,
           startedAt: at,
-          durationMs: computeFlightDurationMs(profile, targetDistanceM),
+          durationMs: computeFlightDurationMs(profile, result.distanceM),
         },
       });
       return result;

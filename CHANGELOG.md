@@ -1,9 +1,18 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.42.0
+Aktualna wersja: 0.42.1
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.42.1] — 2026-12-19 (gałąź `fix/flight-time-distance`)
+
+### Poprawiono
+- **Czas lotu pocisku zależy teraz od odległości do celu** (wcześniej dla każdego środka ogniowego był taki sam — `distance / speed` wpadało w sztywny sufit 6 s dla większości zasięgu):
+  - profile w `fireSupport.ts`: `minFlightMs` / `maxFlightMs` zamiast `projectileSpeedMps` — moździerz 1,2–7,0 s (dla 100–7000 m), artyleria klasyczna 1,5–8,0 s (1000–24 000 m), artyleria rakietowa 1,0–5,0 s (3000–40 000 m),
+  - `computeFlightDurationMs(profile, distance)` rośnie degresywnie (≈ √zasięgu) między min a maks zasięgiem — bez płaskiego sufitu, każda odległość daje inny czas,
+  - czas liczony z rzeczywistej odległości uderzenia (`result.distanceM`) zamiast odległości do środka celu (z uwzględnieniem rozrzutu).
+- README: dopisana informacja o zależności czasu lotu od odległości.
 
 ## [0.42.0] — 2026-12-19 (gałąź `feature/map-performance-mode`)
 

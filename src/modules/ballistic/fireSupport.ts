@@ -19,10 +19,12 @@ export interface FireSupportProfile {
   /** Maksymalny zasięg (m). */
   maxRangeM: number;
   /**
-   * Robocza prędkość pocisku (m/s) do animacji toru — symulacyjna, nie
-   * odwzorowuje rzeczywistej balistyki; wpływa tylko na czas lotu.
+   * Roboczy czas lotu pocisku (ms) przy minimalnym i maksymalnym zasięgu —
+   * do animacji toru (założenie symulacyjne, nie odwzorowuje rzeczywistej
+   * balistyki). Czas rośnie wraz z odległością w ramach zasięgu.
    */
-  projectileSpeedMps: number;
+  minFlightMs: number;
+  maxFlightMs: number;
   /**
    * Średni rozrzut jako ułamek odległości (np. 0.035 = 3,5% zasięgu).
    * Promień obszaru celowania = odległość do celu × ten współczynnik.
@@ -43,7 +45,8 @@ export const FIRE_SUPPORT_PROFILES: Record<FireSupportId, FireSupportProfile> = 
     minRangeM: 100,
     optimalRangeM: 2000,
     maxRangeM: 7000,
-    projectileSpeedMps: 180,
+    minFlightMs: 1200,
+    maxFlightMs: 7000,
     dispersionFraction: 0.035,
   },
   artillery: {
@@ -52,7 +55,8 @@ export const FIRE_SUPPORT_PROFILES: Record<FireSupportId, FireSupportProfile> = 
     minRangeM: 1000,
     optimalRangeM: 15000,
     maxRangeM: 24000,
-    projectileSpeedMps: 600,
+    minFlightMs: 1500,
+    maxFlightMs: 8000,
     dispersionFraction: 0.025,
   },
   rocket: {
@@ -61,7 +65,8 @@ export const FIRE_SUPPORT_PROFILES: Record<FireSupportId, FireSupportProfile> = 
     minRangeM: 3000,
     optimalRangeM: 20000,
     maxRangeM: 40000,
-    projectileSpeedMps: 1000,
+    minFlightMs: 1000,
+    maxFlightMs: 5000,
     dispersionFraction: 0.02,
   },
 };
@@ -85,15 +90,28 @@ export function formatDispersionPercent(profile: FireSupportProfile): string {
   return `${String(rounded).replace('.', ',')}%`;
 }
 
-/** Czas animacji lotu (ms) na podstawie prędkości profilu, ograniczony 1,5–6 s. */
+/**
+ * Czas animacji lotu (ms) zależny od odległości: rośnie degresywnie (≈ √zasięgu)
+ * od `minFlightMs` przy minimalnym zasięgu do `maxFlightMs` przy maksymalnym.
+ * Bez płaskiego sufitu — każda odległość w zasięgu danego środka ogniowego
+ * daje inny czas lotu (krótszy dla bliższego celu, dłuższy dla dalszego).
+ */
 export function computeFlightDurationMs(
   profile: FireSupportProfile,
   distanceMeters: number
 ): number {
-  const rawMs =
-    (Math.max(0, distanceMeters) / Math.max(1, profile.projectileSpeedMps)) *
-    1000;
-  return Math.round(Math.min(6000, Math.max(1500, rawMs)));
+  const distance = Number.isFinite(distanceMeters)
+    ? Math.max(0, distanceMeters)
+    : 0;
+  const rangeSpan = Math.max(1, profile.maxRangeM - profile.minRangeM);
+  const u = Math.min(
+    1,
+    Math.max(0, (distance - profile.minRangeM) / rangeSpan)
+  );
+  const ms =
+    profile.minFlightMs +
+    (profile.maxFlightMs - profile.minFlightMs) * Math.sqrt(u);
+  return Math.round(ms);
 }
 
 export const DEFAULT_FIRE_SUPPORT: FireSupportId = 'mortar';
