@@ -41,6 +41,7 @@ export const pl = {
   'grids.brightnessAdjusted': '{base}% → {effective}%',
 
   'location.title': 'Lokalizacja',
+  'location.gpsShort': 'GPS',
   'location.description':
     'Pozycja urządzenia pobierana przez GPS i wyświetlana na mapie jako stanowisko strzelającego.',
   'location.status.off': 'Wyłączona',
@@ -178,6 +179,11 @@ export const pl = {
   'settings.category.general': 'Ogólne',
   'settings.category.uplink': 'Wysyłka',
   'settings.category.appearance': 'Wygląd',
+  'settings.category.modules': 'Moduły',
+  'settings.modules.description':
+    'Moduły wyłączone z paska bocznego. Lista wyłącznie informacyjna — moduły są ukryte w menu.',
+  'settings.modules.disabled': 'Wyłączony',
+  'settings.modules.empty': 'Brak wyłączonych modułów.',
   'settings.category.dev': 'Deweloperskie',
   'settings.version': 'Wersja aplikacji',
   'settings.language': 'Język',

@@ -1,9 +1,20 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.33.0
+Aktualna wersja: 0.34.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.34.0] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
+
+### Zmieniono
+- **Przycisk GPS na dole mapy** — przeniesiony z szuflady Lokalizacja na dół mapy, **na prawo od celownika centrowania widoku** (nowy `LocationMapControls` w module `location`): ikona satelity + napis „GPS”, kliknięcie włącza/wyłącza lokalizację, kolor pokazuje status połączenia — **czerwony** (wyłączona / błąd), **pomarańczowy** (łączenie / słaba), **zielony** (dobra).
+- **Usunięto szufladę „Lokalizacja”** z lewego paska nawigacji (moduł `location` bez `Panel`, `rail: false`; `LocationPanel.tsx` usunięty) — nakładka pozycji na mapie i przycisk GPS działają dalej.
+- **Ukryto moduł „Narzędzia”** w menu (`rail: false`, dodane `descriptionKey` w kontrakcie `SalvaModule`).
+
+### Dodano
+- **Ustawienia → „Moduły”** (kategoria z ikoną wtyczki `Plug`) — lista modułów wyłączonych z menu (`hiddenModules` z `modules/registry.ts`): ikona, nazwa, opis, badge „Wyłączony” (na razie: Narzędzia).
+- Klucze i18n: `location.gpsShort`, `settings.category.modules`, `settings.modules.*`.
 
 ## [0.33.0] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
 

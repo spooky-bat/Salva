@@ -24,3 +24,8 @@ export const modules: SalvaModule[] = [
 export const railModules: SalvaModule[] = modules.filter(
   (m) => m.Panel && m.rail !== false
 );
+
+/** Moduły wyłączone z menu (mają panel, ale `rail: false`) — lista w Ustawienia → Moduły. */
+export const hiddenModules: SalvaModule[] = modules.filter(
+  (m) => m.Panel && m.rail === false
+);

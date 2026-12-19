@@ -2,6 +2,7 @@ import { useState } from 'react';
 import {
   Grid3X3,
   Palette,
+  Plug,
   Send,
   Settings2,
   Wrench,
@@ -14,8 +15,9 @@ import { GeneralSettingsCategory } from './GeneralSettingsCategory';
 import { UplinkSettingsCategory } from './UplinkSettingsCategory';
 import { AppearanceSettingsCategory } from './AppearanceSettingsCategory';
 import { DevSettingsCategory } from './DevSettingsCategory';
+import { ModulesSettingsCategory } from './ModulesSettingsCategory';
 
-type CategoryId = 'grids' | 'general' | 'uplink' | 'appearance' | 'dev';
+type CategoryId = 'grids' | 'general' | 'uplink' | 'appearance' | 'modules' | 'dev';
 
 const CATEGORIES: Array<{
   id: CategoryId;
@@ -26,6 +28,7 @@ const CATEGORIES: Array<{
   { id: 'general', labelKey: 'settings.category.general', Icon: Settings2 },
   { id: 'uplink', labelKey: 'settings.category.uplink', Icon: Send },
   { id: 'appearance', labelKey: 'settings.category.appearance', Icon: Palette },
+  { id: 'modules', labelKey: 'settings.category.modules', Icon: Plug },
   { id: 'dev', labelKey: 'settings.category.dev', Icon: Wrench },
 ];
 
@@ -81,6 +84,8 @@ export function SettingsPanel() {
           <UplinkSettingsCategory />
         ) : category === 'appearance' ? (
           <AppearanceSettingsCategory />
+        ) : category === 'modules' ? (
+          <ModulesSettingsCategory />
         ) : (
           <DevSettingsCategory />
         )}
