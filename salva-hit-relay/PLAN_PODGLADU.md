@@ -58,6 +58,18 @@ Serwer liczy to wyłącznie na potrzeby odczytu (do raportu), odbiornik nadal mo
 2. **Faza 2:** podgląd na żywo (auto-odświeżanie / WS read-only), filtry (data, opID, receiverId), eksport CSV/JSON.
 3. **Faza 3 (opcjonalnie):** pokazanie potwierdzeń w Salvie (WS `hit_ack` albo HTTP status — patrz `STAN.md`), ponawianie alarmu do `ack`.
 
+## Karty QR użytkowników (docelowa integracja z backendem misji)
+
+Przy budowie backendu serwera zarządzającego misją **kody QR będą służyć do wydawania każdemu użytkownikowi karty z kodem QR**:
+
+- przy tworzeniu/przypisaniu uczestnika misji backend generuje dla niego **kartę z kodem QR** (do wydruku lub pokazania na ekranie),
+- karta zawiera konfigurację urządzenia w formacie rozpoznawalnym przez **Salva RX** (`FORMATY_QR.md`: JSON `{ serverUrl, opID, receiverId, label }` — albo rozszerzenie tego formatu o identyfikator misji/użytkownika, jeśli będzie potrzebny),
+- użytkownik skanuje QR w Salva RX → formularz wypełnia się danymi jego urządzenia (serwer, operacja/misja, `receiverId`, `label`) → potwierdza „Połącz”,
+- generator QR w Salvie (Ustawienia → Kod QR) służy do szybkiego tworzenia takich kodów ad hoc; docelowo karty QR generuje backend misji i są one powiązane z konkretnym użytkownikiem/operacją,
+- w rejestrze (panel „centrum operacji”) karta/QR pozwala powiązać `receiverId` z konkretną osobą i misją (kto oberwał, kto potwierdził, gdzie był).
+
+Do ustalenia przy projektowaniu backendu misji: dokładny wzór karty QR (sam JSON czy link `salva://`/`salva-rx://`), czy kod jest jednorazowy/krótkotrwały, czy zawiera token autoryzacyjny misji.
+
 ## Czego ten plan NIE zmienia
 
 - Protokół Salvy (`GET /salva-hit`, parametry) — bez zmian.

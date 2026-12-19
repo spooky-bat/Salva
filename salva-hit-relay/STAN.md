@@ -42,6 +42,7 @@ Ten plik mówi **co już działa, czego jeszcze nie ma i co planujemy**. Po każ
 - **Odbiornik musi nasłuchiwać ciągle** — stałe połączenie WS, `heartbeat` co 25 s (TTL operacji 120 s), automatyczny reconnect i ponowny `register`, alarm lokalnie liczony z `hit_radius` + własnej pozycji.
 - **`ack` tylko na potwierdzenie odbioru** (`status: "acknowledged"`); wyłączenie alarmu nie jest raportowane.
 - **`receiver_location` w ćwiczeniu wymagane** — pozycja odbiornika (dowód, że urządzenie było w zasięgu); nie opcjonalny opt-in per alarm.
+- **Karty QR użytkowników przy backendzie misji** — docelowo serwer zarządzający misją wydaje każdemu użytkownikowi kartę z kodem QR (konfiguracja dla Salva RX wg `FORMATY_QR.md`), a skanowanie w Salva RX wypełnia formularz urządzenia; szczegóły w `PLAN_PODGLADU.md` (sekcja „Karty QR użytkowników”). Generator QR w Salvie (Ustawienia → Kod QR, 0.35.0) obsługuje wersję ad hoc.
 
 ## Co planujemy / propozycje (do decyzji)
 
