@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.39.5
+Aktualna wersja: 0.39.6
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.39.6] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
+
+### Zmieniono
+- Splash screen: linia podłoża, na którą spadają rakiety — cieńsza (`stroke-width` z `3` na `1.5`).
 
 ## [0.39.5] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
 
