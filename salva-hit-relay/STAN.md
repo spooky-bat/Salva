@@ -33,6 +33,13 @@ Ten plik mówi **co już działa, czego jeszcze nie ma i co planujemy**. Po każ
 6. **Brak wersjonowania relay w `package.json`** — nadal `0.1.0`; zmiany śledzimy commitami w `Salva` (docelowo podbić wersję).
 7. **Serwer nie liczy „w zasięgu / poza zasięgiem”.** `hit` ma `lat`, `lon`, `hit_radius` (metry), a `receiver_location` ma pozycję odbiornika — odbiornik może sam policzyć odległość (Haversine) i porównać z `hit_radius`. Serwer dziś tylko przekazuje dane; ewentualna flaga per odbiornik to rozszerzenie do ustalenia.
 
+## Decyzje projektowe (ustalone)
+
+- **Salva (terminal ostrzału) wysyła trafienia przez HTTP GET `/salva-hit`** — bezstanowo, bez utrzymywania połączenia; nie nasłuchuje WS. Przełączanie Salvy na WSS jako nadawcę odrzucone (zysk minimalny, koszt: reconnect w tle na telefonie, nowy typ komunikatu, walidacja).
+- **Odbiornik musi nasłuchiwać ciągle** — stałe połączenie WS, `heartbeat` co 25 s (TTL operacji 120 s), automatyczny reconnect i ponowny `register`, alarm lokalnie liczony z `hit_radius` + własnej pozycji.
+- **`ack` tylko na potwierdzenie odbioru** (`status: "acknowledged"`); wyłączenie alarmu nie jest raportowane.
+- **`receiver_location` w ćwiczeniu wymagane** — pozycja odbiornika (dowód, że urządzenie było w zasięgu); nie opcjonalny opt-in per alarm.
+
 ## Co planujemy / propozycje (do decyzji)
 
 > **Backend odczytu ostrzałów i trafień („centrum operacji”)** — pełny plan w **[PLAN_PODGLADU.md](./PLAN_PODGLADU.md)** (status: plan, nierozpoczęte): SQLite, API z tokenem, strona admin, wyliczanie „trafiony/poza/nieznana pozycja” z `hit` + `receiver_location`.
