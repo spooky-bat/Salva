@@ -12,7 +12,7 @@ import { loadStored, saveStored } from '@/lib/persist';
 
 const CONFIG_KEY = 'salva.uplink.config.v1';
 const LOG_KEY = 'salva.uplink.log.v1';
-const MAX_LOG = 30;
+const MAX_LOG = 100;
 /**
  * Jak długo po ostatnim trafieniu Salva nasłuchuje potwierdzeń (hit_ack)
  * jako obserwator operacji. TTL operacji na serwerze to 120 s — 150 s z zapasem.

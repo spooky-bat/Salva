@@ -14,7 +14,8 @@ Potwierdzenie (`hit_ack` od odbiornika) **nie jest popupem** — pojawia się na
    - **„Trafienia potwierdzone”** — `X / Y` (potwierdzone / wysłane przyjęte przez serwer; zielone, gdy `X > 0`),
    - **„Potwierdzenia odbioru”** — `N` (łączna liczba potwierdzeń, unikalnych odbiorników; zielone, gdy `N > 0`).
    Wiersze są widoczne, gdy istnieje ostatni ostrzał (po strzale).
-2. **Ustawienia → Wysyłka → „Dziennik wysyłek”** — każdy wpis pokazuje:
+2. **Panel „Ostrzał” → karta „Rejestr trafień”** (0.33.0) — tabela przyjętych przez serwer trafień: **Czas**, **Punkt (lat, lon)**, **Promień (m)**, **Delivered**, **hitId**, **Potwierdzenia** (`receiverId (label): status` lub `—`). Aktualizuje się na żywo po `hit_ack`; obejmuje do 100 ostatnich wpisów dziennika.
+3. **Ustawienia → Wysyłka → „Dziennik wysyłek”** — każdy wpis pokazuje:
    - status (`Wysłano` / `Zignorowano (brak odbiornika)` / `Błąd wysyłki`),
    - `hitId: hit-...` (gdy serwer przyjął trafienie),
    - `Potwierdzenia: receiver-1 (Tablet testowy): acknowledged` albo `Potwierdzenia: brak potwierdzeń`.
@@ -22,7 +23,7 @@ Potwierdzenie (`hit_ack` od odbiornika) **nie jest popupem** — pojawia się na
 Zasady:
 - Nasłuch trwa **150 s od ostatniego przyjętego trafienia** (TTL operacji na serwerze 120 s + zapas); kolejne trafienie w oknie przedłuża okno. Po 150 s bez trafień Salva zamyka połączenie WS i późniejsze `ack` nie jest już odbierany.
 - Salva łączy się jako `observer` (`{"type":"register","opID":"...","role":"observer"}`) — nie jest liczona w `delivered`, nie tworzy operacji i nie podtrzymuje TTL.
-- Potwierdzenia i `hitId` są zapisywane w `salva.uplink.log.v1` (ostatnie 30 wpisów dziennika); liczniki w panelu Ostrzał są liczone z tego dziennika (filtrują wpisy ze statusem `Wysłano` i `hitId`).
+- Potwierdzenia i `hitId` są zapisywane w `salva.uplink.log.v1` (ostatnie 100 wpisów dziennika od 0.33.0); rejestr trafień i liczniki w panelu Ostrzał są liczone z tego dziennika (filtrują wpisy ze statusem `Wysłano` i `hitId`).
 - Odbiornik musi wysłać `ack` w tym oknie; jeśli serwer nie ma aktywnej operacji (wygasła / restart), `hit_ack` nie dotrze.
 
 ## 1. Cel

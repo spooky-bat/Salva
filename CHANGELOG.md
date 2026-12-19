@@ -1,9 +1,16 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.32.0
+Aktualna wersja: 0.33.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.33.0] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
+
+### Dodano
+- **Rejestr trafień w panelu Ostrzał** — tabela (przewijana w poziomie na telefonie) z wpisów dziennika przyjętych przez serwer (`status: sent` + `hitId`): **Czas**, **Punkt (lat, lon)**, **Promień (m)**, **Delivered**, **hitId**, **Potwierdzenia** (`receiverId (label): status`, np. `receiver-1 (Tablet testowy): acknowledged`); brak potwierdzeń → `—`. Tabela aktualizuje się na żywo po `hit_ack`.
+- Limit dziennika wysyłek (`salva.uplink.log.v1`) podniesiony z 30 do **100** wpisów (rejestr i liczniki obejmują do 100 ostatnich trafień/wysyłek).
+- Nowe klucze i18n: `ballistic.hitRegistry*`.
 
 ## [0.32.0] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
 
