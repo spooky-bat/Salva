@@ -16,12 +16,14 @@ import {
 const STATUS_LABEL_KEY: Record<UplinkLogEntry['status'], MessageKey> = {
   mock: 'uplink.status.mock',
   sent: 'uplink.status.sent',
+  ignored: 'uplink.status.ignored',
   error: 'uplink.status.error',
 };
 
 const STATUS_CLASS: Record<UplinkLogEntry['status'], string> = {
   mock: 'text-[var(--status-warning)]',
   sent: 'text-[var(--status-clear)]',
+  ignored: 'text-[var(--status-warning)]',
   error: 'text-[var(--status-blocked)]',
 };
 
@@ -37,12 +39,14 @@ export function UplinkSettingsCategory() {
   const clearLog = useUplinkStore((s) => s.clearLog);
 
   const [endpoint, setEndpoint] = useState(config.endpoint);
+  const [opID, setOpID] = useState(config.opID);
   const [trackerId, setTrackerId] = useState(config.trackerId);
   const [saved, setSaved] = useState(false);
 
   const handleSave = () => {
     setConfig({
       endpoint: endpoint.trim(),
+      opID: opID.trim(),
       trackerId: trackerId.trim().toLowerCase(),
     });
     setSaved(true);
@@ -72,6 +76,26 @@ export function UplinkSettingsCategory() {
               setSaved(false);
             }}
             placeholder={t('uplink.endpointPlaceholder')}
+            className={inputClass}
+          />
+        </div>
+
+        <div className="space-y-1.5 py-3">
+          <FieldLabel htmlFor="uplink-op-id">
+            {t('uplink.opID')}
+          </FieldLabel>
+          <input
+            id="uplink-op-id"
+            type="text"
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
+            value={opID}
+            onChange={(e) => {
+              setOpID(e.target.value);
+              setSaved(false);
+            }}
+            placeholder={t('uplink.opIDPlaceholder')}
             className={inputClass}
           />
         </div>
@@ -148,7 +172,8 @@ export function UplinkSettingsCategory() {
                     </span>
                   </div>
                   <div className="mt-0.5 break-all text-[var(--text-secondary)]">
-                    {t('uplink.payload')}: {entry.payload.wgs84}
+                    {t('uplink.payload')}: {entry.payload.wgs84} · hit_radius:{' '}
+                    {entry.payload.hitRadiusM.toFixed(1)} m
                   </div>
                   <div className="break-all text-[var(--text-secondary)]">
                     MGRS: {entry.payload.mgrs}

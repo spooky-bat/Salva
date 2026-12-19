@@ -103,7 +103,7 @@ export const pl = {
   'ballistic.salvoHistory': 'Historia salw',
   'ballistic.emptyHistory': 'Brak zapisanych salw.',
   'ballistic.uplinkLabel': 'Wysyłka',
-  'ballistic.uplinkMock': 'GET /osmand (dziennik wysyłek)',
+  'ballistic.uplinkMock': 'GET /salva-hit (dziennik wysyłek)',
   'ballistic.impactElev': 'Wys. trafienia',
 
   'tools.title': 'Narzędzia',
@@ -140,10 +140,12 @@ export const pl = {
   'draw.kind.other': 'Obiekt',
 
   'uplink.description':
-    'Wysyłka punktu trafienia po zakończeniu animacji pocisku: zapytanie GET <endpoint>?id=<kod>&lat=<lat>&lon=<lon>&time=<epoch> do serwera relay (Node_GPS_Relay / OsmAnd). Kod trackera musi być zarejestrowany w aplikacji mobilnej.',
-  'uplink.endpoint': 'Adres endpointu (GET /osmand)',
-  'uplink.endpointPlaceholder': 'https://horizongps.bieda.it/osmand',
-  'uplink.trackerId': 'Kod trackera (id)',
+    'Wysyłka punktu trafienia po zakończeniu animacji pocisku: GET <endpoint>?opID=<operacja>&id=<id>&lat=<lat>&lon=<lon>&hit_radius=<m>&time=<epoch> do serwera Salva Hit Relay. Odbiornik musi być połączony przez WebSocket i zarejestrowany na ten sam opID.',
+  'uplink.endpoint': 'Adres endpointu (GET /salva-hit)',
+  'uplink.endpointPlaceholder': 'https://salvahit.bieda.it/salva-hit',
+  'uplink.opID': 'Operation ID (opID)',
+  'uplink.opIDPlaceholder': 'salva-demo',
+  'uplink.trackerId': 'Identyfikator zgłoszenia (id)',
   'uplink.trackerIdPlaceholder': 'salva-trafienie',
   'uplink.save': 'Zapisz konfigurację',
   'uplink.saved': 'Zapisano konfigurację lokalnie.',
@@ -152,6 +154,7 @@ export const pl = {
   'uplink.clearLog': 'Wyczyść dziennik',
   'uplink.status.mock': 'Mock (lokalnie)',
   'uplink.status.sent': 'Wysłano',
+  'uplink.status.ignored': 'Zignorowano (brak odbiornika)',
   'uplink.status.error': 'Błąd wysyłki',
   'uplink.payload': 'WGS84',
 

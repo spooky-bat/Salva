@@ -1,9 +1,22 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.30.12
+Aktualna wersja: 0.31.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.31.0] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
+
+### Zmieniono
+- **Salva wysyła teraz do Salva Hit Relay**: `GET <endpoint>?opID=<opID>&id=<trackerId>&lat=<lat>&lon=<lon>&hit_radius=<metry>&time=<epoch s>` po uderzeniu pocisku (koniec animacji lub od razu przy animacji OFF).
+  - `hit_radius` = `SalvoResult.radiusM` (promień obszaru uderzenia/rozrzutu w metrach, format 1 miejsce po kropce),
+  - konfiguracja Ustawienia → Wysyłka: endpoint (GET `/salva-hit`), **Operation ID (opID)**, identyfikator zgłoszenia (`id`), zapis w `salva.uplink.config.v1` (migracja starych zapisów),
+  - usunięto `mode: 'no-cors'` — nowy serwer ma CORS, więc Salva czyta odpowiedź: `ok` → status **Wysłano** z `delivered`, `ignored` → nowy status **Zignorowano (brak odbiornika)**, błędy HTTP/sieci → **Błąd wysyłki**,
+  - dziennik wysyłek pokazuje `hit_radius` w payloadzie; etykieta w panelu Ostrzał: „GET /salva-hit (dziennik wysyłek)”.
+- Zaktualizowane `UPLINK.md`, `README.md` i `salva-hit-relay/README.md`.
+
+### Zweryfikowano
+- End-to-end z lokalnym Salva Hit Relay (port 3100) + odbiornik WS zarejestrowany na `salva-demo`: strzał moździerzem 600 m, po uderzeniu odbiornik dostał `{"type":"hit","opID":"salva-demo","id":"salva-trafienie","lat":52.23493,"lon":21.012851,"hit_radius":21,...}`, a dziennik Salva wpis `sent` / „Wysłano (delivered: 1)”.
 
 ## [0.30.12] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
 

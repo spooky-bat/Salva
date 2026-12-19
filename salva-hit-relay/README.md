@@ -141,14 +141,12 @@ curl "https://<twoja-domena>/salva-hit?opID=salva-demo&id=salva-trafienie&lat=52
 # {"status":"ignored","reason":"brak aktywnej operacji dla tego opID"} = serwer żyje
 ```
 
-## Integracja z Salva (do zrobienia po stronie klienta)
+## Integracja z Salva (wdrożone w 0.31.0)
 
-Obecna Salva (0.29.0) wysyła jeszcze stary protokół `/osmand` (`id`, `lat`, `lon`, `time`) — patrz `../UPLINK.md`. Docelowo w Ustawieniach → Wysyłka trzeba będzie ustawić:
+W Salva → Ustawienia → Wysyłka ustaw:
 
-- endpoint: `https://<domena>/salva-hit` (lub `http://127.0.0.1:3000/salva-hit`),
-- `opID`: ten sam, na który zarejestrował się odbiornik,
-- `id`: np. `salva-trafienie`,
-- `hit_radius`: z Salva (np. `SalvoResult.radiusM` / promień rażenia — do decyzji),
-- `time`: epoch sekund z chwili uderzenia.
+- endpoint: `https://salvahit.bieda.it/salva-hit` (lub `http://127.0.0.1:3000/salva-hit`),
+- `opID`: ten sam, na który zarejestrował się odbiornik (np. `salva-demo`),
+- `id`: np. `salva-trafienie`.
 
-Nowy serwer ma CORS, więc docelowo Salva może użyć zwykłego `fetch` i pokazywać w dzienniku faktyczny status (`ok`/`ignored`/błąd) oraz `delivered`.
+Salva wysyła po uderzeniu pocisku `GET <endpoint>?opID=..&id=..&lat=..&lon=..&hit_radius=..&time=..` (`hit_radius` = promień obszaru uderzenia/rozrzutu w metrach), czyta odpowiedź (CORS) i pokazuje w dzienniku `Wysłano (delivered: N)`, `Zignorowano` lub błąd.

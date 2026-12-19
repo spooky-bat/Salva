@@ -85,15 +85,20 @@ const webHttp: HttpPort = {
   },
 };
 
-/** Buduje URL zapytania GET dla relay (endpoint + id, lat, lon, time w sekundach). */
+/**
+ * Buduje URL zapytania GET Salva Hit Relay:
+ * `<endpoint>?opID=<opID>&id=<trackerId>&lat=<lat>&lon=<lon>&hit_radius=<m>&time=<epoch s>`
+ */
 export function buildUplinkUrl(
-  payload: { lat: number; lon: number; at: number },
-  config: { endpoint: string; trackerId: string }
+  payload: { lat: number; lon: number; at: number; hitRadiusM: number },
+  config: { endpoint: string; opID: string; trackerId: string }
 ): string {
   const url = new URL(config.endpoint);
+  url.searchParams.set('opID', config.opID);
   url.searchParams.set('id', config.trackerId);
   url.searchParams.set('lat', payload.lat.toFixed(6));
   url.searchParams.set('lon', payload.lon.toFixed(6));
+  url.searchParams.set('hit_radius', payload.hitRadiusM.toFixed(1));
   url.searchParams.set('time', String(Math.floor(payload.at / 1000)));
   return url.toString();
 }
@@ -101,31 +106,55 @@ export function buildUplinkUrl(
 const webUplink: UplinkPort = {
   async send(payload, config) {
     const endpoint = config.endpoint.trim();
-    const trackerId = config.trackerId.trim();
+    const opID = config.opID.trim();
+    const trackerId = config.trackerId.trim().toLowerCase();
     if (!endpoint) {
       return { status: 'mock', detail: 'Brak endpointu — wpis tylko lokalny' };
     }
+    if (!opID) {
+      return { status: 'error', detail: 'Brak opID (Operation ID)' };
+    }
     if (!trackerId) {
-      return { status: 'error', detail: 'Brak kodu trackera (id)' };
+      return { status: 'error', detail: 'Brak identyfikatora zgłoszenia (id)' };
     }
     let requestUrl: string;
     try {
-      requestUrl = buildUplinkUrl(payload, { endpoint, trackerId });
+      requestUrl = buildUplinkUrl(payload, { endpoint, opID, trackerId });
     } catch {
       return { status: 'error', detail: 'Nieprawidłowy adres endpointu' };
     }
     try {
-      // Serwer relay nie wysyła nagłówków CORS — `no-cors` pozwala wysłać GET
-      // (odpowiedź jest nieprzejrzysta, więc traktujemy udane wysłanie jako sukces).
-      await fetch(requestUrl, {
+      // Salva Hit Relay wysyła nagłówki CORS — czytamy odpowiedź i status.
+      const response = await fetch(requestUrl, {
         method: 'GET',
-        mode: 'no-cors',
         cache: 'no-store',
         credentials: 'omit',
       });
+      let body = null;
+      try {
+        body = await response.json();
+      } catch {
+        body = null;
+      }
+      if (!response.ok) {
+        const reason = body && body.reason ? body.reason : `HTTP ${response.status}`;
+        return { status: 'error', detail: `Błąd serwera: ${reason}` };
+      }
+      if (body && body.status === 'ok') {
+        return {
+          status: 'sent',
+          detail: `Wysłano (delivered: ${body.delivered ?? 0})`,
+        };
+      }
+      if (body && body.status === 'ignored') {
+        return {
+          status: 'ignored',
+          detail: `Zignorowano: ${body.reason ?? 'brak aktywnej operacji dla tego opID'}`,
+        };
+      }
       return {
-        status: 'sent',
-        detail: 'Wysłano GET /osmand (bez odczytu odpowiedzi — CORS)',
+        status: 'error',
+        detail: body && body.reason ? body.reason : 'Nieoczekiwana odpowiedź serwera',
       };
     } catch (error) {
       return {

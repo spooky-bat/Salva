@@ -40,16 +40,20 @@ export interface UplinkRequest {
   mgrs: string;
   wgs84: string;
   at: number;
+  /** Promień uderzenia/rozrzutu w metrach (parametr `hit_radius`). */
+  hitRadiusM: number;
 }
 
 export interface UplinkEndpointConfig {
-  /** Pełny adres endpointu GET, np. https://host/osmand. */
+  /** Pełny adres endpointu GET, np. https://host/salva-hit. */
   endpoint: string;
-  /** Kod trackera (parametr `id`) zarejestrowany w operacji po stronie serwera. */
+  /** Operation ID (parametr `opID`) — wspólny dla Salva i odbiornika. */
+  opID: string;
+  /** Identyfikator zgłoszenia/trackera (parametr `id`, np. salva-trafienie). */
   trackerId: string;
 }
 
-export type UplinkStatus = 'mock' | 'sent' | 'error';
+export type UplinkStatus = 'mock' | 'sent' | 'ignored' | 'error';
 
 export interface UplinkResult {
   status: UplinkStatus;
@@ -58,8 +62,8 @@ export interface UplinkResult {
 
 /**
  * Port wysyłki punktu trafienia po zakończeniu animacji pocisku.
- * Protokół: GET `<endpoint>?id=<trackerId>&lat=<lat>&lon=<lon>&time=<epoch s>`
- * (relay OsmAnd — Node_GPS_Relay), bez wymaganych nagłówków.
+ * Protokół Salva Hit Relay:
+ * GET `<endpoint>?opID=<opID>&id=<trackerId>&lat=<lat>&lon=<lon>&hit_radius=<m>&time=<epoch s>`
  */
 export interface UplinkPort {
   send(

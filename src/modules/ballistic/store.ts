@@ -196,6 +196,7 @@ export const useBallisticStore = create<BallisticState>((set, get) => ({
       mgrs,
       wgs84,
       at,
+      hitRadiusM: dispersionRadiusM,
     });
     return result;
   },
@@ -215,6 +216,7 @@ export const useBallisticStore = create<BallisticState>((set, get) => ({
       mgrs: completed.mgrs,
       wgs84: completed.wgs84,
       at: completedAt,
+      hitRadiusM: completed.radiusM,
     });
     return completed;
   },

@@ -37,6 +37,7 @@ function loadConfig(): UplinkConfig {
   const stored = loadStored<Partial<UplinkConfig>>(CONFIG_KEY, {});
   return {
     endpoint: typeof stored?.endpoint === 'string' ? stored.endpoint : '',
+    opID: typeof stored?.opID === 'string' ? stored.opID : '',
     trackerId: typeof stored?.trackerId === 'string' ? stored.trackerId : '',
   };
 }

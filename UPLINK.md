@@ -2,7 +2,7 @@
 
 Dokument roboczy: co już działa, co wysyłamy, czego brakuje i co trzeba ustalić przed rozwojem integracji. Stan kodu: **Salva 0.29.0** (commit `4d86cca`).
 
-> **Aktualizacja (0.30.0):** powstał nowy serwer **Salva Hit Relay** w `salva-hit-relay/` (własny protokół: `GET /salva-hit?opID=...&id=...&lat=...&lon=...&hit_radius=...&time=...`, WebSocket per `opID`, CORS, strona testowa, Docker Compose). Szczegóły w `salva-hit-relay/README.md`. Klient w Salva (0.29.0) wysyła jeszcze stary protokół `/osmand` — przełączenie na `/salva-hit` i dodanie `opID`/`hit_radius` to kolejny krok.
+> **Aktualizacja (0.31.0):** Salva wysyła już nowy protokół **Salva Hit Relay** (`salva-hit-relay/`): `GET /salva-hit?opID=<opID>&id=<trackerId>&lat=<lat>&lon=<lon>&hit_radius=<m>&time=<epoch s>`, czyta odpowiedź (`ok`/`ignored`/błąd) i pokazuje `delivered` w dzienniku. `hit_radius` = promień obszaru uderzenia/rozrzutu (`SalvoResult.radiusM`, metry). Konfiguracja: Ustawienia → Wysyłka (endpoint, `opID`, `id`). Szczegóły serwera: `salva-hit-relay/README.md`. Poniższe sekcje opisują wcześniejszy prototyp `/osmand` (historycznie).
 
 ## 1. Cel
 
