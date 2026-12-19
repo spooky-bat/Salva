@@ -1,9 +1,15 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.51.0
+Aktualna wersja: 0.51.1
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.51.1] — 2026-12-19 (gałąź `fix/flight-time-distance`)
+
+### Usunięto (porządki — martwy kod)
+- Nieużywane klucze i18n będące pozostałościami po usuniętym panelu Lokalizacja i starym przycisku ręcznego stanowiska: `map.description`, `grids.description`, `grids.compass`, `location.description`, `location.error.*`, `location.recenter`, `location.accuracy`, `location.altitude`, `location.latLon`, `location.mgrs`, `location.utm`, `location.noFix`, `location.mockNotice`, `ballistic.shooterManual`, `ballistic.manualPickHint`.
+- Nieużywane eksporty `setLocale` / `getLocale` z `lib/i18n/index.ts` (na razie jeden język PL).
 
 ## [0.51.0] — 2026-12-19 (gałąź `fix/flight-time-distance`)
 

@@ -10,15 +10,7 @@ const dictionaries: Record<string, MessageDictionary> = {
   pl,
 };
 
-let currentLocale = 'pl';
-
-export function setLocale(locale: string): void {
-  if (dictionaries[locale]) currentLocale = locale;
-}
-
-export function getLocale(): string {
-  return currentLocale;
-}
+const currentLocale = 'pl';
 
 export function t(
   key: MessageKey,
