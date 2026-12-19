@@ -1,17 +1,20 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.43.0
+Aktualna wersja: 0.43.1
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
 
+## [0.43.1] — 2026-12-19 (gałąź `fix/flight-time-distance`)
+
+### Zmieniono
+- **Kafelki stylu mapy — tylko dwa style**: **Ciemny** (`dark`, domyślny — pierwotne parametry: opacity 0.85, saturation −0.9, brightness 0.04–0.34, contrast 0.3, tło `#0a0a0a`) i **Jasny** (`light`). Usunięte presety „Nocny” i „Kontrastowy” (stare zapisy z ich wartością → walidacja wraca do `dark`).
+
 ## [0.43.0] — 2026-12-19 (gałąź `fix/flight-time-distance`)
 
 ### Dodano
-- **Style renderowania mapy — kafelki w Ustawienia → Wygląd nad wyborem koloru celownika**: 4 presety `mapStyle` (`src/lib/map/mapStyles.ts`) zmieniające parametry rastera OSM i tło (bez wymiany kafli):
+- **Style renderowania mapy — kafelki w Ustawienia → Wygląd nad wyborem koloru celownika**: presety `mapStyle` (`src/lib/map/mapStyles.ts`) zmieniające parametry rastera OSM i tło (bez wymiany kafli):
   - **Ciemny** (`dark`, domyślny — dotychczasowy wygląd),
-  - **Nocny** (`night` — ciemniejszy, chłodny odcień `hue-rotate 190°`),
-  - **Kontrastowy** (`contrast` — mocniejszy kontrast i jaśniejsze podbicie),
   - **Jasny** (`light` — jasny podkład do czytania w słońcu).
   - Zmiana działa **na żywo** (`applyMapStyle` w `layers.ts`, efekt w `MapStage`), zapis w `salva.appearance.v1` z walidacją (stare zapisy → `dark`), kafelki pokazują podgląd stylu (kolor/tło/filtr) i zaznaczenie.
   - Nowe klucze i18n: `appearance.mapStyle.title`, `appearance.mapStyle.hint`, `appearance.mapStyles.*`.

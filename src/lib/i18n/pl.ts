@@ -265,8 +265,6 @@ export const pl = {
   'appearance.mapStyle.hint':
     'Zmienia odbarwienie, jasność i kontrast podkładu mapy (OSM) — bez wymiany kafli.',
   'appearance.mapStyles.dark': 'Ciemny',
-  'appearance.mapStyles.night': 'Nocny',
-  'appearance.mapStyles.contrast': 'Kontrastowy',
   'appearance.mapStyles.light': 'Jasny',
 
   'appearance.crosshair.title': 'Celownik',
