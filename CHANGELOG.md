@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.39.2
+Aktualna wersja: 0.39.3
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.39.3] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
+
+### Zmieniono
+- Splash screen wydłużony z 1,5 s do **3 s** (`SPLASH_MIN_MS = 3000` w `src/main.tsx`); wygaszanie 260 ms i animacja rakiet bez zmian.
 
 ## [0.39.2] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
 

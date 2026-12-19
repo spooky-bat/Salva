@@ -15,7 +15,7 @@ import App from './App';
 createRoot(document.getElementById('root')!).render(<App />);
 
 // Splash screen: widoczny minimum 1,5 s od startu strony, potem płynnie znika.
-const SPLASH_MIN_MS = 1500;
+const SPLASH_MIN_MS = 3000;
 const SPLASH_FADE_MS = 260;
 const splash = document.getElementById('app-splash');
 if (splash) {
