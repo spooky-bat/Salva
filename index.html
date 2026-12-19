@@ -31,7 +31,7 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 18px;
+        gap: 0;
         background: #0a0a0a;
         color: #f2f2f2;
         font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo,
@@ -63,6 +63,8 @@
         text-transform: uppercase;
         color: #f2f2f2;
         padding-left: 0.32em;
+        /* SVG ma 7% pustego marginesu pod linią podłoża (y=465 z 500) — dosuwamy napis bliżej linii. */
+        margin-top: calc(8px - clamp(150px, 30vh, 240px) * 0.07);
       }
     </style>
     <script>
