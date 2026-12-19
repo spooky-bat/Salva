@@ -1,9 +1,16 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.40.9
+Aktualna wersja: 0.41.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.41.0] — 2026-12-19 (gałąź `main`)
+
+### Zmieniono
+- **Ręczne ustawianie pozycji przeniesione z panelu Ostrzał na mapę** — przycisk obok kontrolki GPS (na prawo od niej, na dole mapy): ikona `ArrowDownToLine` (strzałka w dół w poziomą linię), 44×44 px, `data-location-manual`, aktywny po załadowaniu mapy; uruchamia wskazanie mock GPS w celowniku („Zatwierdź”/„Anuluj”).
+- Przycisk działa **także gdy GPS ma pozycję** — pozwala ręcznie nadpisać położenie (mock GPS ignoruje odczyty GPS do wyczyszczenia).
+- W panelu Ostrzał usunięto przycisk „Ustaw ręcznie na mapie (mock GPS)”; przy braku pozycji zostaje samo ostrzeżenie. Nowe klucze i18n: `location.manualSet`, `location.manualPickHint`.
 
 ## [0.40.9] — 2026-12-19 (gałąź `main`)
 

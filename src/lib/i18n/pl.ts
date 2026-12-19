@@ -42,6 +42,8 @@ export const pl = {
 
   'location.title': 'Lokalizacja',
   'location.gpsShort': 'GPS',
+  'location.manualSet': 'Ustaw pozycję ręcznie na mapie (nadpisz GPS)',
+  'location.manualPickHint': 'Przesuń mapę, aby ustawić pozycję w celowniku',
   'location.description':
     'Pozycja urządzenia pobierana przez GPS i wyświetlana na mapie jako stanowisko strzelającego.',
   'location.status.off': 'Wyłączona',
