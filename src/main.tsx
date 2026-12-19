@@ -13,3 +13,21 @@ import './styles/globals.css';
 import App from './App';
 
 createRoot(document.getElementById('root')!).render(<App />);
+
+// Splash screen: widoczny minimum 1,5 s od startu strony, potem płynnie znika.
+const SPLASH_MIN_MS = 1500;
+const SPLASH_FADE_MS = 260;
+const splash = document.getElementById('app-splash');
+if (splash) {
+  const splashStart = (window as unknown as { __salvaSplashStart?: number })
+    .__salvaSplashStart;
+  const startedAt =
+    typeof splashStart === 'number' ? splashStart : performance.now();
+  const elapsed = performance.now() - startedAt;
+  const remaining = Math.max(0, SPLASH_MIN_MS - elapsed);
+  window.setTimeout(() => {
+    splash.classList.add('salva-splash-hide');
+    window.setTimeout(() => splash.remove(), SPLASH_FADE_MS);
+  }, remaining);
+}
+

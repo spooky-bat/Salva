@@ -1,9 +1,15 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.38.0
+Aktualna wersja: 0.39.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.39.0] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
+
+### Dodano
+- **Splash screen przy ładowaniu aplikacji** (`index.html`, inline CSS/JS — widoczny natychmiast, przed załadowaniem bundla): ciemne tło `#0a0a0a`, logo „S” w kwadracie (delikatna pulsacja ramki), napis „SALVA” z rozstrzeleniem i animowany pasek postępu (cyan `#67b8cc`); respektuje `prefers-reduced-motion`.
+- Czas trwania: **minimum 1,5 s** od startu strony (`window.__salvaSplashStart`), potem płynne wygaszenie 260 ms i usunięcie z DOM (`src/main.tsx`).
 
 ## [0.38.0] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
 
