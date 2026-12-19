@@ -219,6 +219,15 @@ Po rozłączeniu odbiornik powinien połączyć się ponownie (np. po 3 s) i jes
 
 Wzorzec w kodzie: `test-client/index.html` (pełna implementacja w jednym pliku).
 
+### Czy jestem w zasięgu (liczy odbiornik)
+
+Serwer nie oznacza trafień jako „w zasięgu” — robi to aplikacja odbiornika na podstawie własnej pozycji:
+
+1. Odbiornik ma swoją lokalizację GPS (i może ją wysyłać jako `receiver_location`).
+2. Po `hit` policz odległość (Haversine) między własną pozycją a punktem `lat`/`lon` trafienia.
+3. Jeśli `odległość <= hit_radius` (metry) → uznaj, że urządzenie jest w obszarze trafienia; w przeciwnym razie → poza obszarem.
+4. `hit_radius` pochodzi z Salvy i oznacza promień obszaru uderzenia/rozrzutu w metrach (nie jest to strefa rażenia z obrażeniami).
+
 ---
 
 ## 6. Szybki test bez Salvy
