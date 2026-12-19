@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.41.8
+Aktualna wersja: 0.41.9
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.41.9] — 2026-12-19 (gałąź `main`)
+
+### Zmieniono
+- Litera „N” przy kompasie bez cienia (`drop-shadow` usunięty).
 
 ## [0.41.8] — 2026-12-19 (gałąź `main`)
 

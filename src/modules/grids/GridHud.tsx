@@ -110,7 +110,7 @@ function MapCompass() {
       <span
         aria-hidden="true"
         data-compass-north
-        className="pointer-events-none absolute select-none font-mono text-[9px] font-semibold leading-none text-[var(--text-primary)] drop-shadow-[0_1px_1px_rgba(0,0,0,0.95)]"
+        className="pointer-events-none absolute select-none font-mono text-[9px] font-semibold leading-none text-[var(--text-primary)]"
         style={{
           left: `calc(50% + ${tipX}px)`,
           top: `calc(50% + ${tipY}px)`,
