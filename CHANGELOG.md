@@ -1,9 +1,17 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.41.0
+Aktualna wersja: 0.41.1
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.41.1] — 2026-12-19 (gałąź `main`)
+
+### Zmieniono
+- **Tryb wskazywania środkiem (`center`, np. ręczne ustawianie pozycji) — układ podpowiedzi i przycisków**:
+  - podpowiedź (`data-shell="pick-hint"`) jest pod **lewą linią wiodącą celownika** (`left: 8px`, `top: calc(50% + 10px)`, max szerokość połowy obszaru mapy),
+  - przycisk **„Zatwierdź”** (`data-pick-confirm`) jest **wyśrodkowany na pionowej linii wiodącej celownika** (środek mapy w poziomie; siatka `1fr auto 1fr` u dołu), „Anuluj” (`data-pick-cancel`) obok po prawej.
+  - Tryb `tap` (dotknięcie mapy) bez zmian.
 
 ## [0.41.0] — 2026-12-19 (gałąź `main`)
 

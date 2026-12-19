@@ -9,7 +9,9 @@ import {
 /**
  * Pasek trybu wskazywania na mapie. Na telefonie szuflada chowa się na czas
  * wskazywania, więc podpowiedź i akcje (Anuluj / Zatwierdź) są nad mapą.
- * Przycisk „Zatwierdź” pojawia się tylko w trybie `center` (środek widoku).
+ * W trybie `center` (środek widoku): podpowiedź jest pod lewą linią wiodącą
+ * celownika, a „Zatwierdź” jest wyśrodkowany na pionowej linii wiodącej
+ * celownika (na dole mapy), „Anuluj” obok po prawej.
  */
 export function PickBanner() {
   const { t } = useI18n();
@@ -21,12 +23,67 @@ export function PickBanner() {
 
   if (!picking || !showBanner) return null;
 
+  if (centerMode) {
+    return (
+      <>
+        {/* Podpowiedź pod lewą linią wiodącą celownika */}
+        <span
+          role="status"
+          aria-live="polite"
+          data-shell="pick-hint"
+          data-pick-mode="center"
+          className="salva-fade-in pointer-events-none absolute z-40 flex max-w-[calc(50%_-_16px)] items-center gap-1.5 rounded-[6px] border border-[var(--status-clear)]/45 bg-[var(--surface-primary)]/95 px-2 py-1 text-[11px] leading-snug text-[var(--text-primary)] shadow-[var(--shadow-popover)] backdrop-blur"
+          style={{
+            top: 'calc(50% + 10px)',
+            left: '8px',
+          }}
+        >
+          <Crosshair className="h-3.5 w-3.5 shrink-0 text-[var(--status-clear)]" />
+          <span className="min-w-0">{hint ?? t('pick.hint')}</span>
+        </span>
+
+        {/* Akcje u dołu: „Zatwierdź” wyśrodkowany na pionowej linii wiodącej celownika */}
+        <div
+          role="status"
+          aria-live="polite"
+          data-shell="pick-banner"
+          data-pick-mode="center"
+          className="salva-fade-in pointer-events-none absolute inset-x-0 z-40 grid grid-cols-[1fr_auto_1fr] items-center gap-1.5 px-2"
+          style={{
+            bottom: 'calc(env(safe-area-inset-bottom, 0px) + 18px)',
+            left: '50%',
+            width: '100%',
+            transform: 'translateX(-50%)',
+          }}
+        >
+          <span aria-hidden="true" />
+          <button
+            type="button"
+            onClick={() => confirmActivePick()}
+            data-pick-confirm
+            className="pointer-events-auto flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center rounded-[6px] bg-[var(--accent-primary)] px-2.5 text-[12px] font-medium text-[var(--accent-primary-fg)] transition-colors hover:bg-[var(--accent-primary-hover)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)]"
+          >
+            {t('pick.confirm')}
+          </button>
+          <button
+            type="button"
+            onClick={() => cancelActivePick()}
+            data-pick-cancel
+            className="pointer-events-auto flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center justify-self-start rounded-[6px] px-2 text-[12px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)]"
+          >
+            {t('pick.cancel')}
+          </button>
+        </div>
+      </>
+    );
+  }
+
   return (
     <div
       role="status"
       aria-live="polite"
       data-shell="pick-banner"
-      data-pick-mode={centerMode ? 'center' : 'tap'}
+      data-pick-mode="tap"
       className="salva-fade-in absolute z-40 flex max-w-[min(calc(100%_-_20px),420px)] -translate-x-1/2 items-center gap-1.5 rounded-[8px] border border-[var(--status-clear)]/45 bg-[var(--surface-primary)]/95 py-1 pl-3 pr-1 shadow-[var(--shadow-popover)] backdrop-blur"
       style={{
         bottom: 'calc(env(safe-area-inset-bottom, 0px) + 18px)',
@@ -37,15 +94,6 @@ export function PickBanner() {
       <span className="min-w-0 flex-1 text-[12px] leading-snug text-[var(--text-primary)]">
         {hint ?? t('pick.hint')}
       </span>
-      {centerMode && (
-        <button
-          type="button"
-          onClick={() => confirmActivePick()}
-          className="flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center rounded-[6px] bg-[var(--accent-primary)] px-2.5 text-[12px] font-medium text-[var(--accent-primary-fg)] transition-colors hover:bg-[var(--accent-primary-hover)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)]"
-        >
-          {t('pick.confirm')}
-        </button>
-      )}
       <button
         type="button"
         onClick={() => cancelActivePick()}
