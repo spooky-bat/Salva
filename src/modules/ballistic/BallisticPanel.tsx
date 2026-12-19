@@ -53,9 +53,6 @@ export function BallisticPanel() {
 
   const resultRef = useRef<HTMLDivElement>(null);
   const uplinkCounters = selectUplinkCounters(uplinkLog);
-  const hitRegistry = uplinkLog.filter(
-    (entry) => entry.status === 'sent' && entry.hitId
-  );
 
   const profile = getFireSupportProfile(fireSupport);
   const targetDistanceM =
@@ -342,72 +339,6 @@ export function BallisticPanel() {
         )}
       </SectionCard>
 
-      <SectionCard title={t('ballistic.hitRegistry')}>
-        {hitRegistry.length === 0 ? (
-          <Notice>{t('ballistic.hitRegistryEmpty')}</Notice>
-        ) : (
-          <div className="-mx-1 overflow-x-auto">
-            <table className="w-full border-collapse font-mono text-[10px] tabular-nums">
-              <thead>
-                <tr className="text-left text-[9px] uppercase tracking-[0.05em] text-[var(--text-muted)]">
-                  <th className="whitespace-nowrap px-1.5 py-1.5 font-medium">
-                    {t('ballistic.hitRegistryColTime')}
-                  </th>
-                  <th className="whitespace-nowrap px-1.5 py-1.5 font-medium">
-                    {t('ballistic.hitRegistryColPoint')}
-                  </th>
-                  <th className="whitespace-nowrap px-1.5 py-1.5 font-medium">
-                    {t('ballistic.hitRegistryColRadius')}
-                  </th>
-                  <th className="whitespace-nowrap px-1.5 py-1.5 font-medium">
-                    {t('ballistic.hitRegistryColDelivered')}
-                  </th>
-                  <th className="whitespace-nowrap px-1.5 py-1.5 font-medium">
-                    {t('ballistic.hitRegistryColHitId')}
-                  </th>
-                  <th className="whitespace-nowrap px-1.5 py-1.5 font-medium">
-                    {t('ballistic.hitRegistryColAcks')}
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--border-subtle)]">
-                {hitRegistry.map((entry) => (
-                  <tr key={entry.id} className="align-top">
-                    <td className="whitespace-nowrap px-1.5 py-1.5 text-[var(--text-muted)]">
-                      {formatDateTime(entry.at)}
-                    </td>
-                    <td className="whitespace-nowrap px-1.5 py-1.5 text-[var(--text-secondary)]">
-                      {entry.payload.lat.toFixed(5)},{' '}
-                      {entry.payload.lon.toFixed(5)}
-                    </td>
-                    <td className="whitespace-nowrap px-1.5 py-1.5 text-[var(--text-secondary)]">
-                      {entry.payload.hitRadiusM.toFixed(1)} m
-                    </td>
-                    <td className="whitespace-nowrap px-1.5 py-1.5 text-[var(--text-secondary)]">
-                      {entry.delivered ?? '—'}
-                    </td>
-                    <td className="whitespace-nowrap px-1.5 py-1.5 text-[var(--text-secondary)]">
-                      {entry.hitId}
-                    </td>
-                    <td className="min-w-[140px] px-1.5 py-1.5 text-[var(--text-secondary)]">
-                      {entry.acks.length > 0
-                        ? entry.acks
-                            .map(
-                              (ack) =>
-                                `${ack.receiverId ?? '?'}${
-                                  ack.label ? ` (${ack.label})` : ''
-                                }: ${ack.status}`
-                            )
-                            .join(' · ')
-                        : '—'}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </SectionCard>
     </div>
   );
 }

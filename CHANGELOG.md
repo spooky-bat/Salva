@@ -1,9 +1,16 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.35.0
+Aktualna wersja: 0.36.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.36.0] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
+
+### Zmieniono
+- **Rejestr trafień przeniesiony do osobnej szuflady** — nowy moduł `hits` („Rejestr trafień”, ikona `ClipboardList`, slot na lewym pasku między Ostrzałem a Ustawieniami): tabela trafień przyjętych przez serwer z dziennika wysyłek (czas, punkt, promień, delivered, hitId, potwierdzenia) + opis, licznik w tytule karty `Rejestr trafień (N)`.
+- W panelu **Ostrzał** usunięto tabelę rejestru (zostały liczniki „Trafienia potwierdzone” i „Potwierdzenia odbioru” w karcie „Ostatni ostrzał”).
+- Klucze i18n: nowe `hits.*`, usunięte `ballistic.hitRegistry*`.
 
 ## [0.35.0] — 2026-12-19 (gałąź `feature/3d-anchored-aim`)
 

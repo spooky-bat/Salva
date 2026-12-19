@@ -14,7 +14,7 @@ Potwierdzenie (`hit_ack` od odbiornika) **nie jest popupem** — pojawia się na
    - **„Trafienia potwierdzone”** — `X / Y` (potwierdzone / wysłane przyjęte przez serwer; zielone, gdy `X > 0`),
    - **„Potwierdzenia odbioru”** — `N` (łączna liczba potwierdzeń, unikalnych odbiorników; zielone, gdy `N > 0`).
    Wiersze są widoczne, gdy istnieje ostatni ostrzał (po strzale).
-2. **Panel „Ostrzał” → karta „Rejestr trafień”** (0.33.0) — tabela przyjętych przez serwer trafień: **Czas**, **Punkt (lat, lon)**, **Promień (m)**, **Delivered**, **hitId**, **Potwierdzenia** (`receiverId (label): status` lub `—`). Aktualizuje się na żywo po `hit_ack`; obejmuje do 100 ostatnich wpisów dziennika.
+2. **Moduł „Rejestr trafień” (osobna szuflada na lewym pasku od 0.36.0; wcześniej karta w panelu Ostrzał)** — tabela przyjętych przez serwer trafień: **Czas**, **Punkt (lat, lon)**, **Promień (m)**, **Delivered**, **hitId**, **Potwierdzenia** (`receiverId (label): status` lub `—`). Aktualizuje się na żywo po `hit_ack`; obejmuje do 100 ostatnich wpisów dziennika; w tytule karty licznik `Rejestr trafień (N)`.
 3. **Ustawienia → Wysyłka → „Dziennik wysyłek”** — każdy wpis pokazuje:
    - status (`Wysłano` / `Zignorowano (brak odbiornika)` / `Błąd wysyłki`),
    - `hitId: hit-...` (gdy serwer przyjął trafienie),

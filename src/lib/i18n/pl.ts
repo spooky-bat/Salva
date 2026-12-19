@@ -108,15 +108,18 @@ export const pl = {
   'ballistic.hitCounterLabel': 'Trafienia potwierdzone',
   'ballistic.hitCounterValue': '{confirmed} / {sent}',
   'ballistic.hitAcksLabel': 'Potwierdzenia odbioru',
-  'ballistic.hitRegistry': 'Rejestr trafień',
-  'ballistic.hitRegistryEmpty': 'Brak trafień przyjętych przez serwer.',
-  'ballistic.hitRegistryColTime': 'Czas',
-  'ballistic.hitRegistryColPoint': 'Punkt (lat, lon)',
-  'ballistic.hitRegistryColRadius': 'Promień',
-  'ballistic.hitRegistryColDelivered': 'Delivered',
-  'ballistic.hitRegistryColHitId': 'hitId',
-  'ballistic.hitRegistryColAcks': 'Potwierdzenia',
   'ballistic.impactElev': 'Wys. trafienia',
+
+  'hits.title': 'Rejestr trafień',
+  'hits.description':
+    'Trafienia przyjęte przez serwer (z dziennika wysyłek): czas, punkt, promień, delivered, hitId i potwierdzenia odbioru (hit_ack). Aktualizuje się na żywo.',
+  'hits.empty': 'Brak trafień przyjętych przez serwer.',
+  'hits.colTime': 'Czas',
+  'hits.colPoint': 'Punkt (lat, lon)',
+  'hits.colRadius': 'Promień',
+  'hits.colDelivered': 'Delivered',
+  'hits.colHitId': 'hitId',
+  'hits.colAcks': 'Potwierdzenia',
 
   'tools.title': 'Narzędzia',
   'tools.description':

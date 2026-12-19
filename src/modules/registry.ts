@@ -4,6 +4,7 @@ import { gridsModule } from './grids';
 import { locationModule } from './location';
 import { toolsModule } from './tools';
 import { drawModule } from './draw';
+import { hitsModule } from './hits';
 import { ballisticModule } from './ballistic';
 import { settingsModule } from './settings';
 
@@ -18,6 +19,7 @@ export const modules: SalvaModule[] = [
   ballisticModule,
   toolsModule,
   drawModule,
+  hitsModule,
   settingsModule,
 ].sort((a, b) => a.order - b.order);
 
