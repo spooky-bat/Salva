@@ -1091,6 +1091,53 @@ code, pre { font-family: var(--font-mono); }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
 }
+
+/* ============================ 08 MENU KONTEKSTOWE ============================ */
+.cm-demo-svg { display: block; width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--border-subtle); background: #0a0a0a; }
+.cm-demo-cap { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 10px; font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-subtle); }
+.cm-demo-cap b { color: var(--text-secondary); font-weight: 500; }
+.cm-table-wrap { margin: 0 -4px; overflow-x: auto; }
+.cm-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 10px; line-height: 1.55; font-variant-numeric: tabular-nums; }
+.cm-table th { white-space: nowrap; padding: 6px; text-align: left; font-size: 9px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+.cm-table td { padding: 8px 6px; vertical-align: top; color: var(--text-secondary); border-top: 1px solid var(--border-subtle); }
+.cm-table tbody tr:first-child td { border-top: 0; }
+.cm-table td.nowrap { white-space: nowrap; }
+.cm-table td.primary { color: var(--text-primary); }
+.cm-table td code { font-size: 9px; color: var(--text-secondary); background: var(--surface-hover); padding: 0 4px; border-radius: 3px; white-space: nowrap; }
+.cm-table td .tag { vertical-align: middle; margin-left: 2px; }
+.cm-table-cats { min-width: 640px; }
+.cm-table-cats td { vertical-align: middle; }
+.cm-table-states { min-width: 880px; }
+.cm-table-states td { vertical-align: top; line-height: 1.65; }
+.cm-table-states td:first-child { font-weight: 600; }
+.cm-swatch-cell { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.cm-dot { display: inline-block; width: 10px; height: 10px; flex-shrink: 0; border-radius: 9999px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16); }
+.cm-ico-cell { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.cm-ico-cell svg { width: 15px; height: 15px; flex-shrink: 0; }
+.cm-ico-cell code { background: transparent !important; padding: 0 !important; color: var(--text-muted) !important; }
+.cm-opt { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.cm-opt svg { width: 12px; height: 12px; flex-shrink: 0; color: var(--text-secondary); }
+.cm-opt code { background: transparent !important; padding: 0 !important; color: var(--text-muted) !important; }
+.cm-cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px; align-items: start; }
+.cm-cards-grid .readout-row { align-items: flex-start; }
+.cm-cards-grid .readout-row__value { line-height: 1.55; }
+.cm-placeholder {
+  position: relative; display: flex; min-height: 240px; flex-direction: column; align-items: center; justify-content: center;
+  gap: 10px; padding: 28px 20px; border-radius: 8px; border: 1px dashed var(--border-hover);
+  background-color: #0c0c0c;
+  background-image: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.028) 0 10px, transparent 10px 20px);
+  text-align: center;
+}
+.cm-placeholder__icon { display: flex; width: 44px; height: 44px; align-items: center; justify-content: center; border-radius: 6px; border: 1px solid var(--border-subtle); background: var(--surface-primary); color: var(--text-muted); }
+.cm-placeholder__icon svg { width: 20px; height: 20px; }
+.cm-placeholder h4 { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: -0.005em; color: var(--text-primary); }
+.cm-placeholder p { margin: 0; max-width: 620px; font-size: 12px; line-height: 1.7; color: var(--text-muted); }
+.cm-placeholder p b { color: var(--text-secondary); font-weight: 500; }
+.cm-placeholder p code { font-size: 10px; color: var(--text-secondary); background: var(--surface-hover); padding: 1px 5px; border-radius: 4px; }
+.cm-placeholder__tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 2px; }
+@media (max-width: 640px) {
+  .cm-cards-grid { grid-template-columns: 1fr; }
+}
 </style>
 </head>
 
@@ -1102,7 +1149,7 @@ code, pre { font-family: var(--font-mono); }
   <aside class="toc" aria-label="Spis treści lookbooka">
     <a class="brand" href="#top">
       <span class="brand-mark" aria-hidden="true">S</span>
-      <span><b>Salva</b><small>Lookbook · v0.55.0</small></span>
+      <span><b>Salva</b><small>Lookbook · v0.55.1</small></span>
     </a>
     <div>
       <div class="toc-label">Spis treści</div>
@@ -1114,6 +1161,7 @@ code, pre { font-family: var(--font-mono); }
         <a class="toc-link" href="#mapa"><span class="n">05</span>Mapowe elementy</a>
         <a class="toc-link" href="#ikony"><span class="n">06</span>Ikony i stany</a>
         <a class="toc-link" href="#zasady"><span class="n">07</span>Zasady UI</a>
+        <a class="toc-link" href="#menu-kontekstowe"><span class="n">08</span>Menu kontekstowe</a>
       </nav>
     </div>
     <div class="toc-foot">
@@ -1131,7 +1179,7 @@ code, pre { font-family: var(--font-mono); }
         <span class="brand-mark" aria-hidden="true">S</span>
         <span><b>Salva Lookbook</b></span>
       </a>
-      <span class="topbar-ver">v0.55.0 · dark only</span>
+      <span class="topbar-ver">v0.55.1 · dark only</span>
     </div>
     <nav class="topbar-nav" aria-label="Sekcje lookbooka (mobile)">
       <a href="#tokeny">01 Tokeny</a>
@@ -1141,6 +1189,7 @@ code, pre { font-family: var(--font-mono); }
       <a href="#mapa">05 Mapa</a>
       <a href="#ikony">06 Ikony</a>
       <a href="#zasady">07 Zasady</a>
+      <a href="#menu-kontekstowe">08 Menu kontekstowe</a>
     </nav>
   </div>
 
@@ -1170,7 +1219,7 @@ code, pre { font-family: var(--font-mono); }
           </div>
           <aside class="spec-sheet" aria-label="Metryka stylu">
             <p class="spec-sheet__title">Metryka stylu</p>
-            <div class="spec-sheet__row"><span class="k">Wersja</span><span class="v">v0.55.0</span></div>
+            <div class="spec-sheet__row"><span class="k">Wersja</span><span class="v">v0.55.1</span></div>
             <div class="spec-sheet__row"><span class="k">Motyw</span><span class="v">Ciemny <small>· tylko</small></span></div>
             <div class="spec-sheet__row"><span class="k">Canvas</span><span class="v">#0a0a0a</span></div>
             <div class="spec-sheet__row"><span class="k">Akcent</span><span class="v">#ededed <small>· cyan #67b8cc</small></span></div>
@@ -2350,7 +2399,7 @@ hover:bg-[var(--surface-hover)] <span class="cm">// X: h-4 w-4 text-[var(--statu
                 </div>
 
                 <div class="map-ui pos-attrib">
-                  <span class="attrib"><span class="attrib__ver">v0.55.0</span><span aria-hidden="true">·</span><span>© OpenStreetMap · AWS Terrarium</span></span>
+                  <span class="attrib"><span class="attrib__ver">v0.55.1</span><span aria-hidden="true">·</span><span>© OpenStreetMap · AWS Terrarium</span></span>
                 </div>
               </div>
             </div>
@@ -2614,7 +2663,7 @@ export const MAP_TEXT_PANEL_CLASS =
             <div class="mini-map-items" style="padding:0">
               <div class="mini-map-item">
                 <div class="mini-map-stage" style="min-width:250px">
-                  <span class="attrib"><span class="attrib__ver">v0.55.0</span><span aria-hidden="true">·</span><span>© OpenStreetMap · AWS Terrarium</span></span>
+                  <span class="attrib"><span class="attrib__ver">v0.55.1</span><span aria-hidden="true">·</span><span>© OpenStreetMap · AWS Terrarium</span></span>
                 </div>
                 <span class="state-tag">wersja + atrybucja · text-[9px]</span>
               </div>
@@ -2869,7 +2918,7 @@ export const MAP_TEXT_PANEL_CLASS =
         <div class="spec sources">
           <div class="spec-head">
             <h4><span class="dot"></span>Źródła w repozytorium</h4>
-            <code class="src-ref">Salva · v0.55.0</code>
+            <code class="src-ref">Salva · v0.55.1</code>
           </div>
           <div style="padding:6px 14px 10px">
             <div class="spec-sheet__row"><span class="k">Tokeny, fonty, scrollbar</span><span class="v">src/styles/globals.css</span></div>
@@ -2887,9 +2936,390 @@ export const MAP_TEXT_PANEL_CLASS =
         </div>
 
         <footer class="lb-footer">
-          <span><b>Salva Lookbook</b> · graficzna baza stylistyczna · v0.55.0</span>
+          <span><b>Salva Lookbook</b> · graficzna baza stylistyczna · v0.55.1</span>
           <span>plik samodzielny · offline · fonty wbudowane (Plus Jakarta Sans + JetBrains Mono, latin + latin-ext 400/500/600)</span>
         </footer>
+      </section>
+
+      <!-- ============================== 08 MENU KONTEKSTOWE ============================== -->
+      <section class="lb-section" id="menu-kontekstowe" aria-labelledby="h-menu-kontekstowe">
+        <header class="sec-head">
+          <span class="sec-num" aria-hidden="true">08</span>
+          <div>
+            <p class="sec-kicker">Nakładka interaktywna</p>
+            <h2 id="h-menu-kontekstowe">Menu kontekstowe</h2>
+            <p class="sec-desc">
+              Menu kontekstowe otwiera się na mapie prawym przyciskiem myszy (docelowo także długim przytrzymaniem na dotyku)
+              i przykrywa mapę przyciemnioną warstwą. Obecny styl to <b>dwupierścieniowe menu wycinków koła</b>:
+              <b>W1</b> to 6 kategorii, <b>W2</b> to 4 opcje wybranej kategorii. Sekcja dokumentuje stan obecny (<b>08.1</b>)
+              i rezerwuje miejsce na przyszły wariant alternatywny (<b>08.2</b>).
+            </p>
+          </div>
+        </header>
+
+        <div class="sub-head">
+          <h3><span class="idx">08.1</span>Obecny styl — menu pierścieniowe (6 × 4 wycinki)</h3>
+          <p>Dwa pierścienie wycinków SVG + węzły HTML 44 × 44 px. Host: <code>data-radial-context-menu</code>, <code>role="menu"</code>.</p>
+        </div>
+
+        <div class="spec-grid spec-grid--2">
+          <div class="spec">
+            <div class="spec-head">
+              <h4><span class="dot"></span>Spoczynek — pierścień W1 (6 kategorii)</h4>
+              <code class="src-ref">RadialContextMenu.tsx</code>
+            </div>
+            <div class="stage stage--plain" style="background:#0c0c0c;padding:16px">
+              <svg class="cm-demo-svg" viewBox="0 0 560 400" role="img" aria-label="Menu pierścieniowe w stanie spoczynku: sześć kategorii na pierścieniu W1 wokół środkowego przycisku X, u góry pasek z podpowiedzią „Wybierz kategorię na pierścieniu”."><defs><linearGradient id="cm-a-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#242a27"/><stop offset="0.55" stop-color="#131615"/><stop offset="1" stop-color="#0a0a0a"/></linearGradient><pattern id="cm-a-grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/></pattern><filter id="cm-a-shadow" x="-60%" y="-60%" width="220%" height="240%"><feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#000000" flood-opacity="0.8"/></filter></defs><rect width="560" height="400" fill="url(#cm-a-bg)"/><rect width="560" height="400" fill="url(#cm-a-grid)"/><g fill="none" stroke="rgba(103,184,200,0.09)" stroke-width="1"><circle cx="438" cy="78" r="30"/><circle cx="438" cy="78" r="48"/><circle cx="438" cy="78" r="66"/></g><g fill="none" stroke="rgba(63,185,80,0.07)" stroke-width="1"><circle cx="96" cy="322" r="22"/><circle cx="96" cy="322" r="38"/><circle cx="96" cy="322" r="54"/></g><rect width="560" height="400" fill="#0a0a0a" opacity="0.35"/><g opacity="1"><path d="M 236.0 129.3 A 99 99 0 0 1 324.0 129.3 L 305.3 166.9 A 57 57 0 0 0 254.7 166.9 Z" fill="#181818" fill-opacity="0.94" stroke="none"/><path d="M 236.0 129.3 A 99 99 0 0 1 324.0 129.3 L 305.3 166.9 A 57 57 0 0 0 254.7 166.9 Z" fill="none" fill-opacity="0" stroke="#242424" stroke-width="1.25" stroke-linejoin="round"/></g><g opacity="1"><path d="M 334.8 135.5 A 99 99 0 0 1 378.8 211.8 L 336.9 214.4 A 57 57 0 0 0 311.5 170.5 Z" fill="#181818" fill-opacity="0.94" stroke="none"/><path d="M 334.8 135.5 A 99 99 0 0 1 378.8 211.8 L 336.9 214.4 A 57 57 0 0 0 311.5 170.5 Z" fill="none" fill-opacity="0" stroke="#242424" stroke-width="1.25" stroke-linejoin="round"/></g><g opacity="1"><path d="M 378.8 224.2 A 99 99 0 0 1 334.8 300.5 L 311.5 265.5 A 57 57 0 0 0 336.9 221.6 Z" fill="#181818" fill-opacity="0.94" stroke="none"/><path d="M 378.8 224.2 A 99 99 0 0 1 334.8 300.5 L 311.5 265.5 A 57 57 0 0 0 336.9 221.6 Z" fill="none" fill-opacity="0" stroke="#242424" stroke-width="1.25" stroke-linejoin="round"/></g><g opacity="1"><path d="M 324.0 306.7 A 99 99 0 0 1 236.0 306.7 L 254.7 269.1 A 57 57 0 0 0 305.3 269.1 Z" fill="#181818" fill-opacity="0.94" stroke="none"/><path d="M 324.0 306.7 A 99 99 0 0 1 236.0 306.7 L 254.7 269.1 A 57 57 0 0 0 305.3 269.1 Z" fill="none" fill-opacity="0" stroke="#242424" stroke-width="1.25" stroke-linejoin="round"/></g><g opacity="1"><path d="M 225.2 300.5 A 99 99 0 0 1 181.2 224.2 L 223.1 221.6 A 57 57 0 0 0 248.5 265.5 Z" fill="#181818" fill-opacity="0.94" stroke="none"/><path d="M 225.2 300.5 A 99 99 0 0 1 181.2 224.2 L 223.1 221.6 A 57 57 0 0 0 248.5 265.5 Z" fill="none" fill-opacity="0" stroke="#242424" stroke-width="1.25" stroke-linejoin="round"/></g><g opacity="1"><path d="M 181.2 211.8 A 99 99 0 0 1 225.2 135.5 L 248.5 170.5 A 57 57 0 0 0 223.1 214.4 Z" fill="#181818" fill-opacity="0.94" stroke="none"/><path d="M 181.2 211.8 A 99 99 0 0 1 225.2 135.5 L 248.5 170.5 A 57 57 0 0 0 223.1 214.4 Z" fill="none" fill-opacity="0" stroke="#242424" stroke-width="1.25" stroke-linejoin="round"/></g><circle cx="280" cy="218" r="25.5" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="3"/><circle cx="280" cy="218" r="22" fill="#181818" stroke="#ededed" stroke-width="2" filter="url(#cm-a-shadow)"/><g transform="translate(272 210)" fill="none" stroke="#f2f2f2" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g><g opacity="1"><svg x="272.0" y="126.5" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f2f2f2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg><text x="280.0" y="152.3" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="9" font-weight="600" fill="#8a8a8a">1</text></g><g opacity="1"><svg x="339.5" y="165.5" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f2f2f2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.707 21.293a1 1 0 0 1-1.414 0l-1.586-1.586a1 1 0 0 1 0-1.414l5.586-5.586a1 1 0 0 1 1.414 0l1.586 1.586a1 1 0 0 1 0 1.414z"/><path d="m18 13-1.375-6.874a1 1 0 0 0-.746-.776L3.235 2.028a1 1 0 0 0-1.207 1.207L5.35 15.879a1 1 0 0 0 .776.746L13 18"/><path d="m2.3 2.3 7.286 7.286"/><circle cx="11" cy="11" r="2"/></svg><text x="347.5" y="191.3" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="9" font-weight="600" fill="#8a8a8a">2</text></g><g opacity="1"><svg x="339.5" y="243.5" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f2f2f2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><text x="347.5" y="269.3" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="9" font-weight="600" fill="#8a8a8a">3</text></g><g opacity="1"><svg x="272.0" y="282.5" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f2f2f2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg><text x="280.0" y="308.3" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="9" font-weight="600" fill="#8a8a8a">4</text></g><g opacity="1"><svg x="204.5" y="243.5" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f2f2f2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><text x="212.5" y="269.3" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="9" font-weight="600" fill="#8a8a8a">5</text></g><g opacity="1"><svg x="204.5" y="165.5" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f2f2f2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg><text x="212.5" y="191.3" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="9" font-weight="600" fill="#8a8a8a">6</text></g><g><rect x="151.4" y="10" width="257.2" height="28" rx="6" fill="#181818" stroke="#ededed" stroke-width="1" filter="url(#cm-a-shadow)"/><svg x="163.4" y="17.0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8a8a8a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/></svg><text x="185.4" y="27.6" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11" fill="#b8b8b8">Wybierz kategorię na pierścieniu</text></g></svg>
+              <div class="cm-demo-cap"><b>Podgląd statyczny</b><span>· geometria 1:1 z kodu · skala responsywna</span></div>
+            </div>
+            <p class="spec-note">
+              <b>W1:</b> 6 wycinków co 60° (kategoria 1 u góry, dalej zgodnie z ruchem wskazówek zegara), promień 78 px (normal),
+              grubość ±21 px, łuk ±0,44 kroku (≈ ±26,4°). Wycinki nieaktywne: fill <code>surface-elevated</code> 94% i stroke
+              <code>--border-subtle</code> 1,25 px. <b>Środek:</b> X 44 × 44 px z ringiem <code>0 0 0 3px var(--border-ring)</code>
+              i cieniem <code>--shadow-popover</code>. <b>Pasek:</b> <code>Sparkles</code> + <code>dev.radial.idleHint</code>
+              („Wybierz kategorię na pierścieniu”). Tło: <code>bg-[var(--canvas-bg)]/35</code>.
+            </p>
+          </div>
+
+          <div class="spec">
+            <div class="spec-head">
+              <h4><span class="dot"></span>Kategoria 1 → aktywna opcja 1.2 (z indeksami dev)</h4>
+              <code class="src-ref">W1·x / W2·x.y</code>
+            </div>
+            <div class="stage stage--plain" style="background:#0c0c0c;padding:16px">
+              <svg class="cm-demo-svg" viewBox="0 0 560 400" role="img" aria-label="Menu pierścieniowe po wybraniu kategorii 1: cztery opcje na pierścieniu W2, aktywna opcja 1.2, u góry pasek ścieżki „1 Kategoria 1 → 1.2 Opcja 1.2”, na dole toast „Wybrano 1.2 · Opcja 1.2”, widoczne indeksy deweloperskie W1 i W2."><defs><linearGradient id="cm-b-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#242a27"/><stop offset="0.55" stop-color="#131615"/><stop offset="1" stop-color="#0a0a0a"/></linearGradient><pattern id="cm-b-grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/></pattern><filter id="cm-b-shadow" x="-60%" y="-60%" width="220%" height="240%"><feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#000000" flood-opacity="0.8"/></filter><filter id="cm-b-glow" x="-160%" y="-160%" width="420%" height="420%"><feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#67b8cc" flood-opacity="0.9"/></filter></defs><rect width="560" height="400" fill="url(#cm-b-bg)"/><rect width="560" height="400" fill="url(#cm-b-grid)"/><g fill="none" stroke="rgba(103,184,200,0.09)" stroke-width="1"><circle cx="438" cy="78" r="30"/><circle cx="438" cy="78" r="48"/><circle cx="438" cy="78" r="66"/></g><g fill="none" stroke="rgba(63,185,80,0.07)" stroke-width="1"><circle cx="96" cy="322" r="22"/><circle cx="96" cy="322" r="38"/><circle cx="96" cy="322" r="54"/></g><rect width="560" height="400" fill="#0a0a0a" opacity="0.35"/><g opacity="1"><path d="M 236.0 129.3 A 99 99 0 0 1 324.0 129.3 L 305.3 166.9 A 57 57 0 0 0 254.7 166.9 Z" fill="none" stroke="#67b8cc" stroke-width="8" stroke-opacity="0.22" stroke-linejoin="round"/><path d="M 236.0 129.3 A 99 99 0 0 1 324.0 129.3 L 305.3 166.9 A 57 57 0 0 0 254.7 166.9 Z" fill="#181818" fill-opacity="0.94" stroke="none"/><path d="M 236.0 129.3 A 99 99 0 0 1 324.0 129.3 L 305.3 166.9 A 57 57 0 0 0 254.7 166.9 Z" fill="#67b8cc" fill-opacity="0.2" stroke="#67b8cc" stroke-width="2" stroke-linejoin="round"/></g><g opacity="0.56"><path d="M 334.8 135.5 A 99 99 0 0 1 378.8 211.8 L 336.9 214.4 A 57 57 0 0 0 311.5 170.5 Z" fill="#181818" fill-opacity="0.94" stroke="none"/><path d="M 334.8 135.5 A 99 99 0 0 1 378.8 211.8 L 336.9 214.4 A 57 57 0 0 0 311.5 170.5 Z" fill="none" fill-opacity="0" stroke="#242424" stroke-width="1.25" stroke-linejoin="round"/></g><g opacity="0.56"><path d="M 378.8 224.2 A 99 99 0 0 1 334.8 300.5 L 311.5 265.5 A 57 57 0 0 0 336.9 221.6 Z" fill="#181818" fill-opacity="0.94" stroke="none"/><path d="M 378.8 224.2 A 99 99 0 0 1 334.8 300.5 L 311.5 265.5 A 57 57 0 0 0 336.9 221.6 Z" fill="none" fill-opacity="0" stroke="#242424" stroke-width="1.25" stroke-linejoin="round"/></g><g opacity="0.56"><path d="M 324.0 306.7 A 99 99 0 0 1 236.0 306.7 L 254.7 269.1 A 57 57 0 0 0 305.3 269.1 Z" fill="#181818" fill-opacity="0.94" stroke="none"/><path d="M 324.0 306.7 A 99 99 0 0 1 236.0 306.7 L 254.7 269.1 A 57 57 0 0 0 305.3 269.1 Z" fill="none" fill-opacity="0" stroke="#242424" stroke-width="1.25" stroke-linejoin="round"/></g><g opacity="0.56"><path d="M 225.2 300.5 A 99 99 0 0 1 181.2 224.2 L 223.1 221.6 A 57 57 0 0 0 248.5 265.5 Z" fill="#181818" fill-opacity="0.94" stroke="none"/><path d="M 225.2 300.5 A 99 99 0 0 1 181.2 224.2 L 223.1 221.6 A 57 57 0 0 0 248.5 265.5 Z" fill="none" fill-opacity="0" stroke="#242424" stroke-width="1.25" stroke-linejoin="round"/></g><g opacity="0.56"><path d="M 181.2 211.8 A 99 99 0 0 1 225.2 135.5 L 248.5 170.5 A 57 57 0 0 0 223.1 214.4 Z" fill="#181818" fill-opacity="0.94" stroke="none"/><path d="M 181.2 211.8 A 99 99 0 0 1 225.2 135.5 L 248.5 170.5 A 57 57 0 0 0 223.1 214.4 Z" fill="none" fill-opacity="0" stroke="#242424" stroke-width="1.25" stroke-linejoin="round"/></g><g><path d="M 149.7 120.1 A 163 163 0 0 1 199.9 76.0 L 220.6 112.6 A 121 121 0 0 0 183.3 145.3 Z" fill="#181818" fill-opacity="0.95" stroke="none"/><path d="M 149.7 120.1 A 163 163 0 0 1 199.9 76.0 L 220.6 112.6 A 121 121 0 0 0 183.3 145.3 Z" fill="none" fill-opacity="0" stroke="#242424" stroke-width="1.25" stroke-linejoin="round"/></g><g><path d="M 209.6 71.0 A 163 163 0 0 1 274.5 55.1 L 275.9 97.1 A 121 121 0 0 0 227.8 108.9 Z" fill="none" stroke="#67b8cc" stroke-width="8" stroke-opacity="0.24" stroke-linejoin="round"/><path d="M 209.6 71.0 A 163 163 0 0 1 274.5 55.1 L 275.9 97.1 A 121 121 0 0 0 227.8 108.9 Z" fill="#181818" fill-opacity="0.95" stroke="none"/><path d="M 209.6 71.0 A 163 163 0 0 1 274.5 55.1 L 275.9 97.1 A 121 121 0 0 0 227.8 108.9 Z" fill="#67b8cc" fill-opacity="0.22" stroke="#67b8cc" stroke-width="2" stroke-linejoin="round"/></g><g><path d="M 285.5 55.1 A 163 163 0 0 1 350.4 71.0 L 332.2 108.9 A 121 121 0 0 0 284.1 97.1 Z" fill="#181818" fill-opacity="0.95" stroke="none"/><path d="M 285.5 55.1 A 163 163 0 0 1 350.4 71.0 L 332.2 108.9 A 121 121 0 0 0 284.1 97.1 Z" fill="none" fill-opacity="0" stroke="#242424" stroke-width="1.25" stroke-linejoin="round"/></g><g><path d="M 360.1 76.0 A 163 163 0 0 1 410.3 120.1 L 376.7 145.3 A 121 121 0 0 0 339.4 112.6 Z" fill="#181818" fill-opacity="0.95" stroke="none"/><path d="M 360.1 76.0 A 163 163 0 0 1 410.3 120.1 L 376.7 145.3 A 121 121 0 0 0 339.4 112.6 Z" fill="none" fill-opacity="0" stroke="#242424" stroke-width="1.25" stroke-linejoin="round"/></g><circle cx="280" cy="218" r="22" fill="#181818" stroke="#67b8cc" stroke-width="2" filter="url(#cm-b-glow)"/><g transform="translate(272 210)" fill="none" stroke="#f2f2f2" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g><g opacity="1"><svg x="272.0" y="126.5" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#67b8cc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg><text x="280.0" y="152.3" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="9" font-weight="600" fill="#f2f2f2">1</text><rect x="282.8" y="110.0" width="27.2" height="12" rx="4" fill="#ededed"/><text x="296.4" y="119.0" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="8" fill="#0a0a0a">W1·1</text></g><g opacity="0.58"><svg x="339.5" y="165.5" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f2f2f2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.707 21.293a1 1 0 0 1-1.414 0l-1.586-1.586a1 1 0 0 1 0-1.414l5.586-5.586a1 1 0 0 1 1.414 0l1.586 1.586a1 1 0 0 1 0 1.414z"/><path d="m18 13-1.375-6.874a1 1 0 0 0-.746-.776L3.235 2.028a1 1 0 0 0-1.207 1.207L5.35 15.879a1 1 0 0 0 .776.746L13 18"/><path d="m2.3 2.3 7.286 7.286"/><circle cx="11" cy="11" r="2"/></svg><text x="347.5" y="191.3" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="9" font-weight="600" fill="#8a8a8a">2</text><rect x="350.3" y="149.0" width="27.2" height="12" rx="4" fill="#ededed"/><text x="363.9" y="158.0" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="8" fill="#0a0a0a">W1·2</text></g><g opacity="0.58"><svg x="339.5" y="243.5" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f2f2f2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><text x="347.5" y="269.3" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="9" font-weight="600" fill="#8a8a8a">3</text><rect x="350.3" y="227.0" width="27.2" height="12" rx="4" fill="#ededed"/><text x="363.9" y="236.0" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="8" fill="#0a0a0a">W1·3</text></g><g opacity="0.58"><svg x="272.0" y="282.5" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f2f2f2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg><text x="280.0" y="308.3" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="9" font-weight="600" fill="#8a8a8a">4</text><rect x="282.8" y="266.0" width="27.2" height="12" rx="4" fill="#ededed"/><text x="296.4" y="275.0" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="8" fill="#0a0a0a">W1·4</text></g><g opacity="0.58"><svg x="204.5" y="243.5" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f2f2f2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><text x="212.5" y="269.3" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="9" font-weight="600" fill="#8a8a8a">5</text><rect x="215.3" y="227.0" width="27.2" height="12" rx="4" fill="#ededed"/><text x="228.9" y="236.0" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="8" fill="#0a0a0a">W1·5</text></g><g opacity="0.58"><svg x="204.5" y="165.5" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f2f2f2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg><text x="212.5" y="191.3" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="9" font-weight="600" fill="#8a8a8a">6</text><rect x="215.3" y="149.0" width="27.2" height="12" rx="4" fill="#ededed"/><text x="228.9" y="158.0" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="8" fill="#0a0a0a">W1·6</text></g><g><svg x="179.4" y="98.7" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f2f2f2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg><text x="186.4" y="123.5" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="9" font-weight="600" fill="#f2f2f2">1.1</text><rect x="179.6" y="81.2" width="36.8" height="12" rx="4" fill="#121212" stroke="#ededed" stroke-width="1"/><text x="198.0" y="90.2" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="8" fill="#f2f2f2">W2·1.1</text></g><g><svg x="239.2" y="67.6" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#67b8cc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg><text x="246.2" y="92.4" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="9" font-weight="600" fill="#f2f2f2">1.2</text><rect x="239.4" y="50.1" width="36.8" height="12" rx="4" fill="#121212" stroke="#ededed" stroke-width="1"/><text x="257.8" y="59.1" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="8" fill="#f2f2f2">W2·1.2</text></g><g><svg x="306.8" y="67.6" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f2f2f2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/><circle cx="12" cy="12" r="10"/></svg><text x="313.8" y="92.4" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="9" font-weight="600" fill="#f2f2f2">1.3</text><rect x="307.0" y="50.1" width="36.8" height="12" rx="4" fill="#121212" stroke="#ededed" stroke-width="1"/><text x="325.4" y="59.1" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="8" fill="#f2f2f2">W2·1.3</text></g><g><svg x="366.6" y="98.7" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f2f2f2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><text x="373.6" y="123.5" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="9" font-weight="600" fill="#f2f2f2">1.4</text><rect x="366.8" y="81.2" width="36.8" height="12" rx="4" fill="#121212" stroke="#ededed" stroke-width="1"/><text x="385.2" y="90.2" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="8" fill="#f2f2f2">W2·1.4</text></g><g><rect x="152.0" y="10" width="256.0" height="28" rx="6" fill="#181818" stroke="#ededed" stroke-width="1" filter="url(#cm-b-shadow)"/><circle cx="169.0" cy="24" r="5" fill="#67b8cc"/><svg x="182.0" y="17.0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f2f2f2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg><text x="204.0" y="28.2" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="12" font-weight="600" fill="#f2f2f2">1</text><text x="219.2" y="28.4" font-family="'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif" font-size="12" fill="#b8b8b8">Kategoria 1</text><text x="295.2" y="28.2" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="12" fill="#666666">→</text><text x="310.4" y="28.2" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="12" font-weight="600" fill="#f2f2f2">1.2</text><text x="340.0" y="28.4" font-family="'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="500" fill="#f2f2f2">Opcja 1.2</text></g><g><rect x="192.1" y="336" width="175.8" height="32" rx="6" fill="#181818" fill-opacity="0.95" stroke="#ededed" stroke-width="1" filter="url(#cm-b-shadow)"/><text x="280" y="356" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11" fill="#f2f2f2">Wybrano 1.2 · Opcja 1.2</text></g></svg>
+              <div class="cm-demo-cap"><b>Podgląd statyczny</b><span>· indeksy widoczne przy showMenuSlots / forceIndices</span></div>
+            </div>
+            <p class="spec-note">
+              <b>W2:</b> 4 wycinki wachlarzem wokół kategorii 1 (kąty −131,25° / −103,75° / −76,25° / −48,75°, promień 142 px).
+              Aktywna opcja 1.2 (<code>eye</code>): fill koloru 22%, stroke 2 px, poświata stroke 8 px @ 0,24.
+              Pozostałe kategorie W1 przygaszone do <code>opacity 0.56</code> (węzły <code>0.58</code>). <b>X:</b> ramka i glow
+              <code>0 0 14px 1px</code> w kolorze kategorii (<code>#67b8cc</code>). <b>Pasek ścieżki:</b> kropka + ikona + <code>1</code> +
+              „Kategoria 1” + <code>→</code> + <code>1.2</code> + „Opcja 1.2”. <b>Toast:</b> „Wybrano 1.2 · Opcja 1.2”.
+              <b>Indeksy dev:</b> W1 — wypełniony badge <code>--accent-primary</code>, W2 — outline <code>--border-strong</code>.
+            </p>
+          </div>
+        </div>
+
+        <div class="sub-head">
+          <h3><span class="idx">08.2</span>Geometria, kolory i stany</h3>
+          <p>Wszystkie wartości pochodzą z <code>RadialContextMenu.tsx</code> (funkcja <code>buildSectorPath</code> i układ <code>layout</code>).</p>
+        </div>
+
+        <div class="spec">
+          <div class="spec-head">
+            <h4><span class="dot"></span>Anatomia menu</h4>
+            <code class="src-ref">RadialContextMenu.tsx → layout · render</code>
+          </div>
+          <div class="stage stage--plain" style="background:#0c0c0c">
+            <div class="cm-cards-grid">
+              <section class="section-card">
+                <div class="section-card__head"><h3 class="section-card__title">Pierścień W1 — kategorie</h3></div>
+                <div class="section-card__body">
+                  <div class="readout-row"><span class="readout-row__label">Promień</span><span class="readout-row__value">64 px <span class="v-muted">compact</span> · 78 px <span class="v-muted">normal</span></span></div>
+                  <div class="readout-row"><span class="readout-row__label">Kompakt</span><span class="readout-row__value">h &lt; 460 px lub w &lt; 520 px</span></div>
+                  <div class="readout-row"><span class="readout-row__label">Grubość wycinka</span><span class="readout-row__value">±21 px <span class="v-muted">(R − 21 … R + 21)</span></span></div>
+                  <div class="readout-row"><span class="readout-row__label">Rozstaw</span><span class="readout-row__value">6 × 60° · łuk ±0,44 kroku</span></div>
+                  <div class="readout-row"><span class="readout-row__label">Kąt startowy</span><span class="readout-row__value">−90° <span class="v-muted">(kategoria 1 u góry)</span></span></div>
+                  <div class="readout-row"><span class="readout-row__label">Węzeł</span><span class="readout-row__value">44 × 44 px · ikona 16 px · kod 9 px</span></div>
+                </div>
+              </section>
+
+              <section class="section-card">
+                <div class="section-card__head"><h3 class="section-card__title">Pierścień W2 — opcje kategorii</h3></div>
+                <div class="section-card__body">
+                  <div class="readout-row"><span class="readout-row__label">Promień</span><span class="readout-row__value">118 px <span class="v-muted">compact</span> · 142 px <span class="v-muted">normal</span></span></div>
+                  <div class="readout-row"><span class="readout-row__label">Wachlarz 4 opcji</span><span class="readout-row__value">1,44 rad <span class="v-muted">≈ 82,5°</span></span></div>
+                  <div class="readout-row"><span class="readout-row__label">Półkrok wycinka</span><span class="readout-row__value">0,2064 rad <span class="v-muted">≈ 11,8°</span></span></div>
+                  <div class="readout-row"><span class="readout-row__label">Grubość / promień wewn.</span><span class="readout-row__value">±21 px · ≥ R1 + 24 px</span></div>
+                  <div class="readout-row"><span class="readout-row__label">Wskazanie</span><span class="readout-row__value">hover / focus / click W1</span></div>
+                  <div class="readout-row"><span class="readout-row__label">Węzeł</span><span class="readout-row__value">44 × 44 px · ikona 14 px · kod 9 px</span></div>
+                </div>
+              </section>
+
+              <section class="section-card">
+                <div class="section-card__head"><h3 class="section-card__title">Wycinki — malowanie</h3></div>
+                <div class="section-card__body">
+                  <div class="readout-row"><span class="readout-row__label">Baza W1 / W2</span><span class="readout-row__value">surface-elevated 94% / 95%</span></div>
+                  <div class="readout-row"><span class="readout-row__label">Nieaktywny</span><span class="readout-row__value">stroke border-subtle 1,25 px</span></div>
+                  <div class="readout-row"><span class="readout-row__label">Aktywny — fill</span><span class="readout-row__value">kolor 20% <span class="v-muted">W1</span> / 22% <span class="v-muted">W2</span></span></div>
+                  <div class="readout-row"><span class="readout-row__label">Aktywny — stroke</span><span class="readout-row__value">2 px · linejoin round</span></div>
+                  <div class="readout-row"><span class="readout-row__label">Poświata</span><span class="readout-row__value">stroke 8 px @ 0,22 / 0,24</span></div>
+                  <div class="readout-row"><span class="readout-row__label">Przygaszenie W1</span><span class="readout-row__value">wycinki 0,56 · węzły 0,58</span></div>
+                </div>
+              </section>
+
+              <section class="section-card">
+                <div class="section-card__head"><h3 class="section-card__title">Nakładka, X, pasek, toast</h3></div>
+                <div class="section-card__body">
+                  <div class="readout-row"><span class="readout-row__label">Tło / warstwa</span><span class="readout-row__value">canvas-bg/35 · z-[35] · touch-none</span></div>
+                  <div class="readout-row"><span class="readout-row__label">Dociąganie X</span><span class="readout-row__value">padX = R2 + 28 · padTop = R2 + 56</span></div>
+                  <div class="readout-row"><span class="readout-row__label">Dociąganie Y</span><span class="readout-row__value">padBottom = R2 + 28</span></div>
+                  <div class="readout-row"><span class="readout-row__label">Środek X</span><span class="readout-row__value">44 × 44 · rounded-full · border 2 px</span></div>
+                  <div class="readout-row"><span class="readout-row__label">Pasek ścieżki</span><span class="readout-row__value">rounded-[6px] · border-strong · px-3 py-1.5</span></div>
+                  <div class="readout-row"><span class="readout-row__label">Toast</span><span class="readout-row__value">mono 11 px · bottom-8 · auto-hide 1800 ms</span></div>
+                </div>
+              </section>
+            </div>
+          </div>
+          <p class="spec-note"><b>Kolory kategorii</b> (kolejność 1–6): <code>#67b8cc</code>, <code>#3fb950</code>, <code>#fbbf24</code>, <code>#f87171</code>, <code>#a5b4fc</code>, <code>#b8b8b8</code> — dobrane pod ciemny motyw. Ikony pochodzą z <b>lucide</b>: <code>crosshair</code>, <code>eye</code>, <code>compass</code>, <code>pin</code> (MapPin), <code>pen</code> (PenTool), <code>shapes</code>, <code>layers</code>, <code>radio</code>; w pasku spoczynku <code>Sparkles</code>.</p>
+        </div>
+
+        <div class="spec">
+          <div class="spec-head">
+            <h4><span class="dot"></span>Stany i sterowanie</h4>
+            <code class="src-ref">hover · focus · click · Escape · klik tła</code>
+          </div>
+          <div class="stage stage--plain" style="background:#0c0c0c">
+            <div class="cm-table-wrap">
+              <table class="cm-table cm-table-states">
+                <thead>
+                  <tr>
+                    <th scope="col">Stan</th>
+                    <th scope="col">Wycinki</th>
+                    <th scope="col">Węzły</th>
+                    <th scope="col">Środek X</th>
+                    <th scope="col">Pasek / toast</th>
+                  </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                      <td class="nowrap primary">Spoczynek</td>
+                      <td>W1: 6 wycinków, fill <code>--surface-elevated</code> 94%, stroke <code>--border-subtle</code> 1,25 px, opacity 1. W2 ukryty.</td>
+                      <td>W1: ikony <code>--text-primary</code>, kody <code>--text-muted</code>.</td>
+                      <td>Ring <code>0 0 0 3px --border-ring</code> + <code>--shadow-popover</code>; border <code>--border-strong</code> 2 px.</td>
+                      <td><code>Sparkles</code> + <code>dev.radial.idleHint</code>: „Wybierz kategorię na pierścieniu”.</td>
+                    </tr>
+                    <tr>
+                      <td class="nowrap primary">Aktywna kategoria <span class="tag">hover / focus / click W1</span></td>
+                      <td>Wybrany W1: fill koloru 20%, stroke 2 px, poświata stroke 8 px @ 0,22. Pozostałe W1: opacity 0,56. Pojawia się W2: 4 wycinki, fill 95%.</td>
+                      <td>Wybrany: ikona w kolorze kategorii, kod primary. Pozostałe W1: opacity 0,58. W2: ikony 14 px + kody.</td>
+                      <td>Border i glow <code>0 0 14px 1px</code> w kolorze kategorii.</td>
+                      <td>Kropka koloru + ikona + kod mono 12/600 + „Kategoria x”.</td>
+                    </tr>
+                    <tr>
+                      <td class="nowrap primary">Aktywna opcja <span class="tag">hover / focus W2</span></td>
+                      <td>Wybrany W2: fill koloru 22%, stroke 2 px, poświata stroke 8 px @ 0,24. Reszta bez zmian.</td>
+                      <td>Ikona opcji w kolorze kategorii, kod primary.</td>
+                      <td>Bez zmian (glow kategorii).</td>
+                      <td>Ścieżka rozszerza się o <code>→ kod „Opcja x.y”</code>.</td>
+                    </tr>
+                    <tr>
+                      <td class="nowrap primary">Wybór <span class="tag tag--clear">click W2</span></td>
+                      <td>Jak przy aktywnej opcji.</td>
+                      <td>Jak przy aktywnej opcji.</td>
+                      <td>Bez zmian.</td>
+                      <td>Toast na dole: <code>Wybrano x.y · Opcja x.y</code> (mono 11 px, auto-hide 1800 ms). Menu zostaje otwarte.</td>
+                    </tr>
+                    <tr>
+                      <td class="nowrap primary">Zamknięcie</td>
+                      <td>—</td>
+                      <td>—</td>
+                      <td>X (44×44), <code>Escape</code>, klik tła <code>--canvas-bg</code>/35, ponowny prawy klik na menu.</td>
+                      <td>Host znika (<code>target = null</code>).</td>
+                    </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <p class="spec-note">
+            <b>Zdarzenia węzłów:</b> W1 — <code>onMouseEnter</code> / <code>onFocus</code> / <code>onClick</code> ustawiają aktywną kategorię i resetują opcję
+            (<code>aria-expanded</code>); W2 — <code>onMouseEnter</code> / <code>onFocus</code> ustawiają aktywną opcję, <code>onClick</code> wybiera opcję
+            (<code>handlePickOption</code>) i pokazuje toast. <b>Zamykanie:</b> przycisk X, globalny <code>keydown</code> na <code>Escape</code>,
+            kliknięcie przyciemnionego tła oraz <code>onContextMenu</code> na samym menu (<code>preventDefault</code> + <code>close</code>).
+            <b>Węzły</b> nie mają własnego tła ani ramki (<code>border-0 bg-transparent shadow-none</code>), są przezroczyste nad wycinkami.
+          </p>
+        </div>
+
+        <div class="sub-head">
+          <h3><span class="idx">08.3</span>Kategorie (6) × opcje (4)</h3>
+          <p>Sloty W1 / W2 z <code>RADIAL_CATEGORIES</code>. Etykiety w i18n to na razie placeholdery: <code>Kategoria {code}</code> i <code>Opcja {code}</code> (np. „Kategoria 1”, „Opcja 1.2”).</p>
+        </div>
+
+        <div class="spec">
+          <div class="spec-head">
+            <h4><span class="dot"></span>Tabela kategorii</h4>
+            <code class="src-ref">RADIAL_CATEGORIES · 6 kategorii × 4 opcje</code>
+          </div>
+          <div class="stage stage--plain" style="background:#0c0c0c">
+            <div class="cm-table-wrap">
+              <table class="cm-table cm-table-cats">
+                <thead>
+                  <tr>
+                    <th scope="col">Kod</th>
+                    <th scope="col">Kolor</th>
+                    <th scope="col">Ikona</th>
+                    <th scope="col">Opcje (kod + ikona)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                      <td class="nowrap primary" style="font-weight:600">1</td>
+                      <td class="nowrap"><span class="cm-swatch-cell"><span class="cm-dot" style="background:#67b8cc"></span>#67b8cc</span></td>
+                      <td class="nowrap"><span class="cm-ico-cell" style="color:#67b8cc"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg></span><span class="cm-ico-cell"><code>crosshair</code></span></td>
+                      <td><span class="cm-opt"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg><code>1.1</code>&nbsp;crosshair</span><span style="color:var(--text-subtle)"> · </span><span class="cm-opt"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg><code>1.2</code>&nbsp;eye</span><span style="color:var(--text-subtle)"> · </span><span class="cm-opt"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/><circle cx="12" cy="12" r="10"/></svg><code>1.3</code>&nbsp;compass</span><span style="color:var(--text-subtle)"> · </span><span class="cm-opt"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><code>1.4</code>&nbsp;pin</span></td>
+                    </tr>
+                    <tr>
+                      <td class="nowrap primary" style="font-weight:600">2</td>
+                      <td class="nowrap"><span class="cm-swatch-cell"><span class="cm-dot" style="background:#3fb950"></span>#3fb950</span></td>
+                      <td class="nowrap"><span class="cm-ico-cell" style="color:#3fb950"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.707 21.293a1 1 0 0 1-1.414 0l-1.586-1.586a1 1 0 0 1 0-1.414l5.586-5.586a1 1 0 0 1 1.414 0l1.586 1.586a1 1 0 0 1 0 1.414z"/><path d="m18 13-1.375-6.874a1 1 0 0 0-.746-.776L3.235 2.028a1 1 0 0 0-1.207 1.207L5.35 15.879a1 1 0 0 0 .776.746L13 18"/><path d="m2.3 2.3 7.286 7.286"/><circle cx="11" cy="11" r="2"/></svg></span><span class="cm-ico-cell"><code>pen</code></span></td>
+                      <td><span class="cm-opt"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.707 21.293a1 1 0 0 1-1.414 0l-1.586-1.586a1 1 0 0 1 0-1.414l5.586-5.586a1 1 0 0 1 1.414 0l1.586 1.586a1 1 0 0 1 0 1.414z"/><path d="m18 13-1.375-6.874a1 1 0 0 0-.746-.776L3.235 2.028a1 1 0 0 0-1.207 1.207L5.35 15.879a1 1 0 0 0 .776.746L13 18"/><path d="m2.3 2.3 7.286 7.286"/><circle cx="11" cy="11" r="2"/></svg><code>2.1</code>&nbsp;pen</span><span style="color:var(--text-subtle)"> · </span><span class="cm-opt"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z"/><rect x="3" y="14" width="7" height="7" rx="1"/><circle cx="17.5" cy="17.5" r="3.5"/></svg><code>2.2</code>&nbsp;shapes</span><span style="color:var(--text-subtle)"> · </span><span class="cm-opt"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><code>2.3</code>&nbsp;layers</span><span style="color:var(--text-subtle)"> · </span><span class="cm-opt"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><code>2.4</code>&nbsp;pin</span></td>
+                    </tr>
+                    <tr>
+                      <td class="nowrap primary" style="font-weight:600">3</td>
+                      <td class="nowrap"><span class="cm-swatch-cell"><span class="cm-dot" style="background:#fbbf24"></span>#fbbf24</span></td>
+                      <td class="nowrap"><span class="cm-ico-cell" style="color:#fbbf24"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg></span><span class="cm-ico-cell"><code>pin</code></span></td>
+                      <td><span class="cm-opt"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><code>3.1</code>&nbsp;pin</span><span style="color:var(--text-subtle)"> · </span><span class="cm-opt"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg><code>3.2</code>&nbsp;eye</span><span style="color:var(--text-subtle)"> · </span><span class="cm-opt"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/><circle cx="12" cy="12" r="10"/></svg><code>3.3</code>&nbsp;compass</span><span style="color:var(--text-subtle)"> · </span><span class="cm-opt"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><code>3.4</code>&nbsp;layers</span></td>
+                    </tr>
+                    <tr>
+                      <td class="nowrap primary" style="font-weight:600">4</td>
+                      <td class="nowrap"><span class="cm-swatch-cell"><span class="cm-dot" style="background:#f87171"></span>#f87171</span></td>
+                      <td class="nowrap"><span class="cm-ico-cell" style="color:#f87171"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg></span><span class="cm-ico-cell"><code>eye</code></span></td>
+                      <td><span class="cm-opt"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg><code>4.1</code>&nbsp;eye</span><span style="color:var(--text-subtle)"> · </span><span class="cm-opt"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg><code>4.2</code>&nbsp;crosshair</span><span style="color:var(--text-subtle)"> · </span><span class="cm-opt"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg><code>4.3</code>&nbsp;radio</span><span style="color:var(--text-subtle)"> · </span><span class="cm-opt"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/><circle cx="12" cy="12" r="10"/></svg><code>4.4</code>&nbsp;compass</span></td>
+                    </tr>
+                    <tr>
+                      <td class="nowrap primary" style="font-weight:600">5</td>
+                      <td class="nowrap"><span class="cm-swatch-cell"><span class="cm-dot" style="background:#a5b4fc"></span>#a5b4fc</span></td>
+                      <td class="nowrap"><span class="cm-ico-cell" style="color:#a5b4fc"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg></span><span class="cm-ico-cell"><code>layers</code></span></td>
+                      <td><span class="cm-opt"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><code>5.1</code>&nbsp;layers</span><span style="color:var(--text-subtle)"> · </span><span class="cm-opt"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z"/><rect x="3" y="14" width="7" height="7" rx="1"/><circle cx="17.5" cy="17.5" r="3.5"/></svg><code>5.2</code>&nbsp;shapes</span><span style="color:var(--text-subtle)"> · </span><span class="cm-opt"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.707 21.293a1 1 0 0 1-1.414 0l-1.586-1.586a1 1 0 0 1 0-1.414l5.586-5.586a1 1 0 0 1 1.414 0l1.586 1.586a1 1 0 0 1 0 1.414z"/><path d="m18 13-1.375-6.874a1 1 0 0 0-.746-.776L3.235 2.028a1 1 0 0 0-1.207 1.207L5.35 15.879a1 1 0 0 0 .776.746L13 18"/><path d="m2.3 2.3 7.286 7.286"/><circle cx="11" cy="11" r="2"/></svg><code>5.3</code>&nbsp;pen</span><span style="color:var(--text-subtle)"> · </span><span class="cm-opt"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><code>5.4</code>&nbsp;pin</span></td>
+                    </tr>
+                    <tr>
+                      <td class="nowrap primary" style="font-weight:600">6</td>
+                      <td class="nowrap"><span class="cm-swatch-cell"><span class="cm-dot" style="background:#b8b8b8"></span>#b8b8b8</span></td>
+                      <td class="nowrap"><span class="cm-ico-cell" style="color:#b8b8b8"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg></span><span class="cm-ico-cell"><code>radio</code></span></td>
+                      <td><span class="cm-opt"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg><code>6.1</code>&nbsp;radio</span><span style="color:var(--text-subtle)"> · </span><span class="cm-opt"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/><circle cx="12" cy="12" r="10"/></svg><code>6.2</code>&nbsp;compass</span><span style="color:var(--text-subtle)"> · </span><span class="cm-opt"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg><code>6.3</code>&nbsp;crosshair</span><span style="color:var(--text-subtle)"> · </span><span class="cm-opt"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg><code>6.4</code>&nbsp;eye</span></td>
+                    </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <p class="spec-note"><b>Struktura danych:</b> kategoria ma <code>id</code> (<code>cat-1</code>…<code>cat-6</code>), <code>code</code> („1”…„6”), <code>color</code>, <code>icon</code> oraz <code>options</code> generowane przez <code>makeOptions(prefix, icons)</code> — <code>id</code> i <code>code</code> opcji to <code>x.y</code>. Docelowo placeholdery „Kategoria x” / „Opcja x.y” zostaną zastąpione prawdziwymi akcjami mapy.</p>
+        </div>
+
+        <div class="sub-head">
+          <h3><span class="idx">08.4</span>Kod i kontrakt</h3>
+          <p>Stałe stylu po lewej stronie kodu oraz sposób otwierania z <code>lib/contracts/contextMenu.ts</code>.</p>
+        </div>
+
+        <div class="spec">
+          <div class="spec-head">
+            <h4><span class="dot"></span>Stałe stylu (1:1 z kodem)</h4>
+            <code class="src-ref">RadialContextMenu.tsx</code>
+          </div>
+          <div class="code-wrap">
+            <button type="button" class="copy-btn" data-copy="cm-code-style">Kopiuj</button>
+            <pre><code id="cm-code-style"><span class="cm">// src/components/RadialContextMenu.tsx — stałe stylu</span>
+const RING1 = { compact: 64, normal: 78 };   <span class="cm">// promień W1 (kategorie)</span>
+const RING2 = { compact: 118, normal: 142 }; <span class="cm">// promień W2 (opcje)</span>
+<span class="cm">// compact = wysokość &lt; 460 px || szerokość &lt; 520 px</span>
+
+const SECTOR_HALF = 21;                       <span class="cm">// grubość wycinka: ±21 px</span>
+const RING1_HALF = (Math.PI * 2 / 6) * 0.44;  <span class="cm">// 0.4608 rad ≈ ±26.4° (6 kategorii)</span>
+const FAN_SPREAD = Math.min(Math.PI * 0.72, Math.max(0.7, 4 * 0.36)); <span class="cm">// 1.44 rad</span>
+const RING2_HALF = Math.min(0.24, (FAN_SPREAD / 3) * 0.43);           <span class="cm">// 0.2064 rad</span>
+
+const CATEGORY_COLORS = [<span class="cs">'#67b8cc'</span>, <span class="cs">'#3fb950'</span>, <span class="cs">'#fbbf24'</span>, <span class="cs">'#f87171'</span>, <span class="cs">'#a5b4fc'</span>, <span class="cs">'#b8b8b8'</span>];
+
+<span class="cm">// wycinek (W1 / W2):</span>
+<span class="cm">//   tło:        var(--surface-elevated) · fill-opacity 0.94 / 0.95</span>
+<span class="cm">//   nieaktywny: stroke var(--border-subtle) 1.25 px · fill none</span>
+<span class="cm">//   aktywny:    fill kolor 0.20 / 0.22 · stroke kolor 2 px</span>
+<span class="cm">//   poświata:   stroke kolor 8 px · stroke-opacity 0.22 / 0.24 · linejoin round</span>
+<span class="cm">//   przygaszenie nieaktywnych kategorii: wycinki 0.56 · węzły 0.58</span>
+
+<span class="cm">// nakładka: bg-[var(--canvas-bg)]/35 · absolute inset-0 z-[35] · select-none touch-none</span>
+<span class="cm">// środek X: 44×44 px rounded-full border-2 border-[var(--border-strong)]</span>
+<span class="cm">//           spoczynek: 0 0 0 3px var(--border-ring), var(--shadow-popover)</span>
+<span class="cm">//           kategoria: 0 0 14px 1px &lt;kolor&gt; + border &lt;kolor&gt;</span>
+<span class="cm">// pasek:    rounded-[6px] border border-[var(--border-strong)]</span>
+<span class="cm">//           bg-[var(--surface-elevated)] shadow-[var(--shadow-popover)] px-3 py-1.5 text-xs</span>
+<span class="cm">// toast:    rounded-[6px] border border-[var(--border-strong)]</span>
+<span class="cm">//           bg-[var(--surface-elevated)]/95 px-3 py-2 font-mono text-[11px]</span>
+<span class="cm">//           shadow-[var(--shadow-popover)] backdrop-blur-md · auto-hide 1800 ms</span></code></pre>
+          </div>
+        </div>
+
+        <div class="spec">
+          <div class="spec-head">
+            <h4><span class="dot"></span>Kontrakt i wyzwalacze</h4>
+            <code class="src-ref">lib/contracts/contextMenu.ts · MapStage.tsx · DevSettingsCategory.tsx</code>
+          </div>
+          <div class="code-wrap">
+            <button type="button" class="copy-btn" data-copy="cm-code-contract">Kopiuj</button>
+            <pre><code id="cm-code-contract"><span class="cm">// src/lib/contracts/contextMenu.ts — wspólny, ulotny stan (Zustand)</span>
+export interface ContextMenuTarget {
+  x: number; y: number;       <span class="cm">// pozycja ekranowa kliknięcia (px)</span>
+  lat?: number; lon?: number; <span class="cm">// opcjonalne współrzędne z mapy</span>
+  forceIndices?: boolean;     <span class="cm">// wymuś indeksy W1/W2 (podgląd dev)</span>
+}
+export function openContextMenu(target: ContextMenuTarget): void;
+
+<span class="cm">// MapStage.tsx — prawy przycisk myszy na mapie (zdarzenie MapLibre)</span>
+const handleContextMenu = (e: maplibregl.MapMouseEvent) =&gt; {
+  e.preventDefault();
+  openContextMenu({
+    x: e.point.x,
+    y: e.point.y,
+    lat: e.lngLat.lat,
+    lon: e.lngLat.lng,
+  });
+};
+map.on(<span class="cs">'contextmenu'</span>, handleContextMenu);
+
+<span class="cm">// Ustawienia → Deweloperskie — podgląd w środku canvasu z indeksami</span>
+openContextMenu({
+  x: Math.round(size.width / 2),
+  y: Math.round(size.height / 2),
+  forceIndices: true,
+});
+
+<span class="cm">// Host w App.tsx: &lt;RadialContextMenuHost /&gt; czyta useContextMenuStore</span>
+<span class="cm">// Zamknięcie: useContextMenuStore.getState().close()</span>
+<span class="cm">// (X, Escape, klik tła, ponowny contextmenu na menu)</span></code></pre>
+          </div>
+          <p class="spec-note">
+            <b>Wyzwalacze:</b> (1) <b>prawy przycisk myszy</b> — zdarzenie <code>contextmenu</code> MapLibre na mapie lub obiekcie mapowym
+            (obiekty są w canvasie); menu otwiera się w punkcie kliknięcia i jest dociągane do krawędzi obszaru mapy.
+            (2) <b>Długie przytrzymanie palca (mobile)</b> — <b>planowane, jeszcze niezaimplementowane</b>: obecny kod podpina tylko
+            <code>contextmenu</code>, gest long-press nie jest podpięty. (3) <b>Podgląd deweloperski</b> — Ustawienia → Deweloperskie,
+            <code>openContextMenu({ x, y, forceIndices: true })</code> w środku canvasu; przełącznik <code>showMenuSlots</code>
+            (<code>useDevPrefsStore</code>) wymusza indeksy W1/W2 na stałe.
+          </p>
+          <p class="spec-note">
+            <b>Sterowanie i a11y:</b> <code>role="menu"</code> z <code>aria-label</code> „Menu kontekstowe” (<code>dev.radial.ariaLabel</code>),
+            węzły <code>role="menuitem"</code> z <code>aria-label</code> „kod · etykieta”, W1 ma <code>aria-expanded</code>.
+            Atrybuty: <code>data-radial-context-menu</code> na hoście, <code>data-radial-slot="W1·x"</code> / <code>"W2·x.y"</code> na węzłach.
+            <b>Teksty i18n:</b> <code>dev.radial.idleHint</code> „Wybierz kategorię na pierścieniu”, <code>dev.radial.category</code> „Kategoria”,
+            <code>dev.radial.option</code> „Opcja”, <code>dev.radial.picked</code> „Wybrano {picked}”.
+          </p>
+        </div>
+
+        <div class="sub-head">
+          <h3><span class="idx">08.5</span>Miejsce na nowy styl (wariant alternatywny)</h3>
+          <p>Rezerwacja pod przyszły, alternatywny wygląd menu — np. lista kontekstowa otwierana długim przytrzymaniem na dotyku. Na razie bez implementacji.</p>
+        </div>
+
+        <div class="spec">
+          <div class="spec-head">
+            <h4><span class="dot" style="background:var(--status-warning)"></span>Wariant alternatywny — placeholder</h4>
+            <code class="src-ref">planowane · poza zakresem tego lookbooka</code>
+          </div>
+          <div class="stage stage--plain" style="background:#0c0c0c">
+            <div class="cm-placeholder" id="cm-alt-placeholder">
+              <span class="cm-placeholder__icon" aria-hidden="true"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z"/><rect x="3" y="14" width="7" height="7" rx="1"/><circle cx="17.5" cy="17.5" r="3.5"/></svg></span>
+              <h4>Miejsce na nowy styl menu kontekstowego</h4>
+              <p>Przyszły wariant (np. <b>pionowa lista / arkusz kontekstowy</b> otwierany długim przytrzymaniem na mapie) powstanie jako <b>osobny komponent</b> i będzie konsumował ten sam kontrakt <code>src/lib/contracts/contextMenu.ts</code> (<code>useContextMenuStore</code>, <code>openContextMenu</code>) — bez zmian w miejscu otwierania menu.</p>
+              <p>Wybór wariantu: <b>przełącznik stylu</b> (np. w Ustawieniach → Deweloperskie lub Wyglądzie) wskaże, który komponent renderuje host. Ten lookbook zaktualizujemy wtedy o nową podsekcję z pełnym demo nowego stylu.</p>
+              <div class="cm-placeholder__tags">
+                <span class="tag tag--warn">planowane</span>
+                <span class="tag">ten sam kontrakt</span>
+                <span class="tag">przełącznik wariantu</span>
+                <span class="tag tag--blocked">niezaimplementowane</span>
+              </div>
+            </div>
+          </div>
+          <p class="spec-note"><b>Status:</b> obecnie w kodzie istnieje wyłącznie styl pierścieniowy (<code>RadialContextMenu</code>). Długie przytrzymanie na mapie również nie jest jeszcze podpięte — to część planowanego wariantu mobilnego. Nowy styl nie jest tu implementowany; to świadomie zostawione, opisane miejsce w lookbooku.</p>
+        </div>
       </section>
 
     </div>

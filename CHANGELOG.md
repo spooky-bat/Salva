@@ -1,9 +1,19 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.55.0
+Aktualna wersja: 0.55.1
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.55.1] — 2026-12-20 (gałąź `refactor/minimalist-flat-ui`)
+
+### Dodano
+- **Lookbook (`docs/lookbook.html`) — nowa sekcja 08 „Menu kontekstowe”** (istniejące sekcje 01–07 bez zmian; wpis w nawigacji desktop i mobile):
+  - **08.1 Obecny styl — menu pierścieniowe (6 × 4 wycinki)**: dwa statyczne demo w inline SVG — spoczynek (6 kategorii W1, środkowy X, pasek podpowiedzi) oraz wybrana kategoria z 4 opcjami W2 wachlarzem, aktywną opcją, paskiem ścieżki, toastem i indeksami deweloperskimi `W1·x` / `W2·x.y`,
+  - **08.2 Geometria, kolory i stany**: promienie pierścieni (64/78, 118/142), grubość wycinków ±21 px, fill 20/22%, stroke 2 px, poświata 8 px, przygaszenie, dociąganie do krawędzi, tabela stanów i sterowania,
+  - **08.3 Kategorie (6) × opcje (4)**: tabela kodów, kolorów, ikon i przykładowych opcji,
+  - **08.4 Kod i kontrakt**: stałe stylu + `openContextMenu` z `MapStage.tsx` (prawy klik działa; długie przytrzymanie palca — planowane, niezaimplementowane; podgląd deweloperski),
+  - **08.5 Miejsce na nowy styl**: placeholder na przyszły, alternatywny wariant menu jako osobny komponent na tym samym kontrakcie `lib/contracts/contextMenu.ts` z przełącznikiem wariantu.
 
 ## [0.55.0] — 2026-12-20 (gałąź `refactor/minimalist-flat-ui`)
 
