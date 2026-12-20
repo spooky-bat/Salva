@@ -1,9 +1,24 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.54.0
+Aktualna wersja: 0.55.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.55.0] — 2026-12-20 (gałąź `refactor/minimalist-flat-ui`)
+
+### Zmieniono
+- **Minimalistyczne, płaskie szuflady (bez zbędnych kart)**:
+  - **Menu Ostrzału** (`BallisticMenuPanel.tsx`): kategorie środków ogniowych i historia salw bez `SectionCard` — parametry profilu to płaska lista `ReadoutRow` na tle panelu, historia salw ma płaski nagłówek, a każda salwa pozostaje osobną, zaokrągloną kartą (`rounded-[6px] border border-subtle bg-surface-elevated px-2.5 py-2 font-mono text-[11px]`), bez zewnętrznej karty. „Ostatni ostrzał” w menu również bez karty.
+  - **Rejestr trafień** (`HitsPanel.tsx`): usunięta zewnętrzna karta `SectionCard` — komunikat pustej listy (`Notice`) i tabela leżą bezpośrednio na tle szuflady; nagłówek z liczbą wpisów jako płaski tekst, tabela 11 px / nagłówki 10 px.
+  - **Typografia**: `ReadoutRow` — wartość mono 12 px (było 11 px), `Notice` — 12 px (było 11 px) — czytelność zamiast obramowań.
+- **`SectionCard` pozostaje w `src/components/ui.tsx`** jako wydzielony, opcjonalny komponent karty z zaokrąglonymi rogami — do użycia punktowego (np. pojedyncze obiekty na liście), nie jako domyślny wrapper treści kategorii.
+- **Lookbook (`docs/lookbook.html`)**: sekcja 03 przebudowana na **„Dane i karta”**:
+  - 03.1 Płaskie listy odczytu (domyślne, bez kart),
+  - 03.2 **SectionCard — wydzielona karta (komponent opcjonalny)** z definicją, przykładem i kodem,
+  - 03.3 Rejestr trafień — tabela bez karty,
+  - 03.4 Historia salw — każda salwa jako osobna, zaokrąglona karta (bez zewnętrznej karty).
+- README: opis płaskich szuflad i wydzielonego `SectionCard`.
 
 ## [0.54.0] — 2026-12-20 (gałąź `feature/ballistic-side-menu`)
 

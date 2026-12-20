@@ -1,7 +1,7 @@
 import { useI18n } from '@/lib/i18n';
 import { useUplinkStore } from '@/lib/contracts/uplink';
 import { formatDateTime } from '@/lib/geo/geometry';
-import { Notice, SectionCard } from '@/components/ui';
+import { Notice } from '@/components/ui';
 
 /**
  * Szufelka „Rejestr trafień” — tabela trafień przyjętych przez serwer
@@ -16,15 +16,17 @@ export function HitsPanel() {
   );
 
   return (
-    <div className="space-y-3">
-      <SectionCard title={`${t('hits.title')} (${hitRegistry.length})`}>
-        {hitRegistry.length === 0 ? (
-          <Notice>{t('hits.empty')}</Notice>
-        ) : (
-          <div className="-mx-1 overflow-x-auto">
-            <table className="w-full border-collapse font-mono text-[10px] tabular-nums">
-              <thead>
-                <tr className="text-left text-[9px] uppercase tracking-[0.05em] text-[var(--text-muted)]">
+    <div data-hits-panel>
+      {hitRegistry.length === 0 ? (
+        <Notice>{t('hits.empty')}</Notice>
+      ) : (
+        <div className="overflow-x-auto">
+          <p className="pb-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-[var(--text-muted)]">
+            {t('hits.title')} ({hitRegistry.length})
+          </p>
+          <table className="w-full border-collapse font-mono text-[11px] tabular-nums">
+            <thead>
+              <tr className="text-left text-[10px] uppercase tracking-[0.05em] text-[var(--text-muted)]">
                   <th className="whitespace-nowrap px-1.5 py-1.5 font-medium">
                     {t('hits.colTime')}
                   </th>
@@ -80,9 +82,8 @@ export function HitsPanel() {
                 ))}
               </tbody>
             </table>
-          </div>
-        )}
-      </SectionCard>
+        </div>
+      )}
     </div>
   );
 }

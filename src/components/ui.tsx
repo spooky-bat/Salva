@@ -78,7 +78,7 @@ export function ReadoutRow({
       <span className="shrink-0 text-[var(--text-muted)]">{label}</span>
       <span
         className={cn(
-          'text-right font-mono text-[11px] tabular-nums text-[var(--text-primary)]',
+          'text-right font-mono text-[12px] tabular-nums text-[var(--text-primary)]',
           valueClassName
         )}
       >
@@ -98,7 +98,7 @@ export function Notice({
   return (
     <p
       className={cn(
-        'text-[11px] leading-relaxed',
+        'text-[12px] leading-relaxed',
         tone === 'muted' && 'text-[var(--text-muted)]',
         tone === 'ok' && 'text-[var(--status-clear)]',
         tone === 'warn' && 'text-[var(--status-warning)]',

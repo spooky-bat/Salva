@@ -641,10 +641,16 @@ code, pre { font-family: var(--font-mono); }
   text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted);
 }
 .section-card__body { display: flex; flex-direction: column; gap: 10px; }
+.flat-group { min-width: 0; }
+.flat-group__title {
+  margin: 0 0 8px; font-family: var(--font-mono); font-size: 10px; line-height: 15px; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted);
+}
+.flat-group__body { display: flex; flex-direction: column; gap: 10px; }
 .readout-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 12px; }
 .readout-row__label { flex-shrink: 0; color: var(--text-muted); }
 .readout-row__value {
-  text-align: right; font-family: var(--font-mono); font-size: 11px; line-height: 1.5;
+  text-align: right; font-family: var(--font-mono); font-size: 12px; line-height: 1.5;
   font-variant-numeric: tabular-nums; color: var(--text-primary);
 }
 .v-cyan { color: var(--accent-cyan) !important; }
@@ -652,7 +658,7 @@ code, pre { font-family: var(--font-mono); }
 .v-clear { color: var(--status-clear) !important; }
 .v-warn { color: var(--status-warning) !important; }
 .v-muted { color: var(--text-muted) !important; }
-.notice { margin: 0; font-size: 11px; line-height: 1.625; color: var(--text-muted); }
+.notice { margin: 0; font-size: 12px; line-height: 1.625; color: var(--text-muted); }
 .notice--ok { color: var(--status-clear); }
 .notice--warn { color: var(--status-warning); }
 .notice--error { color: var(--status-blocked); }
@@ -663,11 +669,11 @@ code, pre { font-family: var(--font-mono); }
 
 .hits-wrap { margin: 0 -4px; overflow-x: auto; }
 .hits-table {
-  width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 10px; line-height: 1.5;
+  width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 11px; line-height: 1.5;
   font-variant-numeric: tabular-nums;
 }
 .hits-table th {
-  white-space: nowrap; padding: 6px; text-align: left; font-size: 9px; font-weight: 500;
+  white-space: nowrap; padding: 6px; text-align: left; font-size: 10px; font-weight: 500;
   text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted);
 }
 .hits-table td { white-space: nowrap; padding: 6px; vertical-align: top; color: var(--text-secondary); }
@@ -679,8 +685,8 @@ code, pre { font-family: var(--font-mono); }
 .salvo-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .salvo-list li {
   display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
-  padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border-subtle); background: var(--surface-primary);
-  font-family: var(--font-mono); font-size: 10px; line-height: 1.5;
+  padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border-subtle); background: var(--surface-elevated);
+  font-family: var(--font-mono); font-size: 11px; line-height: 1.5;
 }
 .salvo-list .mgrs { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-secondary); }
 .salvo-list .meta { flex-shrink: 0; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--text-muted); }
@@ -1096,14 +1102,14 @@ code, pre { font-family: var(--font-mono); }
   <aside class="toc" aria-label="Spis treści lookbooka">
     <a class="brand" href="#top">
       <span class="brand-mark" aria-hidden="true">S</span>
-      <span><b>Salva</b><small>Lookbook · v0.54.0</small></span>
+      <span><b>Salva</b><small>Lookbook · v0.55.0</small></span>
     </a>
     <div>
       <div class="toc-label">Spis treści</div>
       <nav class="toc-nav" aria-label="Sekcje lookbooka">
         <a class="toc-link" href="#tokeny"><span class="n">01</span>Tokeny</a>
         <a class="toc-link" href="#przyciski"><span class="n">02</span>Przyciski</a>
-        <a class="toc-link" href="#karty"><span class="n">03</span>Karty i dane</a>
+        <a class="toc-link" href="#karty"><span class="n">03</span>Dane i karta</a>
         <a class="toc-link" href="#formularze"><span class="n">04</span>Formularze</a>
         <a class="toc-link" href="#mapa"><span class="n">05</span>Mapowe elementy</a>
         <a class="toc-link" href="#ikony"><span class="n">06</span>Ikony i stany</a>
@@ -1125,12 +1131,12 @@ code, pre { font-family: var(--font-mono); }
         <span class="brand-mark" aria-hidden="true">S</span>
         <span><b>Salva Lookbook</b></span>
       </a>
-      <span class="topbar-ver">v0.54.0 · dark only</span>
+      <span class="topbar-ver">v0.55.0 · dark only</span>
     </div>
     <nav class="topbar-nav" aria-label="Sekcje lookbooka (mobile)">
       <a href="#tokeny">01 Tokeny</a>
       <a href="#przyciski">02 Przyciski</a>
-      <a href="#karty">03 Karty i dane</a>
+      <a href="#karty">03 Dane i karta</a>
       <a href="#formularze">04 Formularze</a>
       <a href="#mapa">05 Mapa</a>
       <a href="#ikony">06 Ikony</a>
@@ -1164,7 +1170,7 @@ code, pre { font-family: var(--font-mono); }
           </div>
           <aside class="spec-sheet" aria-label="Metryka stylu">
             <p class="spec-sheet__title">Metryka stylu</p>
-            <div class="spec-sheet__row"><span class="k">Wersja</span><span class="v">v0.54.0</span></div>
+            <div class="spec-sheet__row"><span class="k">Wersja</span><span class="v">v0.55.0</span></div>
             <div class="spec-sheet__row"><span class="k">Motyw</span><span class="v">Ciemny <small>· tylko</small></span></div>
             <div class="spec-sheet__row"><span class="k">Canvas</span><span class="v">#0a0a0a</span></div>
             <div class="spec-sheet__row"><span class="k">Akcent</span><span class="v">#ededed <small>· cyan #67b8cc</small></span></div>
@@ -1772,36 +1778,37 @@ hover:bg-[var(--surface-hover)] <span class="cm">// X: h-4 w-4 text-[var(--statu
         </div>
       </section>
 
-      <!-- ============================== 03 KARTY I DANE ============================== -->
+            <!-- ============================== 03 KARTY I DANE ============================== -->
       <section class="lb-section" id="karty" aria-labelledby="h-karty">
         <header class="sec-head">
           <span class="sec-num" aria-hidden="true">03</span>
           <div>
             <p class="sec-kicker">Treść</p>
-            <h2 id="h-karty">Karty i dane</h2>
+            <h2 id="h-karty">Dane i karta</h2>
             <p class="sec-desc">
-              <code>SectionCard</code> to jedyny kontener treści w szufladach: <code>rounded-[8px] border-subtle bg-surface-elevated p-3</code>,
-              nagłówek mono 10 px uppercase. Wewnątrz <code>ReadoutRow</code> (etykieta muted + wartość mono 11 px <code>tabular-nums</code>),
-              <code>Notice</code> i tabele. Liczby zawsze w monospace.
+              W szufladach treść leży <b>bezpośrednio na tle panelu</b> (<code>--surface-primary</code>) — płaskie listy
+              <code>ReadoutRow</code>, <code>Notice</code> i tabele, jak w Ustawieniach. Karta z zaokrąglonymi rogami
+              (<code>SectionCard</code>) jest <b>wydzielonym, opcjonalnym komponentem</b>: używamy jej tylko tam, gdzie element
+              ma być osobnym obiektem (np. pojedyncza salwa na liście historii salw). Liczby zawsze w monospace.
             </p>
           </div>
         </header>
 
         <div class="sub-head">
-          <h3><span class="idx">03.1</span>SectionCard, ReadoutRow i Notice</h3>
-          <p>Karty układamy w kolumnie z odstępem <code>space-y-3</code> (12 px); wewnątrz karty elementy z <code>space-y-2.5</code> (10 px).</p>
+          <h3><span class="idx">03.1</span>Płaskie listy odczytu (domyślne)</h3>
+          <p>Bez karty, bez ramki i bez cienia: nagłówek grupy (mono 10 px uppercase muted) + wiersze <code>ReadoutRow</code> (etykieta 12 px muted, wartość mono 12 px <code>tabular-nums</code>). Grupy rozdzielamy odstępem <code>space-y-4</code>.</p>
         </div>
 
         <div class="spec">
           <div class="spec-head">
-            <h4><span class="dot"></span>Karty odczytu</h4>
-            <code class="src-ref">src/components/ui.tsx → SectionCard · ReadoutRow · Notice</code>
+            <h4><span class="dot"></span>Grupy odczytu na tle panelu</h4>
+            <code class="src-ref">src/components/ui.tsx → ReadoutRow · Notice</code>
           </div>
-          <div class="stage stage--plain" style="background:#0c0c0c">
+          <div class="stage stage--plain" style="background:var(--surface-primary)">
             <div class="cards-grid">
-              <section class="section-card">
-                <div class="section-card__head"><h3 class="section-card__title">Obszar celu</h3></div>
-                <div class="section-card__body">
+              <div class="flat-group">
+                <h3 class="flat-group__title">Obszar celu</h3>
+                <div class="flat-group__body">
                   <div class="readout-row"><span class="readout-row__label">Środek celu</span><span class="readout-row__value v-clear">34U EC 01354 98018</span></div>
                   <div class="readout-row"><span class="readout-row__label">WGS84</span><span class="readout-row__value v-cyan">52.22977, 21.01178</span></div>
                   <div class="readout-row"><span class="readout-row__label">Odległość do celu</span><span class="readout-row__value">4,82 km</span></div>
@@ -1809,11 +1816,11 @@ hover:bg-[var(--surface-hover)] <span class="cm">// X: h-4 w-4 text-[var(--statu
                   <p class="notice notice--ok">Przesuń mapę, aby ustawić środek celu w celowniku</p>
                   <p class="notice" style="padding-top:10px;border-top:1px solid var(--border-subtle)">Rozrzut rośnie z odległością — dla wybranego środka ogniowego wynosi 2% zasięgu.</p>
                 </div>
-              </section>
+              </div>
 
-              <section class="section-card">
-                <div class="section-card__head"><h3 class="section-card__title">Ostatni ostrzał</h3></div>
-                <div class="section-card__body" style="gap:6px">
+              <div class="flat-group">
+                <h3 class="flat-group__title">Ostatni ostrzał</h3>
+                <div class="flat-group__body" style="gap:6px">
                   <div class="readout-row"><span class="readout-row__label">Odległość</span><span class="readout-row__value">4,82 km</span></div>
                   <div class="readout-row"><span class="readout-row__label">Azymut</span><span class="readout-row__value v-cyan">247°</span></div>
                   <div class="readout-row"><span class="readout-row__label">Przewyższenie</span><span class="readout-row__value">+12 m</span></div>
@@ -1825,7 +1832,7 @@ hover:bg-[var(--surface-hover)] <span class="cm">// X: h-4 w-4 text-[var(--statu
                   <div class="readout-row"><span class="readout-row__label">Potwierdzenia odbioru</span><span class="readout-row__value v-clear">3</span></div>
                   <div class="readout-row"><span class="readout-row__label">Aktualizacja</span><span class="readout-row__value v-muted">09:14:22</span></div>
                 </div>
-              </section>
+              </div>
             </div>
           </div>
           <p class="spec-note">
@@ -1835,10 +1842,11 @@ hover:bg-[var(--surface-hover)] <span class="cm">// X: h-4 w-4 text-[var(--statu
           </p>
           <div class="code-wrap">
             <button type="button" class="copy-btn" data-copy="code-card">Kopiuj</button>
-            <pre><code id="code-card"><span class="cm">// SectionCard: rounded-[8px] border border-[var(--border-subtle)]</span>
-<span class="cm">//              bg-[var(--surface-elevated)] p-3 · tytuł: font-mono text-[10px]</span>
-<span class="cm">//              font-medium uppercase tracking-[0.08em] text-[var(--text-muted)]</span>
-&lt;SectionCard title={t(<span class="cs">'ballistic.targetSection'</span>)}&gt;
+            <pre><code id="code-card"><span class="cm">// Płaska grupa odczytu — bez SectionCard, bez ramki</span>
+&lt;section&gt;
+  &lt;h3 className=<span class="cs">"mb-2 font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-[var(--text-muted)]"</span>&gt;
+    {t(<span class="cs">'ballistic.targetSection'</span>)}
+  &lt;/h3&gt;
   &lt;ReadoutRow label={t(<span class="cs">'ballistic.targetCenter'</span>)}
     value={formatMgrs(target.lat, target.lon, 1)}
     valueClassName=<span class="cs">"text-[var(--status-clear)]"</span> /&gt;
@@ -1846,7 +1854,7 @@ hover:bg-[var(--surface-hover)] <span class="cm">// X: h-4 w-4 text-[var(--statu
     value={formatWgs84(target.lat, target.lon, 5)}
     valueClassName=<span class="cs">"text-[var(--accent-cyan)]"</span> /&gt;
   &lt;Notice tone=<span class="cs">"warn"</span>&gt;{t(<span class="cs">'ballistic.shooterNone'</span>)}&lt;/Notice&gt;
-&lt;/SectionCard&gt;</code></pre>
+&lt;/section&gt;</code></pre>
           </div>
         </div>
 
@@ -1855,7 +1863,7 @@ hover:bg-[var(--surface-hover)] <span class="cm">// X: h-4 w-4 text-[var(--statu
             <h4><span class="dot"></span>Notice — cztery tony</h4>
             <code class="src-ref">tone: muted | ok | warn | error</code>
           </div>
-          <div class="stage stage--plain" style="background:#0c0c0c">
+          <div class="stage stage--plain" style="background:var(--surface-primary)">
             <div class="notice-list">
               <div class="notice-item"><span class="state-tag" style="text-align:left">muted · --text-muted</span><p class="notice">Brak celu - wskaż obszar na mapie.</p></div>
               <div class="notice-item"><span class="state-tag state-tag--accent" style="text-align:left">ok · --status-clear</span><p class="notice notice--ok">Przesuń mapę, aby ustawić środek celu w celowniku</p></div>
@@ -1863,12 +1871,46 @@ hover:bg-[var(--surface-hover)] <span class="cm">// X: h-4 w-4 text-[var(--statu
               <div class="notice-item"><span class="state-tag" style="text-align:left;color:var(--status-blocked)">error · --status-blocked</span><p class="notice notice--error">Nie udało się wysłać trafienia - wpis czeka w dzienniku wysyłek.</p></div>
             </div>
           </div>
-          <p class="spec-note"><code>Notice</code> to zwykły akapit: <code>text-[11px] leading-relaxed</code> (1.625), bez tła i ramki. Ton domyślny: <code>muted</code>.</p>
+          <p class="spec-note"><code>Notice</code> to zwykły akapit: <code>text-[12px] leading-relaxed</code> (1.625), bez tła i ramki. Ton domyślny: <code>muted</code>.</p>
         </div>
 
         <div class="sub-head">
-          <h3><span class="idx">03.2</span>Rejestr trafień — tabela</h3>
-          <p>Nagłówki mono 9 px uppercase tracking 0.05em w <code>--text-muted</code>, wiersze mono 10 px <code>tabular-nums</code>, separator <code>--border-subtle</code>, poziomy scroll w karcie.</p>
+          <h3><span class="idx">03.2</span>SectionCard — wydzielona karta (komponent opcjonalny)</h3>
+          <p>Jedyny komponent <b>karty z zaokrąglonymi rogami</b>: <code>rounded-[8px] border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-3</code>, nagłówek mono 10 px uppercase muted. Definicja zostaje w <code>src/components/ui.tsx</code> i używamy jej punktowo — gdy treść ma być osobnym obiektem (np. pojedyncza salwa w historii salw), a nie domyślnym wrapperem kategorii w szufladzie.</p>
+        </div>
+
+        <div class="spec">
+          <div class="spec-head">
+            <h4><span class="dot"></span>SectionCard — karta z zaokrągleniem 8 px</h4>
+            <code class="src-ref">src/components/ui.tsx → SectionCard</code>
+          </div>
+          <div class="stage stage--plain" style="background:var(--surface-primary)">
+            <div class="cards-grid">
+              <section class="section-card">
+                <div class="section-card__head"><h3 class="section-card__title">Obszar celu</h3></div>
+                <div class="section-card__body">
+                  <div class="readout-row"><span class="readout-row__label">Środek celu</span><span class="readout-row__value v-clear">34U EC 01354 98018</span></div>
+                  <div class="readout-row"><span class="readout-row__label">WGS84</span><span class="readout-row__value v-cyan">52.22977, 21.01178</span></div>
+                  <div class="readout-row"><span class="readout-row__label">Odległość do celu</span><span class="readout-row__value">4,82 km</span></div>
+                </div>
+              </section>
+            </div>
+          </div>
+          <p class="spec-note"><b>Zastosowanie:</b> pojedyncze obiekty na liście (karta salwy), wyodrębniony moduł treści, gdy płaska lista nie wystarcza. <b>Nie stosujemy</b> jako domyślnego wrappera kategorii w szufladach (Ustawienia, Ostrzał, Rejestr trafień są płaskie).</p>
+          <div class="code-wrap">
+            <button type="button" class="copy-btn" data-copy="code-section-card">Kopiuj</button>
+            <pre><code id="code-section-card"><span class="cm">// SectionCard: rounded-[8px] border border-[var(--border-subtle)]</span>
+<span class="cm">//              bg-[var(--surface-elevated)] p-3 · tytuł: font-mono text-[10px]</span>
+<span class="cm">//              font-medium uppercase tracking-[0.08em] text-[var(--text-muted)]</span>
+&lt;SectionCard title={t(<span class="cs">'ballistic.targetSection'</span>)}&gt;
+  &lt;ReadoutRow label={t(<span class="cs">'ballistic.targetCenter'</span>)} value={mgrs} /&gt;
+&lt;/SectionCard&gt;</code></pre>
+          </div>
+        </div>
+
+        <div class="sub-head">
+          <h3><span class="idx">03.3</span>Rejestr trafień — tabela bez karty</h3>
+          <p>Tabela leży bezpośrednio na tle szuflady (<code>--surface-primary</code>), tylko z poziomym scrollem. Nagłówek listy mono 10 px uppercase muted z liczbą wpisów; nagłówki kolumn mono 10 px uppercase, wiersze mono 11 px <code>tabular-nums</code>, separator <code>--border-subtle</code>.</p>
         </div>
 
         <div class="spec">
@@ -1876,75 +1918,73 @@ hover:bg-[var(--surface-hover)] <span class="cm">// X: h-4 w-4 text-[var(--statu
             <h4><span class="dot"></span>Rejestr trafień (3)</h4>
             <code class="src-ref">src/modules/hits/HitsPanel.tsx</code>
           </div>
-          <div class="stage stage--plain" style="background:#0c0c0c">
-            <section class="section-card table-card">
-              <div class="section-card__head"><h3 class="section-card__title">Rejestr trafień (3)</h3></div>
-              <div class="hits-wrap">
-                <table class="hits-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Czas</th>
-                      <th scope="col">Punkt (lat, lon)</th>
-                      <th scope="col">Promień</th>
-                      <th scope="col">Delivered</th>
-                      <th scope="col">hitId</th>
-                      <th scope="col">Potwierdzenia</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td>09:14:22</td>
-                      <td>52.22977, 21.01178</td>
-                      <td>45.0 m</td>
-                      <td>2</td>
-                      <td>hit-7f3a2c</td>
-                      <td class="wrap">tablet-1 (Obserwator): hit_ack · tablet-2: hit_ack</td>
-                    </tr>
-                    <tr>
-                      <td>09:12:05</td>
-                      <td>52.23110, 21.01540</td>
-                      <td>62.5 m</td>
-                      <td>1</td>
-                      <td>hit-5b91e0</td>
-                      <td class="wrap">tablet-1 (Obserwator): hit_ack</td>
-                    </tr>
-                    <tr>
-                      <td>09:08:47</td>
-                      <td>52.22640, 21.00820</td>
-                      <td>45.0 m</td>
-                      <td>0</td>
-                      <td>hit-2c44d9</td>
-                      <td class="wrap">—</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </section>
+          <div class="stage stage--plain" style="background:var(--surface-primary)">
+            <div class="hits-wrap">
+              <p class="flat-group__title" style="margin-bottom:6px">Rejestr trafień (3)</p>
+              <table class="hits-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Czas</th>
+                    <th scope="col">Punkt (lat, lon)</th>
+                    <th scope="col">Promień</th>
+                    <th scope="col">Delivered</th>
+                    <th scope="col">hitId</th>
+                    <th scope="col">Potwierdzenia</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>09:14:22</td>
+                    <td>52.22977, 21.01178</td>
+                    <td>45.0 m</td>
+                    <td>2</td>
+                    <td>hit-7f3a2c</td>
+                    <td class="wrap">tablet-1 (Obserwator): hit_ack · tablet-2: hit_ack</td>
+                  </tr>
+                  <tr>
+                    <td>09:12:05</td>
+                    <td>52.23110, 21.01540</td>
+                    <td>62.5 m</td>
+                    <td>1</td>
+                    <td>hit-5b91e0</td>
+                    <td class="wrap">tablet-1 (Obserwator): hit_ack</td>
+                  </tr>
+                  <tr>
+                    <td>09:08:47</td>
+                    <td>52.22640, 21.00820</td>
+                    <td>45.0 m</td>
+                    <td>0</td>
+                    <td>hit-2c44d9</td>
+                    <td class="wrap">—</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
-          <p class="spec-note"><b>Stany:</b> pusta lista → <code>&lt;Notice&gt;Brak trafień przyjętych przez serwer.&lt;/Notice&gt;</code>; brak potwierdzeń → <code>—</code>; brak <code>delivered</code> → <code>—</code>. Pierwsza kolumna (czas) jest przygaszona (<code>--text-muted</code>), pozostałe <code>--text-secondary</code>.</p>
+          <p class="spec-note"><b>Stany:</b> pusta lista → <code>&lt;Notice&gt;Brak trafień przyjętych przez serwer.&lt;/Notice&gt;</code> bez karty w tle; brak potwierdzeń → <code>—</code>; brak <code>delivered</code> → <code>—</code>. Pierwsza kolumna (czas) jest przygaszona (<code>--text-muted</code>), pozostałe <code>--text-secondary</code>.</p>
         </div>
 
         <div class="sub-head">
-          <h3><span class="idx">03.3</span>Historia salw</h3>
-          <p>Płaska lista wierszy w karcie: <code>rounded-[6px] border-subtle bg-surface-primary px-2.5 py-2 font-mono text-[10px]</code>. MGRS po lewej (secondary), „dystans · czas” po prawej (muted, <code>tabular-nums</code>).</p>
+          <h3><span class="idx">03.4</span>Historia salw — każda salwa to osobna karta</h3>
+          <p>Nagłówek „Historia salw” leży płasko na tle panelu; pod nim lista, w której <b>każda salwa jest osobną, zaokrągloną kartą</b>: <code>rounded-[6px] border border-subtle bg-surface-elevated px-2.5 py-2 font-mono text-[11px]</code> (odstęp <code>space-y-1.5</code>). MGRS po lewej (secondary), „dystans · czas” po prawej (muted, <code>tabular-nums</code>). Bez zewnętrznej karty <code>SectionCard</code>.</p>
         </div>
 
         <div class="spec-grid spec-grid--2">
           <div class="spec">
             <div class="spec-head">
               <h4><span class="dot"></span>Lista salw</h4>
-              <code class="src-ref">BallisticPanel / BallisticMenuPanel</code>
+              <code class="src-ref">BallisticMenuPanel.tsx → HistoryCategory</code>
             </div>
-            <div class="stage stage--plain" style="background:#0c0c0c">
-              <section class="section-card">
-                <div class="section-card__head"><h3 class="section-card__title">Historia salw</h3></div>
+            <div class="stage stage--plain" style="background:var(--surface-primary)">
+              <div class="flat-group">
+                <h3 class="flat-group__title">Historia salw</h3>
                 <ul class="salvo-list">
                   <li><span class="mgrs">34U EC 01354 98018</span><span class="meta">4,82 km · 09:14:22</span></li>
                   <li><span class="mgrs">34U EC 02110 97442</span><span class="meta">6,15 km · 09:12:05</span></li>
                   <li><span class="mgrs">34U DC 99876 01120</span><span class="meta">3,40 km · 09:08:47</span></li>
                   <li><span class="mgrs">34U EC 00987 96531</span><span class="meta">7,08 km · 09:02:13</span></li>
                 </ul>
-              </section>
+              </div>
             </div>
           </div>
           <div class="spec">
@@ -1952,18 +1992,18 @@ hover:bg-[var(--surface-hover)] <span class="cm">// X: h-4 w-4 text-[var(--statu
               <h4><span class="dot"></span>Stan pusty</h4>
               <code class="src-ref">Notice (muted)</code>
             </div>
-            <div class="stage stage--plain" style="background:#0c0c0c">
-              <section class="section-card">
-                <div class="section-card__head"><h3 class="section-card__title">Historia salw</h3></div>
+            <div class="stage stage--plain" style="background:var(--surface-primary)">
+              <div class="flat-group">
+                <h3 class="flat-group__title">Historia salw</h3>
                 <p class="notice">Brak zapisanych salw.</p>
-              </section>
+              </div>
             </div>
-            <p class="spec-note">Nowe salwy trafiają na górę listy. Wiersz nie jest klikalny — to czysty odczyt historii.</p>
+            <p class="spec-note">Nowe salwy trafiają na górę listy. Wiersz (karta salwy) nie jest klikalny — to czysty odczyt historii.</p>
           </div>
         </div>
       </section>
 
-      <!-- ================================ 04 FORMULARZE ================================ -->
+<!-- ================================ 04 FORMULARZE ================================ -->
       <section class="lb-section" id="formularze" aria-labelledby="h-formularze">
         <header class="sec-head">
           <span class="sec-num" aria-hidden="true">04</span>
@@ -2310,7 +2350,7 @@ hover:bg-[var(--surface-hover)] <span class="cm">// X: h-4 w-4 text-[var(--statu
                 </div>
 
                 <div class="map-ui pos-attrib">
-                  <span class="attrib"><span class="attrib__ver">v0.54.0</span><span aria-hidden="true">·</span><span>© OpenStreetMap · AWS Terrarium</span></span>
+                  <span class="attrib"><span class="attrib__ver">v0.55.0</span><span aria-hidden="true">·</span><span>© OpenStreetMap · AWS Terrarium</span></span>
                 </div>
               </div>
             </div>
@@ -2574,7 +2614,7 @@ export const MAP_TEXT_PANEL_CLASS =
             <div class="mini-map-items" style="padding:0">
               <div class="mini-map-item">
                 <div class="mini-map-stage" style="min-width:250px">
-                  <span class="attrib"><span class="attrib__ver">v0.54.0</span><span aria-hidden="true">·</span><span>© OpenStreetMap · AWS Terrarium</span></span>
+                  <span class="attrib"><span class="attrib__ver">v0.55.0</span><span aria-hidden="true">·</span><span>© OpenStreetMap · AWS Terrarium</span></span>
                 </div>
                 <span class="state-tag">wersja + atrybucja · text-[9px]</span>
               </div>
@@ -2829,7 +2869,7 @@ export const MAP_TEXT_PANEL_CLASS =
         <div class="spec sources">
           <div class="spec-head">
             <h4><span class="dot"></span>Źródła w repozytorium</h4>
-            <code class="src-ref">Salva · v0.54.0</code>
+            <code class="src-ref">Salva · v0.55.0</code>
           </div>
           <div style="padding:6px 14px 10px">
             <div class="spec-sheet__row"><span class="k">Tokeny, fonty, scrollbar</span><span class="v">src/styles/globals.css</span></div>
@@ -2847,7 +2887,7 @@ export const MAP_TEXT_PANEL_CLASS =
         </div>
 
         <footer class="lb-footer">
-          <span><b>Salva Lookbook</b> · graficzna baza stylistyczna · v0.54.0</span>
+          <span><b>Salva Lookbook</b> · graficzna baza stylistyczna · v0.55.0</span>
           <span>plik samodzielny · offline · fonty wbudowane (Plus Jakarta Sans + JetBrains Mono, latin + latin-ext 400/500/600)</span>
         </footer>
       </section>

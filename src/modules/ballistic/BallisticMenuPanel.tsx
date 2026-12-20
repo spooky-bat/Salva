@@ -18,7 +18,7 @@ import {
   formatDateTime,
   formatDistanceM,
 } from '@/lib/geo/geometry';
-import { Notice, ReadoutRow, SectionCard } from '@/components/ui';
+import { Notice, ReadoutRow } from '@/components/ui';
 import {
   FIRE_SUPPORT_ORDER,
   formatDispersionPercent,
@@ -62,14 +62,20 @@ function HistoryCategory() {
   const latest = salvos[0] ?? null;
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       {latest && !lastSalvoFloating && (
-        <SectionCard title={t('ballistic.resultTitle')}>
+        <section>
+          <h3 className="mb-2 font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-[var(--text-muted)]">
+            {t('ballistic.resultTitle')}
+          </h3>
           <LastSalvoReadout salvo={latest} counters={uplinkCounters} />
-        </SectionCard>
+        </section>
       )}
 
-      <SectionCard title={t('ballistic.salvoHistory')}>
+      <section>
+        <h3 className="mb-2 font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-[var(--text-muted)]">
+          {t('ballistic.salvoHistory')}
+        </h3>
         {salvos.length === 0 ? (
           <Notice>{t('ballistic.emptyHistory')}</Notice>
         ) : (
@@ -77,7 +83,7 @@ function HistoryCategory() {
             {salvos.map((salvo) => (
               <li
                 key={salvo.id}
-                className="flex items-baseline justify-between gap-2 rounded-[6px] border border-[var(--border-subtle)] bg-[var(--surface-primary)] px-2.5 py-2 font-mono text-[10px]"
+                className="flex items-baseline justify-between gap-2 rounded-[6px] border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-2.5 py-2 font-mono text-[11px]"
               >
                 <span className="truncate text-[var(--text-secondary)]">
                   {salvo.mgrs}
@@ -90,7 +96,7 @@ function HistoryCategory() {
             ))}
           </ul>
         )}
-      </SectionCard>
+      </section>
     </div>
   );
 }
@@ -106,43 +112,41 @@ function SupportCategory({ supportId }: { supportId: FireSupportId }) {
     .replace('.', ',')} s`;
 
   return (
-    <SectionCard title={t(profile.labelKey)}>
-      <div className="space-y-1.5">
-        <ReadoutRow
-          label={t('ballistic.profile.rangeMin')}
-          value={formatDistanceM(profile.range.minM)}
-        />
-        <ReadoutRow
-          label={t('ballistic.profile.rangeOptimal')}
-          value={formatDistanceM(profile.range.optimalM)}
-        />
-        <ReadoutRow
-          label={t('ballistic.profile.rangeMax')}
-          value={formatDistanceM(profile.range.maxM)}
-        />
-        <ReadoutRow
-          label={t('ballistic.profile.dispersion')}
-          value={formatDispersionPercent(profile)}
-          valueClassName="text-[var(--status-clear)]"
-        />
-        <ReadoutRow
-          label={t('ballistic.profile.flightTime')}
-          value={flightTime}
-        />
-        <ReadoutRow
-          label={t('ballistic.profile.rof')}
-          value={`${profile.limits.maxRatePerMinute}/min`}
-        />
-        <ReadoutRow
-          label={t('ballistic.profile.salvoUnit')}
-          value={`${profile.limits.salvoUnit} szt.`}
-        />
-        <ReadoutRow
-          label={t('ballistic.profile.maxAmmo')}
-          value={`${profile.limits.maxAmmo} szt.`}
-        />
-      </div>
-    </SectionCard>
+    <div className="space-y-2">
+      <ReadoutRow
+        label={t('ballistic.profile.rangeMin')}
+        value={formatDistanceM(profile.range.minM)}
+      />
+      <ReadoutRow
+        label={t('ballistic.profile.rangeOptimal')}
+        value={formatDistanceM(profile.range.optimalM)}
+      />
+      <ReadoutRow
+        label={t('ballistic.profile.rangeMax')}
+        value={formatDistanceM(profile.range.maxM)}
+      />
+      <ReadoutRow
+        label={t('ballistic.profile.dispersion')}
+        value={formatDispersionPercent(profile)}
+        valueClassName="text-[var(--status-clear)]"
+      />
+      <ReadoutRow
+        label={t('ballistic.profile.flightTime')}
+        value={flightTime}
+      />
+      <ReadoutRow
+        label={t('ballistic.profile.rof')}
+        value={`${profile.limits.maxRatePerMinute}/min`}
+      />
+      <ReadoutRow
+        label={t('ballistic.profile.salvoUnit')}
+        value={`${profile.limits.salvoUnit} szt.`}
+      />
+      <ReadoutRow
+        label={t('ballistic.profile.maxAmmo')}
+        value={`${profile.limits.maxAmmo} szt.`}
+      />
+    </div>
   );
 }
 
