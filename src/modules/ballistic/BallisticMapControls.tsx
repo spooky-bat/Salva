@@ -41,6 +41,9 @@ export function BallisticMapControls() {
   const flights = useBallisticStore((s) => s.flights);
   const fireCooldownUntil = useBallisticStore((s) => s.fireCooldownUntil);
   const rapidFireEnabled = useAppearanceStore((s) => s.rapidFireEnabled);
+  const mapStyle = useAppearanceStore((s) => s.mapStyle);
+  const appVersion =
+    typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '0.0.0';
   const cooldownActive = useFireCooldownActive(fireCooldownUntil);
   const position = useLocationStore((s) => s.position);
   const remainingMs = useFlightRemainingMs();
@@ -96,17 +99,29 @@ export function BallisticMapControls() {
         className="pointer-events-auto absolute right-3 z-30 flex flex-col items-end gap-2"
         style={{ top: 'calc(env(safe-area-inset-top, 0px) + 10px)' }}
       >
-        <button
-          type="button"
-          onClick={handleExit}
-          title={t('ballistic.modeExit')}
-          aria-label={t('ballistic.modeExit')}
-          data-ballistic-exit
-          className="flex min-h-[44px] cursor-pointer items-center gap-1.5 border-0 bg-[var(--surface-primary)]/85 px-2.5 text-xs font-medium text-[var(--text-primary)] backdrop-blur-sm transition-colors hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)]"
-        >
-          <X className="h-4 w-4 shrink-0 text-[var(--status-blocked)]" />
-          {t('ballistic.modeExit')}
-        </button>
+        <div className="flex items-center gap-2">
+          <span
+            data-app-version
+            className={
+              mapStyle === 'light'
+                ? 'pointer-events-none select-none font-mono text-[10px] leading-none tabular-nums text-[#111111]'
+                : 'pointer-events-none select-none font-mono text-[10px] leading-none tabular-nums text-[var(--text-primary)] drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]'
+            }
+          >
+            v{appVersion}
+          </span>
+          <button
+            type="button"
+            onClick={handleExit}
+            title={t('ballistic.modeExit')}
+            aria-label={t('ballistic.modeExit')}
+            data-ballistic-exit
+            className="flex min-h-[44px] cursor-pointer items-center gap-1.5 border-0 bg-[var(--surface-primary)]/85 px-2.5 text-xs font-medium text-[var(--text-primary)] backdrop-blur-sm transition-colors hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)]"
+          >
+            <X className="h-4 w-4 shrink-0 text-[var(--status-blocked)]" />
+            {t('ballistic.modeExit')}
+          </button>
+        </div>
 
         <div className="flex flex-col items-end gap-2">
           <button

@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.52.2
+Aktualna wersja: 0.52.3
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.52.3] — 2026-12-20 (gałąź `feature/ballistic-side-menu`)
+
+### Dodano
+- **Numer wersji aplikacji obok przycisku „Wyjdź z trybu ostrzału”** (po lewej stronie, zwykły napis `v0.52.3`, `font-mono text-[10px]`, `data-app-version`; na jasnej mapie ciemny tekst, na ciemnej jasny z delikatnym cieniem).
 
 ## [0.52.2] — 2026-12-20 (gałąź `feature/ballistic-side-menu`)
 
