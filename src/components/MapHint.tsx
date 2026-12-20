@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
+import { MAP_TEXT_PANEL_CLASS } from './mapTextPanel';
 
 /**
  * Podstawowa karta podpowiedzi na mapie: prostokąt pod lewą linią wiodącą
@@ -23,7 +24,8 @@ export function MapHint({
       data-shell={shell}
       {...attrs}
       className={cn(
-        'salva-fade-in pointer-events-auto absolute z-40 flex max-w-[calc(50%_-_16px)] select-text items-center gap-1.5 border-0 bg-[var(--surface-primary)]/85 px-2.5 py-2 font-mono text-[10px] leading-[1.55] text-[var(--text-primary)] backdrop-blur-sm',
+        'salva-fade-in pointer-events-auto absolute z-40 flex max-w-[calc(50%_-_16px)] select-text items-center gap-1.5',
+        MAP_TEXT_PANEL_CLASS,
         className
       )}
       style={{

@@ -11,6 +11,7 @@ import {
   formatDistanceM,
   formatElevM,
 } from '@/lib/geo/geometry';
+import { MAP_TEXT_PANEL_CLASS } from '@/components/mapTextPanel';
 import { useBallisticStore } from './store';
 import { useLastSalvoOverlayStore } from './lastSalvoOverlayState';
 
@@ -78,7 +79,7 @@ export function LastSalvoOverlay() {
         left: '8px',
       }}
     >
-      <div className="pointer-events-auto border-0 bg-[var(--surface-primary)]/85 px-2.5 py-2 font-mono text-[10px] leading-[1.55] backdrop-blur-sm">
+      <div className={`pointer-events-auto ${MAP_TEXT_PANEL_CLASS}`}>
         <div className="mb-0.5 uppercase tracking-[0.06em] text-[var(--text-muted)]">
           {t('ballistic.resultTitle')}
         </div>

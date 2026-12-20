@@ -4,6 +4,7 @@ import { formatMgrs, formatUtm, formatWgs84 } from '@/lib/geo/coords';
 import { easeTo } from '@/lib/map/api';
 import { useMapRuntime } from '@/lib/map/runtime';
 import { useGridPrefsStore } from '@/lib/contracts/grids';
+import { MAP_TEXT_PANEL_CLASS } from '@/components/mapTextPanel';
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -157,7 +158,7 @@ export function GridHud() {
     >
       <div
         data-grid-hud
-        className="pointer-events-auto border-0 bg-[var(--surface-primary)]/85 px-2.5 py-2 font-mono text-[10px] leading-[1.55] backdrop-blur-sm"
+        className={`pointer-events-auto ${MAP_TEXT_PANEL_CLASS}`}
       >
         {mgrs && (
           <Row label={t('grids.mgrs')}>

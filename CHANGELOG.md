@@ -1,9 +1,19 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.53.1
+Aktualna wersja: 0.54.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.54.0] — 2026-12-20 (gałąź `feature/ballistic-side-menu`)
+
+### Dodano / zmieniono
+- **`MapTextPanel` — wspólny panel tekstowy mapy** (`src/components/mapTextPanel.ts`, stała `MAP_TEXT_PANEL_CLASS`): jeden styl dla wszystkich tekstów na mapie — `border-0 bg-[var(--surface-primary)]/85 px-2.5 py-2 font-mono text-[10px] leading-[1.55] text-[var(--text-primary)] backdrop-blur-sm` (bez ramki, rounded i cienia). Używany w trzech miejscach:
+  - `GridHud` — karta współrzędnych,
+  - `LastSalvoOverlay` — nakładka „Ostatni ostrzał”,
+  - `MapHint` — podpowiedzi pod lewą linią celownika (pick-hint, brak GPS).
+- **Lookbook (`docs/lookbook.html`)**: dodana sekcja **05.2 MapTextPanel — wspólny panel tekstowy mapy** (3 zastosowania, kod); opis MapHint / „Ostatniego ostrzału” / GridHud przeredagowany jako warianty `MapTextPanel` (koniec z opisem „stylizowane jak karta współrzędnych”); sekcja Cienie doprecyzowana — `--shadow-popover` tylko dla uniesionych kontrolek, panele tekstowe mapy nie mają cienia/ramki/zaokrąglenia (usunięte sugestie o pływających kartach z cieniem); podniesione numery podsekcji 05.x; numer wersji w przykładach zaktualizowany.
+- README: opis `MapTextPanel` i zasady cieni.
 
 ## [0.53.1] — 2026-12-20 (gałąź `feature/ballistic-side-menu`)
 
