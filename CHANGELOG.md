@@ -1,9 +1,15 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.52.0
+Aktualna wersja: 0.52.1
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.52.1] — 2026-12-20 (gałąź `feature/ballistic-side-menu`)
+
+### Zmieniono
+- **Menu Ostrzału bez duplikowania kontrolek z mapy (mobile)**: usunięte kategorie „Obszar celu”, „Stanowisko (GPS)” i „Ostrzał” oraz dublowane przyciski („Wskaż cel na mapie”, przycisk „Ostrzał”, ostrzeżenia o braku celu/pozycji). W menu zostały wyłącznie: 4 środki ogniowe (parametry profilu) oraz **Historia salw** (ostatni wynik, gdy nie jest nakładką na mapie + lista salw). Celowanie, stanowisko (GPS/ręczne), podpowiedź braku pozycji i strzał są wyłącznie na mapie.
+- Usunięte nieużywane klucze i18n: `ballistic.menu.target`, `ballistic.menu.shooter`, `ballistic.menu.fire`, `ballistic.shooterNoPositionPanel`; zaktualizowany README.
 
 ## [0.52.0] — 2026-12-20 (gałąź `feature/ballistic-side-menu`)
 
