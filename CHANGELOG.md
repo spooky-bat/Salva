@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.52.4
+Aktualna wersja: 0.52.5
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.52.5] — 2026-12-20 (gałąź `feature/ballistic-side-menu`)
+
+### Dodano
+- **Numer wersji na splash screenie** — pod napisem „Salva” (`v0.52.5`, `JetBrains Mono 11 px`, `#8a8a8a`); Vite wstrzykuje wersję z `CHANGELOG.md` do `index.html` przez plugin `htmlVersionPlugin` (`%APP_VERSION%`), więc nie trzeba jej duplikować ręcznie.
 
 ## [0.52.4] — 2026-12-20 (gałąź `feature/ballistic-side-menu`)
 

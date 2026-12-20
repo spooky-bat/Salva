@@ -17,6 +17,17 @@ function readVersion(): string {
   }
 }
 
+/** Wstrzykuje numer wersji (z CHANGELOG.md) do index.html — splash screen. */
+function htmlVersionPlugin() {
+  const version = readVersion();
+  return {
+    name: 'salva-html-version',
+    transformIndexHtml(html: string) {
+      return html.replaceAll('%APP_VERSION%', version);
+    },
+  };
+}
+
 export default defineConfig({
   resolve: {
     alias: {
@@ -31,6 +42,7 @@ export default defineConfig({
     chunkSizeWarningLimit: 1600,
   },
   plugins: [
+    htmlVersionPlugin(),
     react(),
     tailwindcss(),
     VitePWA({
