@@ -1138,6 +1138,54 @@ code, pre { font-family: var(--font-mono); }
 @media (max-width: 640px) {
   .cm-cards-grid { grid-template-columns: 1fr; }
 }
+
+/* ============================ 08.5 — FLAT CONTEXT MENU v2 (cm2) ============================ */
+.cm2-stage { --cm2-accent: var(--status-clear); }
+.cm2-map {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  min-height: 360px; padding: 36px 16px 76px; overflow: hidden;
+  border-radius: 0; border: 1px solid var(--border-subtle); background-color: #0a0a0a;
+  background-image:
+    repeating-radial-gradient(circle at 76% 28%, transparent 0 19px, rgba(103, 184, 200, 0.07) 19px 20px),
+    repeating-radial-gradient(circle at 20% 78%, transparent 0 25px, rgba(63, 185, 80, 0.055) 25px 26px),
+    linear-gradient(rgba(255, 255, 255, 0.032) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.032) 1px, transparent 1px),
+    radial-gradient(120% 100% at 22% 8%, #242a27 0%, #131615 52%, #0a0a0a 100%);
+  background-size: auto, auto, 36px 36px, 36px 36px, auto;
+}
+.cm2-menu { position: relative; z-index: 2; }
+.cm2-row { display: flex; align-items: flex-start; gap: 8px; }
+.cm2-grid { display: grid; grid-template-columns: repeat(2, 104px); gap: 8px; flex-shrink: 0; }
+.cm2-rail { display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
+.cm2-item {
+  display: flex; align-items: center; justify-content: center; padding: 0;
+  border-radius: 0; border: 1px solid var(--border-subtle); background: var(--surface-elevated);
+  color: var(--text-primary); font-family: var(--font-mono); font-weight: 600;
+  font-variant-numeric: tabular-nums; cursor: pointer; box-shadow: none;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.cm2-tile { width: 104px; height: 96px; font-size: 24px; line-height: 32px; }
+.cm2-aux { width: 44px; height: 44px; font-size: 14px; line-height: 20px; }
+.cm2-item:hover, .cm2-item:focus-visible { border-color: var(--status-clear); color: var(--status-clear); }
+.cm2-item:focus-visible { outline: none; }
+.cm2-item[aria-pressed="true"] { border-color: var(--status-clear); background: var(--surface-hover); color: var(--status-clear); }
+.cm2-toast {
+  position: absolute; left: 50%; bottom: 32px; z-index: 3; transform: translateX(-50%);
+  pointer-events: none; white-space: nowrap; border-radius: 0; border: 1px solid var(--border-strong);
+  background: var(--surface-elevated); color: var(--text-primary);
+  padding: 8px 12px; font-family: var(--font-mono); font-size: 11px; line-height: 1.5; box-shadow: none;
+}
+.cm2-toast[hidden] { display: none !important; }
+.cm2-rules-table { min-width: 760px; }
+.cm2-rules-table td { vertical-align: top; line-height: 1.65; }
+.cm2-rules-table td:first-child { font-weight: 600; }
+.cm2-spec-table { min-width: 720px; }
+.cm2-spec-table td { vertical-align: top; line-height: 1.65; }
+.cm2-spec-table td:nth-child(3) code { white-space: normal; overflow-wrap: anywhere; }
+@media (max-width: 520px) {
+  .cm2-map { min-height: 336px; padding: 28px 12px 72px; }
+}
 </style>
 </head>
 
@@ -2951,8 +2999,8 @@ export const MAP_TEXT_PANEL_CLASS =
             <p class="sec-desc">
               Menu kontekstowe otwiera się na mapie prawym przyciskiem myszy (docelowo także długim przytrzymaniem na dotyku)
               i przykrywa mapę przyciemnioną warstwą. Obecny styl to <b>dwupierścieniowe menu wycinków koła</b>:
-              <b>W1</b> to 6 kategorii, <b>W2</b> to 4 opcje wybranej kategorii. Sekcja dokumentuje stan obecny (<b>08.1</b>)
-              i rezerwuje miejsce na przyszły wariant alternatywny (<b>08.2</b>).
+              <b>W1</b> to 6 kategorii, <b>W2</b> to 4 opcje wybranej kategorii. Sekcja dokumentuje styl pierścieniowy v1 (<b>08.1–08.4</b>)
+              i płaski wariant v2 (<b>08.5</b>) dostępny w Ustawieniach → Deweloperskich.
             </p>
           </div>
         </header>
@@ -3294,31 +3342,245 @@ openContextMenu({
           </p>
         </div>
 
-        <div class="sub-head">
-          <h3><span class="idx">08.5</span>Miejsce na nowy styl (wariant alternatywny)</h3>
-          <p>Rezerwacja pod przyszły, alternatywny wygląd menu — np. lista kontekstowa otwierana długim przytrzymaniem na dotyku. Na razie bez implementacji.</p>
+                <div class="sub-head">
+          <h3><span class="idx">08.5</span>Nowy styl — wersja 2 (płaskie kafelki z numerami)</h3>
+          <p>Menu v2: płaskie, niezaokrąglone elementy bez cieni — siatka 2×2 dużych kafelków z numerami + pionowa kolumna małych kwadratów pomocniczych. Mockup 1:1 z <code>FlatContextMenu.tsx</code>.</p>
         </div>
 
         <div class="spec">
           <div class="spec-head">
-            <h4><span class="dot" style="background:var(--status-warning)"></span>Wariant alternatywny — placeholder</h4>
-            <code class="src-ref">planowane · poza zakresem tego lookbooka</code>
+            <h4><span class="dot"></span>Interaktywny mockup — płaskie kafelki 2×2 + kolumna 44×44</h4>
+            <code class="src-ref">src/components/FlatContextMenu.tsx · 268 × 200 px</code>
+          </div>
+          <div class="stage stage--plain cm2-stage" id="cm2-demo" style="background:#0c0c0c;padding:16px">
+            <div class="cm2-map" id="cm2-map">
+              <div class="cm2-menu" id="cm2-menu" role="group" aria-label="Menu kontekstowe v2 (płaskie) — mockup">
+                <div class="cm2-row">
+                  <div class="cm2-grid" id="cm2-grid" role="group" aria-label="Kafelki główne">
+            <button type="button" class="cm2-item cm2-tile" data-cm2-item data-cm2-kind="tile" data-cm2-id="1" aria-label="Kafelek 1" aria-pressed="false">1</button>
+            <button type="button" class="cm2-item cm2-tile" data-cm2-item data-cm2-kind="tile" data-cm2-id="2" aria-label="Kafelek 2" aria-pressed="false">2</button>
+            <button type="button" class="cm2-item cm2-tile" data-cm2-item data-cm2-kind="tile" data-cm2-id="3" aria-label="Kafelek 3" aria-pressed="false">3</button>
+            <button type="button" class="cm2-item cm2-tile" data-cm2-item data-cm2-kind="tile" data-cm2-id="4" aria-label="Kafelek 4" aria-pressed="false">4</button>
+                  </div>
+                  <div class="cm2-rail" id="cm2-rail" role="group" aria-label="Akcje pomocnicze">
+            <button type="button" class="cm2-item cm2-aux" data-cm2-item data-cm2-kind="aux" data-cm2-id="1" aria-label="Pomocniczy 1" aria-pressed="false">1</button>
+            <button type="button" class="cm2-item cm2-aux" data-cm2-item data-cm2-kind="aux" data-cm2-id="2" aria-label="Pomocniczy 2" aria-pressed="false">2</button>
+            <button type="button" class="cm2-item cm2-aux" data-cm2-item data-cm2-kind="aux" data-cm2-id="3" aria-label="Pomocniczy 3" aria-pressed="false">3</button>
+            <button type="button" class="cm2-item cm2-aux" data-cm2-item data-cm2-kind="aux" data-cm2-id="4" aria-label="Pomocniczy 4" aria-pressed="false">4</button>
+                  </div>
+                </div>
+              </div>
+              <div class="cm2-toast" id="cm2-toast" role="status" aria-live="polite" hidden></div>
+            </div>
+            <div class="cm-demo-cap"><b>Podgląd interaktywny</b><span>· wymiary 1:1 z kodem · kafelek 104 × 96 px · pomocniczy 44 × 44 px · gap 8 px</span></div>
+          </div>
+          <p class="spec-note">
+            <b>Jak klikać:</b> hover / focus podświetla element akcentem (<code>--status-clear</code> = <code>#3fb950</code>: ramka + numer);
+            klik wybiera element (<code>aria-pressed="true"</code> — akcent + tło <code>--surface-hover</code>) i pokazuje na dole płaski toast
+            „Wybrano 1” (kafelek) albo „Wybrano Pomocniczy 1” (element pomocniczy), auto-hide po 1800 ms. Ponowny klik tego samego elementu,
+            klik poza menu (tło mapy) i <code>Escape</code> czyszczą wybór. Zero zaokrągleń (<code>rounded-none</code>), zero cieni, zero etykiet — tylko numery.
+          </p>
+        </div>
+
+        <div class="spec">
+          <div class="spec-head">
+            <h4><span class="dot"></span>Zasady — co stałe, co zmienne</h4>
+            <code class="src-ref">08.5 · wersja 2 (płaska)</code>
           </div>
           <div class="stage stage--plain" style="background:#0c0c0c">
-            <div class="cm-placeholder" id="cm-alt-placeholder">
-              <span class="cm-placeholder__icon" aria-hidden="true"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z"/><rect x="3" y="14" width="7" height="7" rx="1"/><circle cx="17.5" cy="17.5" r="3.5"/></svg></span>
-              <h4>Miejsce na nowy styl menu kontekstowego</h4>
-              <p>Przyszły wariant (np. <b>pionowa lista / arkusz kontekstowy</b> otwierany długim przytrzymaniem na mapie) powstanie jako <b>osobny komponent</b> i będzie konsumował ten sam kontrakt <code>src/lib/contracts/contextMenu.ts</code> (<code>useContextMenuStore</code>, <code>openContextMenu</code>) — bez zmian w miejscu otwierania menu.</p>
-              <p>Wybór wariantu: <b>przełącznik stylu</b> (np. w Ustawieniach → Deweloperskie lub Wyglądzie) wskaże, który komponent renderuje host. Ten lookbook zaktualizujemy wtedy o nową podsekcję z pełnym demo nowego stylu.</p>
-              <div class="cm-placeholder__tags">
-                <span class="tag tag--warn">planowane</span>
-                <span class="tag">ten sam kontrakt</span>
-                <span class="tag">przełącznik wariantu</span>
-                <span class="tag tag--blocked">niezaimplementowane</span>
-              </div>
+            <div class="cm-table-wrap">
+              <table class="cm-table cm2-rules-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Obszar</th>
+                    <th scope="col">Zasada</th>
+                    <th scope="col">Wartości / zachowanie</th>
+                  </tr>
+                </thead>
+                <tbody>
+                <tr>
+                  <td class="nowrap primary">Duże kafelki</td>
+                  <td class="nowrap">Siatka 2×2, tylko numery 1–4</td>
+                  <td><code>104 × 96 px</code>, <code>gap: 8 px</code>, mono 24 px / 600 / <code>tabular-nums</code>. Zero etykiet, ikon i hintów — same cyfry.</td>
+                </tr>
+                <tr>
+                  <td class="nowrap primary">Liczba kafelków</td>
+                  <td class="nowrap">Zmienna 2–4 (docelowo)</td>
+                  <td>Dziś komponent i mockup renderują stałe 4 (<code>TILE_NUMBERS</code>) — pełna siatka 2×2. Siatka 2 kolumn jest gotowa na mniej elementów; docelowo liczba zależy od obiektu mapy.</td>
+                </tr>
+                <tr>
+                  <td class="nowrap primary">Kolumna pomocnicza</td>
+                  <td class="nowrap">Pionowo po prawej, 2–4</td>
+                  <td><code>44 × 44 px</code>, <code>gap: 8 px</code>, mono 14 px / 600. Zawsze jedna kolumna (<code>flex-direction: column</code>) po prawej stronie siatki — jak w szkicu.</td>
+                </tr>
+                <tr>
+                  <td class="nowrap primary">Powierzchnia</td>
+                  <td class="nowrap">Płasko: zero zaokrągleń i cieni</td>
+                  <td><code>border-radius: 0</code>, <code>box-shadow: none</code>. Tło <code>var(--surface-elevated)</code>, ramka <code>1px solid var(--border-subtle)</code>, tekst <code>var(--text-primary)</code>.</td>
+                </tr>
+                <tr>
+                  <td class="nowrap primary">Akcent</td>
+                  <td class="nowrap">Jeden kolor</td>
+                  <td><code>--status-clear</code> (<code>#3fb950</code>) dla hover / focus / wyboru. Reszta neutralnych tokenów — zero kolorów „per kategoria”.</td>
+                </tr>
+                <tr>
+                  <td class="nowrap primary">Stany</td>
+                  <td class="nowrap">Spoczynek → hover/focus → wybrany</td>
+                  <td>Spoczynek: <code>border-subtle</code> + <code>surface-elevated</code> + <code>text-primary</code>. Hover / focus: ramka i numer w kolorze <code>#3fb950</code>. Wybrany (<code>aria-pressed="true"</code>): dodatkowo tło <code>--surface-hover</code>. Zawsze tylko jeden wybrany element — kafelki i pomocnicze współdzielą stan.</td>
+                </tr>
+                <tr>
+                  <td class="nowrap primary">Toast</td>
+                  <td class="nowrap">„Wybrano N” / „Wybrano Pomocniczy N”</td>
+                  <td>Płaski pasek na dole mapy (<code>bottom: 32 px</code>, wyśrodkowany): <code>rounded-none</code>, <code>border: 1px solid var(--border-strong)</code>, <code>bg: var(--surface-elevated)</code>, mono 11 px. Auto-hide po 1800 ms; wybór zostaje.</td>
+                </tr>
+                <tr>
+                  <td class="nowrap primary">Zamykanie</td>
+                  <td class="nowrap">Ponowny klik / tło / Escape</td>
+                  <td>Ponowny klik wybranego elementu zdejmuje wybór i chowa toast. Klik w tło mapy oraz <code>Escape</code> czyszczą wybór (w aplikacji tło i Escape zamykają menu).</td>
+                </tr>
+                <tr>
+                  <td class="nowrap primary">Pozycja</td>
+                  <td class="nowrap">Wyśrodkowane na punkcie (x, y)</td>
+                  <td><code>translate(-50%, -50%)</code> względem <code>target.x</code> / <code>target.y</code>, z klampem do krawędzi obszaru mapy (margines 8 px). W mockupie menu stoi w środku mapy.</td>
+                </tr>
+                </tbody>
+              </table>
             </div>
           </div>
-          <p class="spec-note"><b>Status:</b> obecnie w kodzie istnieje wyłącznie styl pierścieniowy (<code>RadialContextMenu</code>). Długie przytrzymanie na mapie również nie jest jeszcze podpięte — to część planowanego wariantu mobilnego. Nowy styl nie jest tu implementowany; to świadomie zostawione, opisane miejsce w lookbooku.</p>
+          <p class="spec-note"><b>Bez wymyślania treści:</b> kafelki i kwadraty pokazują wyłącznie numery 1–4 — to placeholdery akcji. Brak ikon, podpisów, hintów, przełączników wariantów i paska statusu w samym mockupie; jedyny dodatkowy element to płaski toast z wynikiem wyboru.</p>
+        </div>
+
+        <div class="spec">
+          <div class="spec-head">
+            <h4><span class="dot"></span>Tokeny i klasy</h4>
+            <code class="src-ref">.cm2-map · .cm2-grid · .cm2-item · .cm2-tile · .cm2-aux · .cm2-toast</code>
+          </div>
+          <div class="stage stage--plain" style="background:#0c0c0c">
+            <div class="cm-table-wrap">
+              <table class="cm-table cm2-spec-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Element</th>
+                    <th scope="col">Klasa / zmienna</th>
+                    <th scope="col">Wartość</th>
+                  </tr>
+                </thead>
+                <tbody>
+                <tr>
+                  <td class="nowrap primary">Akcent</td>
+                  <td class="nowrap"><code>--status-clear</code></td>
+                  <td><code>#3fb950</code> — hover / focus / wybór (ramka + numer; wybrany też tło)</td>
+                </tr>
+                <tr>
+                  <td class="nowrap primary">Siatka kafelków</td>
+                  <td class="nowrap"><code>.cm2-grid</code></td>
+                  <td><code>display: grid; grid-template-columns: repeat(2, 104px); gap: 8px</code></td>
+                </tr>
+                <tr>
+                  <td class="nowrap primary">Kafelek</td>
+                  <td class="nowrap"><code>.cm2-item.cm2-tile</code></td>
+                  <td><code>104 × 96 px; border-radius: 0; border: 1px solid var(--border-subtle); background: var(--surface-elevated); font: 600 24px/32px var(--font-mono); font-variant-numeric: tabular-nums; box-shadow: none</code></td>
+                </tr>
+                <tr>
+                  <td class="nowrap primary">Kolumna pomocnicza</td>
+                  <td class="nowrap"><code>.cm2-rail</code></td>
+                  <td><code>display: flex; flex-direction: column; gap: 8px; flex-shrink: 0</code></td>
+                </tr>
+                <tr>
+                  <td class="nowrap primary">Kwadrat pomocniczy</td>
+                  <td class="nowrap"><code>.cm2-item.cm2-aux</code></td>
+                  <td><code>44 × 44 px; font: 600 14px/20px var(--font-mono)</code> — reszta jak kafelek</td>
+                </tr>
+                <tr>
+                  <td class="nowrap primary">Hover / focus</td>
+                  <td class="nowrap"><code>.cm2-item:hover, .cm2-item:focus-visible</code></td>
+                  <td><code>border-color: var(--status-clear); color: var(--status-clear)</code> (<code>focus-visible: outline: none</code> — akcent zamiast outline)</td>
+                </tr>
+                <tr>
+                  <td class="nowrap primary">Wybrany</td>
+                  <td class="nowrap"><code>.cm2-item[aria-pressed="true"]</code></td>
+                  <td><code>border-color: var(--status-clear); color: var(--status-clear); background: var(--surface-hover)</code></td>
+                </tr>
+                <tr>
+                  <td class="nowrap primary">Toast</td>
+                  <td class="nowrap"><code>.cm2-toast</code></td>
+                  <td><code>position: absolute; left: 50%; bottom: 32px; transform: translateX(-50%); border: 1px solid var(--border-strong); background: var(--surface-elevated); padding: 8px 12px; font: 11px var(--font-mono); border-radius: 0; box-shadow: none</code></td>
+                </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <p class="spec-note"><b>Wszystko płaskie:</b> w obrębie <code>cm2-*</code> nie ma ani jednego <code>border-radius</code> innego niż <code>0</code> ani cienia — także tło mapy (kontener) i toast mają <code>rounded-none</code> i <code>box-shadow: none</code>. Kolor akcentu pochodzi wprost z tokenu <code>--status-clear</code>.</p>
+        </div>
+
+        <div class="spec">
+          <div class="spec-head">
+            <h4><span class="dot"></span>Snippet — FlatContextMenu.tsx (v2)</h4>
+            <code class="src-ref">rounded-none · border · jeden akcent</code>
+          </div>
+          <div class="code-wrap">
+            <button type="button" class="copy-btn" data-copy="cm2-code-html">Kopiuj</button>
+            <pre><code id="cm2-code-html"><span class="cm">// src/components/FlatContextMenu.tsx — wymiary i układ (v2)</span>
+const TILE_W = 104, TILE_H = 96, AUX_SIZE = 44, GAP = 8;
+const MENU_W = TILE_W * 2 + GAP + GAP + AUX_SIZE; <span class="cm">// 268 px</span>
+const MENU_H = TILE_H * 2 + GAP;                  <span class="cm">// 200 px</span>
+
+&lt;div role=<span class="cs">"menu"</span> data-flat-context-menu class=<span class="cs">"absolute inset-0 z-[35] select-none touch-none"</span>&gt;
+  &lt;div aria-hidden=<span class="cs">"true"</span> onClick={onClose} class=<span class="cs">"absolute inset-0 bg-[var(--canvas-bg)]/35"</span> /&gt;
+  &lt;div class=<span class="cs">"absolute z-10 flex items-start"</span>
+    style={{ left: cx, top: cy, width: MENU_W, transform: <span class="cs">'translate(-50%, -50%)'</span>, gap: GAP }}&gt;
+    &lt;div class=<span class="cs">"grid shrink-0"</span> style={{ gridTemplateColumns: <span class="cs">'repeat(2, 104px)'</span>, gap: GAP }}&gt;
+      {['1','2','3','4'].map((id) =&gt; (
+        &lt;button type=<span class="cs">"button"</span> role=<span class="cs">"menuitem"</span> data-flat-context-menu-item=<span class="cs">"tile"</span>
+          aria-pressed={active} aria-label={<span class="cs">`Kafelek ${id}`</span>}
+          style={{ width: 104, height: 96 }}
+          className={<span class="cs">`${itemClass(active)} text-2xl font-semibold tabular-nums`</span>}&gt;{id}&lt;/button&gt;
+      ))}
+    &lt;/div&gt;
+    &lt;div class=<span class="cs">"flex shrink-0 flex-col"</span> style={{ gap: GAP }} data-flat-context-menu-aux&gt;
+      <span class="cm">/* 4 × button 44×44: data-flat-context-menu-item="aux", aria-label="Pomocniczy N", text-sm */</span>
+    &lt;/div&gt;
+  &lt;/div&gt;
+  {picked &amp;&amp; (
+    &lt;div role=<span class="cs">"status"</span> class=<span class="cs">"pointer-events-none absolute bottom-8 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-none border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-3 py-2 font-mono text-[11px] text-[var(--text-primary)]"</span>&gt;
+      {t(<span class="cs">'dev.radial.picked'</span>, { picked })}
+    &lt;/div&gt;
+  )}
+&lt;/div&gt;
+
+<span class="cm">/* itemClass(active) — wspólne dla kafelków i kwadratów pomocniczych */</span>
+<span class="cm">// flex cursor-pointer items-center justify-center rounded-none border font-mono transition-colors</span>
+<span class="cm">// active:   border-[var(--status-clear)] bg-[var(--surface-hover)] text-[var(--status-clear)]</span>
+<span class="cm">// inactive: border-[var(--border-subtle)] bg-[var(--surface-elevated)] text-[var(--text-primary)]</span>
+<span class="cm">//           hover:border-[var(--status-clear)] hover:text-[var(--status-clear)]</span>
+<span class="cm">// pick(kind, id): ten sam element → odznacz; inny → wybór i picked = id (kafelek)</span>
+<span class="cm">//                 lub Pomocniczy + id (aux); toast auto-hide 1800 ms; tło / Escape → onClose()</span></code></pre>
+          </div>
+        </div>
+
+        <div class="spec">
+          <div class="spec-head">
+            <h4><span class="dot" style="background:var(--status-clear)"></span>Status, kontrakt i przełącznik w aplikacji</h4>
+            <code class="src-ref">mockup / eksperyment · src/components/FlatContextMenu.tsx</code>
+          </div>
+          <p class="spec-note">
+            <b>Status:</b> to mockup/eksperyment w lookbooku, odzwierciedlający <code>src/components/FlatContextMenu.tsx</code> (v2).
+            W aplikacji płaskie menu jest dostępne pod przełącznikiem <b>Ustawienia → Deweloperskie → „Menu kontekstowe v2 (płaskie)”</b> —
+            <code>contextMenuVersion</code> w <code>src/lib/contracts/dev.ts</code> (<code>'v1' | 'v2'</code>, domyślnie <code>'v1'</code>).
+            Host w <code>src/components/RadialContextMenu.tsx</code> (<code>RadialContextMenuHost</code>) renderuje <code>FlatContextMenu</code> dla <code>'v2'</code>,
+            a dla <code>'v1'</code> — menu pierścieniowe opisane w 08.1–08.4.
+          </p>
+          <p class="spec-note">
+            <b>Wspólny kontrakt:</b> <code>FlatContextMenu</code> przyjmuje <code>target: ContextMenuTarget</code> i <code>onClose</code> — ten sam
+            <code>src/lib/contracts/contextMenu.ts</code> co v1 (<code>openContextMenu({ x, y, lat, lon })</code>, <code>useContextMenuStore</code>).
+            Menu jest wyśrodkowane na <code>target.x</code> / <code>target.y</code> i dociągane do krawędzi obszaru mapy (margines 8 px).
+          </p>
+          <p class="spec-note">
+            <b>Teksty i numeracja:</b> i18n używa <code>dev.radial.tile</code> „Kafelek”, <code>dev.radial.aux</code> „Pomocniczy” i
+            <code>dev.radial.picked</code> „Wybrano {picked}” → „Wybrano 1” dla kafelka oraz „Wybrano Pomocniczy 1” dla elementu pomocniczego.
+            Dziś komponent renderuje stałe 4 kafelki + 4 pomocnicze; docelowo liczba 2–4 może zależeć od obiektu mapy — siatka 2 kolumn
+            i pionowa kolumna pomocnicza są na to gotowe bez zmian w CSS.
+          </p>
         </div>
       </section>
 
@@ -3508,6 +3770,61 @@ openContextMenu({
     }, { rootMargin: '-35% 0px -55% 0px', threshold: 0 });
     sections.forEach(function (section) { io.observe(section); });
   }
+
+  /* ==================== 08.5 — mockup v2: płaskie kafelki 2×2 + kolumna 44×44 ==================== */
+  var cm2Root = document.getElementById('cm2-demo');
+  if (cm2Root) {
+    var cm2Map = document.getElementById('cm2-map');
+    var cm2Items = Array.prototype.slice.call(cm2Root.querySelectorAll('[data-cm2-item]'));
+    var cm2Toast = document.getElementById('cm2-toast');
+    var cm2Timer = null;
+
+    var cm2HideToast = function () {
+      if (cm2Timer) { window.clearTimeout(cm2Timer); cm2Timer = null; }
+      if (cm2Toast) { cm2Toast.hidden = true; cm2Toast.textContent = ''; }
+    };
+    var cm2ShowToast = function (text) {
+      if (!cm2Toast) return;
+      cm2Toast.textContent = text;
+      cm2Toast.hidden = false;
+      if (cm2Timer) window.clearTimeout(cm2Timer);
+      cm2Timer = window.setTimeout(function () { cm2Toast.hidden = true; cm2Timer = null; }, 1800);
+    };
+    var cm2Clear = function () {
+      cm2Items.forEach(function (el) { el.setAttribute('aria-pressed', 'false'); });
+      cm2HideToast();
+    };
+    var cm2Pick = function (item) {
+      var kind = item.getAttribute('data-cm2-kind');
+      var id = item.getAttribute('data-cm2-id');
+      var wasPressed = item.getAttribute('aria-pressed') === 'true';
+      cm2Items.forEach(function (el) { el.setAttribute('aria-pressed', 'false'); });
+      if (wasPressed) { cm2HideToast(); return; }
+      item.setAttribute('aria-pressed', 'true');
+      cm2ShowToast('Wybrano ' + (kind === 'aux' ? 'Pomocniczy ' : '') + id);
+    };
+
+    cm2Items.forEach(function (item) {
+      item.addEventListener('click', function (e) {
+        e.stopPropagation();
+        cm2Pick(item);
+      });
+    });
+
+    if (cm2Map) {
+      cm2Map.addEventListener('click', function (e) {
+        if (e.target && e.target.closest && e.target.closest('[data-cm2-item]')) return;
+        cm2Clear();
+      });
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      var any = cm2Items.some(function (el) { return el.getAttribute('aria-pressed') === 'true'; });
+      if (any || (cm2Toast && !cm2Toast.hidden)) cm2Clear();
+    });
+  }
+
 })();
 </script>
 </body>

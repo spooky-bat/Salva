@@ -16,11 +16,15 @@ export function DevSettingsCategory() {
   const { t } = useI18n();
   const showRailSlots = useDevPrefsStore((s) => s.showRailSlots);
   const showMenuSlots = useDevPrefsStore((s) => s.showMenuSlots);
+  const contextMenuVersion = useDevPrefsStore((s) => s.contextMenuVersion);
   const showManualLocationButton = useDevPrefsStore(
     (s) => s.showManualLocationButton
   );
   const setShowRailSlots = useDevPrefsStore((s) => s.setShowRailSlots);
   const setShowMenuSlots = useDevPrefsStore((s) => s.setShowMenuSlots);
+  const setContextMenuVersion = useDevPrefsStore(
+    (s) => s.setContextMenuVersion
+  );
   const setShowManualLocationButton = useDevPrefsStore(
     (s) => s.setShowManualLocationButton
   );
@@ -52,6 +56,12 @@ export function DevSettingsCategory() {
           hint={t('dev.menuSlotsHint')}
           checked={showMenuSlots}
           onChange={setShowMenuSlots}
+        />
+        <ToggleRow
+          label={t('dev.menuVersionLabel')}
+          hint={t('dev.menuVersionHint')}
+          checked={contextMenuVersion === 'v2'}
+          onChange={(checked) => setContextMenuVersion(checked ? 'v2' : 'v1')}
         />
         <ToggleRow
           label={t('dev.hideTargetAreaLabel')}

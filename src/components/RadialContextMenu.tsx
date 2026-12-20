@@ -18,6 +18,7 @@ import {
   type ContextMenuTarget,
 } from '@/lib/contracts/contextMenu';
 import { useDevPrefsStore } from '@/lib/contracts/dev';
+import { FlatContextMenu } from './FlatContextMenu';
 
 type NodeIconName =
   | 'pin'
@@ -608,8 +609,19 @@ export function RadialContextMenuHost() {
   const target = useContextMenuStore((s) => s.target);
   const close = useContextMenuStore((s) => s.close);
   const showMenuSlots = useDevPrefsStore((s) => s.showMenuSlots);
+  const contextMenuVersion = useDevPrefsStore((s) => s.contextMenuVersion);
 
   if (!target) return null;
+
+  if (contextMenuVersion === 'v2') {
+    return (
+      <FlatContextMenu
+        key={`v2-${target.x}-${target.y}-${target.forceIndices ? 'dev' : 'ptr'}`}
+        target={target}
+        onClose={close}
+      />
+    );
+  }
 
   return (
     <RadialContextMenu
