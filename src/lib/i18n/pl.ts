@@ -269,9 +269,9 @@ export const pl = {
     'Tymczasowo ukrywa obszar celu i dezaktywuje wybrany cel — nie można strzelać, dopóki opcja jest włączona. Historia salw zostaje.',
   'dev.menuSlotsLabel': 'Numery slotów menu kontekstowego',
   'dev.menuSlotsHint': 'Kody W1/W2 w menu pod prawym przyciskiem.',
-  'dev.menuVersionLabel': 'Menu kontekstowe v2 (płaskie)',
+  'dev.menuVersionLabel': 'Wersja menu kontekstowego',
   'dev.menuVersionHint':
-    'Wyłączone: menu pierścieniowe v1. Włączone: eksperymentalne płaskie kafelki v2.',
+    'v1: pierścieniowe w punkcie kliknięcia · v2: płaskie kafelki na krzyżu · v3: pierścieniowe na krzyżu.',
   'dev.previewButton': 'Pokaż podgląd menu',
   'dev.previewHint':
     'Menu kontekstowe otwiera się prawym przyciskiem myszy na mapie lub obiekcie mapowym. Podgląd otwiera je na środku ekranu.',
@@ -284,6 +284,7 @@ export const pl = {
   'dev.radial.option': 'Opcja',
   'dev.radial.tile': 'Kafelek',
   'dev.radial.aux': 'Pomocniczy',
+  'dev.radial.noOptions': 'Brak opcji',
   'dev.radial.picked': 'Wybrano {picked}',
 } as const;
 

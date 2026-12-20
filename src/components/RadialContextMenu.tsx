@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import {
   Compass,
   Crosshair,
@@ -128,6 +128,178 @@ function renderNodeIcon(
   }
 }
 
+/**
+ * Odstęp krawędzi wycinków v3 od osi krzyża (px) — tyle samo, co odsunięcie
+ * MapHint od poziomej linii celownika (`top: calc(50% + 10px)`).
+ */
+const V3_AXIS_GAP = 10;
+
+/** Ćwiartki v3 (kolejność kategorii 1..4): [sx, sy] względem środka krzyża. */
+const V3_QUADRANTS: ReadonlyArray<readonly [number, number]> = [
+  [-1, -1], // góra-lewo
+  [1, -1], // góra-prawo
+  [1, 1], // dół-prawo
+  [-1, 1], // dół-lewo
+];
+
+/** Liczba dodatkowych opcji (W2) w każdej ćwiartce v3. */
+const V3_OPTION_COUNTS: readonly number[] = [2, 3, 4, 0];
+
+/** Łączna szerokość przerwy między sąsiednimi opcjami W2 w v3 (px). */
+const V3_W2_GAP_TOTAL = 10;
+
+interface HalfPlane {
+  /** a*dx + b*dy >= c (współrzędne względem środka krzyża). */
+  a: number;
+  b: number;
+  c: number;
+}
+
+function v3OptionPlanes(
+  sx: number,
+  sy: number,
+  angles: number[],
+  index: number,
+  gapHalf: number
+): HalfPlane[] {
+  const planes: HalfPlane[] = [
+    // Skrajne krawędzie przy liniach celownika — 10 px od osi jak wycinki W1.
+    { a: sx, b: 0, c: V3_AXIS_GAP },
+    { a: 0, b: sy, c: V3_AXIS_GAP },
+  ];
+  const count = angles.length;
+  const step = count > 1 ? angles[1] - angles[0] : 0;
+  if (index > 0) {
+    const beta = (angles[index - 1] + angles[index]) / 2;
+    planes.push({
+      a: -Math.sin(beta),
+      b: Math.cos(beta),
+      c: gapHalf,
+    });
+  }
+  if (index < count - 1) {
+    const beta = (angles[index] + angles[index + 1]) / 2;
+    planes.push({
+      a: Math.sin(beta),
+      b: -Math.cos(beta),
+      c: gapHalf,
+    });
+  }
+  if (index === 0) {
+    const beta = angles[0] - step / 2;
+    planes.push({ a: -Math.sin(beta), b: Math.cos(beta), c: 0 });
+  }
+  if (index === count - 1) {
+    const beta = angles[count - 1] + step / 2;
+    planes.push({ a: Math.sin(beta), b: -Math.cos(beta), c: 0 });
+  }
+  return planes;
+}
+
+/**
+ * Wycinek pierścienia W2 w v3: przecięcie pierścienia z półpłaszczyznami
+ * (przerwy o stałej szerokości wzdłuż promieni przez środek krzyża).
+ * Krawędzie łuków aproksymowane gęstym próbkowaniem kątowym (0,5°).
+ */
+function buildV3OptionPath(
+  cx: number,
+  cy: number,
+  innerR: number,
+  outerR: number,
+  planes: HalfPlane[]
+): string {
+  const stepDeg = 0.5;
+  const outerPts: Array<[number, number]> = [];
+  const innerPts: Array<[number, number]> = [];
+  for (let deg = -180; deg < 180; deg += stepDeg) {
+    const th = (deg * Math.PI) / 180;
+    const cos = Math.cos(th);
+    const sin = Math.sin(th);
+    let lo = innerR;
+    let hi = outerR;
+    let ok = true;
+    for (const plane of planes) {
+      const k = plane.a * cos + plane.b * sin;
+      if (Math.abs(k) < 1e-9) {
+        if (plane.c > 1e-9) {
+          ok = false;
+          break;
+        }
+        continue;
+      }
+      const limit = plane.c / k;
+      if (k > 0) {
+        if (limit > lo) lo = limit;
+      } else if (limit < hi) {
+        hi = limit;
+      }
+      if (hi < lo - 1e-6) {
+        ok = false;
+        break;
+      }
+    }
+    if (!ok) continue;
+    lo = Math.max(lo, innerR);
+    hi = Math.min(hi, outerR);
+    if (hi - lo < 0.05) continue;
+    outerPts.push([cx + hi * cos, cy + hi * sin]);
+    innerPts.push([cx + lo * cos, cy + lo * sin]);
+  }
+  if (outerPts.length < 2) return '';
+  const pts = [...outerPts, ...innerPts.reverse()];
+  return (
+    'M ' +
+    pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L ') +
+    ' Z'
+  );
+}
+
+function v3OptionId(catCode: string, n: number): string {
+  return `v3-${catCode}-${n}`;
+}
+
+function makeV3Options(catCode: string, count: number): RadialOption[] {
+  return Array.from({ length: count }, (_, i) => {
+    const code = String(i + 1);
+    return { id: v3OptionId(catCode, i + 1), code, icon: 'pin' };
+  });
+}
+
+/**
+ * Wycinek pierścienia w ćwiartce (v3) z krawędziami równoległymi do linii
+ * krzyża: pionową i poziomą, odsuniętymi o `gap` px od osi (zamiast
+ * promienistych cięć ze środka).
+ */
+function buildQuadrantSectorPath(
+  cx: number,
+  cy: number,
+  innerR: number,
+  outerR: number,
+  gap: number,
+  sx: number,
+  sy: number
+): string {
+  const outerOnAxis = Math.sqrt(Math.max(0, outerR * outerR - gap * gap));
+  const innerOnAxis = Math.sqrt(Math.max(0, innerR * innerR - gap * gap));
+  const x1 = cx + sx * outerOnAxis;
+  const y1 = cy + sy * gap;
+  const x2 = cx + sx * gap;
+  const y2 = cy + sy * outerOnAxis;
+  const x3 = cx + sx * gap;
+  const y3 = cy + sy * innerOnAxis;
+  const x4 = cx + sx * innerOnAxis;
+  const y4 = cy + sy * gap;
+  const outerSweep = sx === sy ? 1 : 0;
+
+  return [
+    `M ${x1.toFixed(1)} ${y1.toFixed(1)}`,
+    `A ${outerR} ${outerR} 0 0 ${outerSweep} ${x2.toFixed(1)} ${y2.toFixed(1)}`,
+    `L ${x3.toFixed(1)} ${y3.toFixed(1)}`,
+    `A ${innerR} ${innerR} 0 0 ${1 - outerSweep} ${x4.toFixed(1)} ${y4.toFixed(1)}`,
+    'Z',
+  ].join(' ');
+}
+
 /** Wycinek pierścienia (łuk kołowy) między promieniami startRad..endRad. */
 function buildSectorPath(
   cx: number,
@@ -159,6 +331,13 @@ function buildSectorPath(
 interface RadialContextMenuProps {
   target: ContextMenuTarget;
   showDevIndices: boolean;
+  /** 'pointer' — środek menu w punkcie kliknięcia (v1), 'center' — na krzyżu mapy (v3). */
+  anchor?: 'pointer' | 'center';
+  /**
+   * 'v1' — 6 kategorii + W2, środkowy X (pierścieniowe klasyczne);
+   * 'v3' — 4 wycinki W1 w ćwiartkach wokół krzyża, bez X i bez W2.
+   */
+  variant?: 'v1' | 'v3';
   onClose: () => void;
 }
 
@@ -171,6 +350,8 @@ interface RadialContextMenuProps {
 function RadialContextMenu({
   target,
   showDevIndices,
+  anchor = 'pointer',
+  variant = 'v1',
   onClose,
 }: RadialContextMenuProps) {
   const { t } = useI18n();
@@ -179,6 +360,12 @@ function RadialContextMenu({
   const [activeCatId, setActiveCatId] = useState<string | null>(null);
   const [activeOptId, setActiveOptId] = useState<string | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const pointerRef = useRef<{
+    id: number;
+    x: number;
+    y: number;
+  } | null>(null);
 
   // Menu jest pozycjonowane względem obszaru mapy (rodzica), nie całego okna.
   useEffect(() => {
@@ -205,6 +392,12 @@ function RadialContextMenu({
     return () => window.clearTimeout(timer);
   }, [picked]);
 
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(null), 1800);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
+
   const layout = useMemo(() => {
     const w = Math.max(320, size.w);
     const h = Math.max(260, size.h);
@@ -214,22 +407,27 @@ function RadialContextMenu({
     // Obszar mapy nie zawiera już lewego paska (jest osobną kolumną układu).
     const railW = 0;
 
-    // Menu pojawia się przy kliknięciu, dociągnięte do krawędzi ekranu.
+    // v1: menu przy kliknięciu; v3: na krzyżu (środku mapy) — zawsze dociągnięte do krawędzi.
+    const anchorX = anchor === 'center' ? w / 2 : target.x;
+    const anchorY = anchor === 'center' ? h / 2 : target.y;
     const padX = ring2Radius + 28;
-    const padTop = ring2Radius + 56;
-    const padBottom = ring2Radius + 28;
+    const padTop = ring2Radius + (anchor === 'center' ? 8 : 56);
+    const padBottom = ring2Radius + (anchor === 'center' ? 8 : 28);
     const cx = Math.max(
       railW + padX,
-      Math.min(w - padX, target.x)
+      Math.min(w - padX, anchorX)
     );
-    const cy = Math.max(padTop, Math.min(h - padBottom, target.y));
+    const cy = Math.max(padTop, Math.min(h - padBottom, anchorY));
 
     const ring1Positions = new Map<string, PositionedNode>();
-    const count = RADIAL_CATEGORIES.length;
+    const categories =
+      variant === 'v3' ? RADIAL_CATEGORIES.slice(0, 4) : RADIAL_CATEGORIES;
+    const count = categories.length;
     const step = (Math.PI * 2) / count;
-    const startAngle = -Math.PI / 2;
+    // v3: 4 wycinki wyśrodkowane w ćwiartkach (przekątne), przerwy na osiach krzyża.
+    const startAngle = variant === 'v3' ? -Math.PI * 0.75 : -Math.PI / 2;
 
-    RADIAL_CATEGORIES.forEach((cat, idx) => {
+    categories.forEach((cat, idx) => {
       const angle = startAngle + idx * step;
       ring1Positions.set(cat.id, {
         x: cx + ring1Radius * Math.cos(angle),
@@ -240,20 +438,33 @@ function RadialContextMenu({
 
     const ring2Positions = new Map<string, PositionedNode>();
     const selectedCat =
-      RADIAL_CATEGORIES.find((c) => c.id === activeCatId) ?? null;
+      categories.find((c) => c.id === activeCatId) ?? null;
     if (selectedCat) {
       const parentPos = ring1Positions.get(selectedCat.id);
       const baseAngle = parentPos ? parentPos.angle : -Math.PI / 2;
-      const optCount = selectedCat.options.length;
-      const fanSpread = Math.min(Math.PI * 0.72, Math.max(0.7, optCount * 0.36));
+      const catIndex = categories.indexOf(selectedCat);
+      const optCount =
+        variant === 'v3'
+          ? (V3_OPTION_COUNTS[catIndex] ?? 0)
+          : selectedCat.options.length;
+      const optionIds =
+        variant === 'v3'
+          ? Array.from({ length: optCount }, (_, i) =>
+              v3OptionId(selectedCat.code, i + 1)
+            )
+          : selectedCat.options.map((opt) => opt.id);
+      const fanSpread =
+        optCount > 0
+          ? Math.min(Math.PI * 0.72, Math.max(0.7, optCount * 0.36))
+          : 0;
 
-      selectedCat.options.forEach((opt, idx) => {
+      optionIds.forEach((optId, idx) => {
         const offsetRatio =
           optCount === 1 ? 0 : idx / (optCount - 1) - 0.5;
         const angle = baseAngle + offsetRatio * fanSpread;
         const rawX = cx + ring2Radius * Math.cos(angle);
         const rawY = cy + ring2Radius * Math.sin(angle);
-        ring2Positions.set(opt.id, {
+        ring2Positions.set(optId, {
           x: Math.max(railW + 26, Math.min(w - 26, rawX)),
           y: Math.max(48, Math.min(h - 26, rawY)),
           angle,
@@ -269,20 +480,34 @@ function RadialContextMenu({
       ring2Positions,
       selectedCat,
     };
-  }, [size, target, activeCatId]);
+  }, [size, target, activeCatId, anchor, variant]);
 
   const { cx, cy, ring1Radius, ring1Positions, ring2Positions, selectedCat } =
     layout;
 
+  const categories =
+    variant === 'v3' ? RADIAL_CATEGORIES.slice(0, 4) : RADIAL_CATEGORIES;
+  const activeOptions = selectedCat
+    ? variant === 'v3'
+      ? makeV3Options(
+          selectedCat.code,
+          V3_OPTION_COUNTS[categories.indexOf(selectedCat)] ?? 0
+        )
+      : selectedCat.options
+    : [];
   const activeOpt =
-    selectedCat?.options.find((o) => o.id === activeOptId) ?? null;
+    activeOptions.find((o) => o.id === activeOptId) ?? null;
+  const activeCat =
+    variant === 'v3'
+      ? (categories.find((c) => c.id === activeCatId) ?? null)
+      : selectedCat;
 
-  const ring1StepAngle = (Math.PI * 2) / RADIAL_CATEGORIES.length;
-  const ring2OptionCount = selectedCat ? selectedCat.options.length : 0;
-  const ring2FanSpread = Math.min(
-    Math.PI * 0.72,
-    Math.max(0.7, ring2OptionCount * 0.36)
-  );
+  const ring1StepAngle = (Math.PI * 2) / categories.length;
+  const ring2OptionCount = activeOptions.length;
+  const ring2FanSpread =
+    ring2OptionCount > 0
+      ? Math.min(Math.PI * 0.72, Math.max(0.7, ring2OptionCount * 0.36))
+      : 0;
   const ring2SectorHalfStep =
     ring2OptionCount > 1
       ? Math.min(0.24, (ring2FanSpread / (ring2OptionCount - 1)) * 0.43)
@@ -295,6 +520,7 @@ function RadialContextMenu({
 
   const handlePickOption = (opt: RadialOption) => {
     setActiveOptId(opt.id);
+    setNotice(null);
     setPicked(`${opt.code} · ${optLabel(opt)}`);
   };
 
@@ -303,43 +529,116 @@ function RadialContextMenu({
       ? ` · ${target.lat.toFixed(4)}, ${target.lon.toFixed(4)}`
       : '';
 
+  const v3CountFor = (cat: RadialCategory) =>
+    V3_OPTION_COUNTS[categories.indexOf(cat)] ?? 0;
+
+  const activateCat = (cat: RadialCategory, toggleOnSame = false) => {
+    if (variant === 'v3') {
+      const count = v3CountFor(cat);
+      if (count === 0) {
+        setActiveCatId(cat.id);
+        setActiveOptId(null);
+        setPicked(null);
+        setNotice(t('dev.radial.noOptions'));
+        return;
+      }
+      if (toggleOnSame && activeCatId === cat.id) {
+        setActiveCatId(null);
+        setActiveOptId(null);
+        setPicked(null);
+        setNotice(null);
+        return;
+      }
+    }
+    setActiveCatId(cat.id);
+    setActiveOptId(null);
+    setNotice(null);
+  };
+
+  const pointerPos = (e: ReactPointerEvent) => {
+    const rect = rootRef.current?.getBoundingClientRect();
+    if (!rect) return null;
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  };
+
+  const handlePointerDown = (e: ReactPointerEvent) => {
+    if (variant !== 'v3') return;
+    const p = pointerPos(e);
+    if (!p) return;
+    if (Math.hypot(p.x - cx, p.y - cy) > 48) return;
+    pointerRef.current = { id: e.pointerId, x: p.x, y: p.y };
+  };
+
+  const handlePointerMove = (e: ReactPointerEvent) => {
+    if (variant !== 'v3') return;
+    const start = pointerRef.current;
+    if (!start || start.id !== e.pointerId) return;
+    const p = pointerPos(e);
+    if (!p) return;
+    const dx = p.x - cx;
+    const dy = p.y - cy;
+    if (Math.hypot(dx, dy) < 28) return;
+    if (Math.abs(dx) < V3_AXIS_GAP || Math.abs(dy) < V3_AXIS_GAP) return;
+    const sx = dx >= 0 ? 1 : -1;
+    const sy = dy >= 0 ? 1 : -1;
+    const idx = V3_QUADRANTS.findIndex(
+      (q) => q[0] === sx && q[1] === sy
+    );
+    if (idx < 0) return;
+    const cat = categories[idx];
+    if (!cat || activeCatId === cat.id) return;
+    activateCat(cat);
+  };
+
+  const handlePointerUp = (e: ReactPointerEvent) => {
+    if (pointerRef.current?.id === e.pointerId) pointerRef.current = null;
+  };
+
   return (
     <div
       ref={rootRef}
       role="menu"
       aria-label={t('dev.radial.ariaLabel')}
       data-radial-context-menu
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerUp}
       onContextMenu={(e) => {
         e.preventDefault();
         onClose();
       }}
       className="pointer-events-auto absolute inset-0 z-[35] select-none touch-none"
     >
-      {/* Przyciemnienie tła — kliknięcie poza menu zamyka */}
+      {/* Przezroczysta warstwa — kliknięcie poza menu zamyka (bez przyciemniania tła) */}
       <div
         aria-hidden="true"
         onClick={onClose}
-        className="absolute inset-0 bg-[var(--canvas-bg)]/35"
+        className="absolute inset-0 bg-transparent"
       />
 
       {/* Górny pasek: aktywna ścieżka kategorii → opcji */}
       <div className="pointer-events-none absolute left-1/2 top-2.5 z-30 flex max-w-[calc(100%-24px)] -translate-x-1/2 flex-col items-center gap-1.5">
-        <div className="pointer-events-auto flex max-w-full items-center gap-2 rounded-[6px] border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-3 py-1.5 text-xs shadow-[var(--shadow-popover)]">
-          {selectedCat ? (
+        <div
+          className={`pointer-events-auto flex max-w-full items-center gap-2 rounded-[6px] border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-3 py-1.5 text-xs shadow-[var(--shadow-popover)]${
+            variant === 'v3' ? ' hidden' : ''
+          }`}
+        >
+          {activeCat ? (
             <>
               <span
                 className="h-2.5 w-2.5 shrink-0 rounded-full"
-                style={{ backgroundColor: selectedCat.color }}
+                style={{ backgroundColor: activeCat.color }}
               />
               {renderNodeIcon(
-                selectedCat.icon,
+                activeCat.icon,
                 'h-3.5 w-3.5 shrink-0 text-[var(--text-primary)]'
               )}
               <span className="font-mono font-semibold text-[var(--text-primary)]">
-                {selectedCat.code}
+                {activeCat.code}
               </span>
               <span className="truncate text-[var(--text-secondary)]">
-                {catLabel(selectedCat)}
+                {catLabel(activeCat)}
               </span>
               {activeOpt && (
                 <>
@@ -370,20 +669,32 @@ function RadialContextMenu({
         className="pointer-events-none absolute inset-0 z-[1] h-full w-full overflow-visible"
         aria-hidden="true"
       >
-        {RADIAL_CATEGORIES.map((cat) => {
+        {categories.map((cat, idx) => {
           const pos = ring1Positions.get(cat.id);
           if (!pos) return null;
-          const active = selectedCat?.id === cat.id;
-          const dimmed = Boolean(selectedCat && !active);
+          const active = activeCat?.id === cat.id;
+          const dimmed = Boolean(activeCat && !active);
           const halfStep = ring1StepAngle * 0.44;
-          const d = buildSectorPath(
-            cx,
-            cy,
-            ring1Radius - 21,
-            ring1Radius + 21,
-            pos.angle - halfStep,
-            pos.angle + halfStep
-          );
+          const quadrant = V3_QUADRANTS[idx] ?? V3_QUADRANTS[0];
+          const d =
+            variant === 'v3'
+              ? buildQuadrantSectorPath(
+                  cx,
+                  cy,
+                  ring1Radius - 21,
+                  ring1Radius + 21,
+                  V3_AXIS_GAP,
+                  quadrant[0],
+                  quadrant[1]
+                )
+              : buildSectorPath(
+                  cx,
+                  cy,
+                  ring1Radius - 21,
+                  ring1Radius + 21,
+                  pos.angle - halfStep,
+                  pos.angle + halfStep
+                );
           return (
             <g key={`sec-${cat.id}`} opacity={dimmed ? 0.56 : 1}>
               {active && (
@@ -415,20 +726,49 @@ function RadialContextMenu({
         })}
 
         {selectedCat &&
-          selectedCat.options.map((opt) => {
+          activeOptions.map((opt, optIdx) => {
             const pos = ring2Positions.get(opt.id);
             if (!pos) return null;
             const active = activeOptId === opt.id;
             const optAngle = Math.atan2(pos.y - cy, pos.x - cx);
             const optDist = Math.hypot(pos.x - cx, pos.y - cy);
-            const d = buildSectorPath(
-              cx,
-              cy,
-              Math.max(ring1Radius + 24, optDist - 21),
-              optDist + 21,
-              optAngle - ring2SectorHalfStep,
-              optAngle + ring2SectorHalfStep
-            );
+            const innerR = Math.max(ring1Radius + 24, optDist - 21);
+            const outerR = optDist + 21;
+            let d: string;
+            if (variant === 'v3') {
+              const catIdx = categories.indexOf(selectedCat);
+              const quadrant = V3_QUADRANTS[catIdx] ?? V3_QUADRANTS[0];
+              const baseAngle =
+                ring1Positions.get(selectedCat.id)?.angle ?? -Math.PI / 2;
+              const angles = activeOptions.map((_, i) =>
+                ring2OptionCount === 1
+                  ? baseAngle
+                  : baseAngle +
+                    (i / (ring2OptionCount - 1) - 0.5) * ring2FanSpread
+              );
+              d = buildV3OptionPath(
+                cx,
+                cy,
+                innerR,
+                outerR,
+                v3OptionPlanes(
+                  quadrant[0],
+                  quadrant[1],
+                  angles,
+                  optIdx,
+                  V3_W2_GAP_TOTAL / 2
+                )
+              );
+            } else {
+              d = buildSectorPath(
+                cx,
+                cy,
+                innerR,
+                outerR,
+                optAngle - ring2SectorHalfStep,
+                optAngle + ring2SectorHalfStep
+              );
+            }
             return (
               <g key={`sec2-${opt.id}`}>
                 {active && (
@@ -460,27 +800,29 @@ function RadialContextMenu({
           })}
       </svg>
 
-      {/* Środek: zamknięcie menu */}
-      <button
-        type="button"
-        onClick={onClose}
-        title={t('common.close')}
-        aria-label={t('common.close')}
-        style={{
-          left: `${cx}px`,
-          top: `${cy}px`,
-          boxShadow: selectedCat
-            ? `0 0 14px 1px ${selectedCat.color}`
-            : '0 0 0 3px var(--border-ring), var(--shadow-popover)',
-          borderColor: selectedCat ? selectedCat.color : undefined,
-        }}
-        className="absolute z-[14] flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-2 border-[var(--border-strong)] bg-[var(--surface-elevated)] text-[var(--text-primary)] shadow-[var(--shadow-popover)] focus-visible:outline-none"
-      >
-        <X className="h-4 w-4" />
-      </button>
+      {/* Środek: zamknięcie menu (tylko v1 — w v3 w środku zostaje widoczny krzyż) */}
+      {variant !== 'v3' && (
+        <button
+          type="button"
+          onClick={onClose}
+          title={t('common.close')}
+          aria-label={t('common.close')}
+          style={{
+            left: `${cx}px`,
+            top: `${cy}px`,
+            boxShadow: selectedCat
+              ? `0 0 14px 1px ${selectedCat.color}`
+              : '0 0 0 3px var(--border-ring), var(--shadow-popover)',
+            borderColor: selectedCat ? selectedCat.color : undefined,
+          }}
+          className="absolute z-[14] flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-2 border-[var(--border-strong)] bg-[var(--surface-elevated)] text-[var(--text-primary)] shadow-[var(--shadow-popover)] focus-visible:outline-none"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      )}
 
       {/* Pierścień 1: kategorie (W1·x) */}
-      {RADIAL_CATEGORIES.map((cat) => {
+      {categories.map((cat) => {
         const pos = ring1Positions.get(cat.id);
         if (!pos) return null;
         const isSelected = activeCatId === cat.id;
@@ -491,20 +833,21 @@ function RadialContextMenu({
             type="button"
             role="menuitem"
             data-radial-slot={`W1·${cat.code}`}
-            aria-expanded={isSelected}
+            aria-expanded={variant === 'v3' ? undefined : isSelected}
             aria-label={`${cat.code} · ${catLabel(cat)}`}
             onMouseEnter={() => {
+              if (variant === 'v3') return;
               setActiveCatId(cat.id);
               setActiveOptId(null);
             }}
             onFocus={() => {
+              if (variant === 'v3') return;
               setActiveCatId(cat.id);
               setActiveOptId(null);
             }}
             onClick={(e) => {
               e.stopPropagation();
-              setActiveCatId(cat.id);
-              setActiveOptId(null);
+              activateCat(cat, true);
             }}
             style={{
               left: `${pos.x}px`,
@@ -542,9 +885,9 @@ function RadialContextMenu({
         );
       })}
 
-      {/* Pierścień 2: opcje wybranej kategorii (W2·x.y) */}
+      {/* Pierścień 2: opcje wybranej kategorii (W2·x.y) — v1: 4 opcje; v3: wachlarz 2/3/4/0 */}
       {selectedCat &&
-        selectedCat.options.map((opt) => {
+        activeOptions.map((opt) => {
           const pos2 = ring2Positions.get(opt.id);
           if (!pos2) return null;
           const isOptActive = activeOptId === opt.id;
@@ -567,19 +910,34 @@ function RadialContextMenu({
               }}
               className="salva-fade-in absolute z-[15] flex h-11 min-h-[44px] w-11 min-w-[44px] -translate-x-1/2 -translate-y-1/2 cursor-pointer flex-col items-center justify-center gap-0.5 border-0 bg-transparent shadow-none transition-opacity focus-visible:outline-none"
             >
-              <span
-                className="flex items-center justify-center"
-                style={{
-                  color: isOptActive
-                    ? selectedCat.color
-                    : 'var(--text-primary)',
-                }}
-              >
-                {renderNodeIcon(opt.icon, 'h-3.5 w-3.5')}
-              </span>
-              <span className="font-mono text-[9px] font-semibold leading-none tabular-nums text-[var(--text-primary)]">
-                {opt.code}
-              </span>
+              {variant === 'v3' ? (
+                <span
+                  className="font-mono text-[11px] font-semibold leading-none tabular-nums"
+                  style={{
+                    color: isOptActive
+                      ? selectedCat.color
+                      : 'var(--text-primary)',
+                  }}
+                >
+                  {opt.code}
+                </span>
+              ) : (
+                <>
+                  <span
+                    className="flex items-center justify-center"
+                    style={{
+                      color: isOptActive
+                        ? selectedCat.color
+                        : 'var(--text-primary)',
+                    }}
+                  >
+                    {renderNodeIcon(opt.icon, 'h-3.5 w-3.5')}
+                  </span>
+                  <span className="font-mono text-[9px] font-semibold leading-none tabular-nums text-[var(--text-primary)]">
+                    {opt.code}
+                  </span>
+                </>
+              )}
               {showDevIndices && (
                 <span
                   aria-hidden="true"
@@ -592,12 +950,12 @@ function RadialContextMenu({
           );
         })}
 
-      {picked && (
+      {(notice || picked) && (
         <div
           role="status"
           className="pointer-events-none absolute bottom-8 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-[6px] border border-[var(--border-strong)] bg-[var(--surface-elevated)]/95 px-3 py-2 font-mono text-[11px] text-[var(--text-primary)] shadow-[var(--shadow-popover)] backdrop-blur-md"
         >
-          {t('dev.radial.picked', { picked })}
+          {notice ?? t('dev.radial.picked', { picked: picked ?? '' })}
         </div>
       )}
     </div>
@@ -614,19 +972,15 @@ export function RadialContextMenuHost() {
   if (!target) return null;
 
   if (contextMenuVersion === 'v2') {
-    return (
-      <FlatContextMenu
-        key={`v2-${target.x}-${target.y}-${target.forceIndices ? 'dev' : 'ptr'}`}
-        target={target}
-        onClose={close}
-      />
-    );
+    return <FlatContextMenu key="v2" onClose={close} />;
   }
 
   return (
     <RadialContextMenu
-      key={`${target.x}-${target.y}-${target.forceIndices ? 'dev' : 'ptr'}`}
+      key={`${contextMenuVersion}-${target.x}-${target.y}-${target.forceIndices ? 'dev' : 'ptr'}`}
       target={target}
+      anchor={contextMenuVersion === 'v3' ? 'center' : 'pointer'}
+      variant={contextMenuVersion === 'v3' ? 'v3' : 'v1'}
       showDevIndices={showMenuSlots || Boolean(target.forceIndices)}
       onClose={close}
     />

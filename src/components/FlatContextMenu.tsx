@@ -1,52 +1,34 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useI18n } from '@/lib/i18n';
-import type { ContextMenuTarget } from '@/lib/contracts/contextMenu';
 
 const TILE_NUMBERS = ['1', '2', '3', '4'] as const;
 const AUX_NUMBERS = ['1', '2', '3', '4'] as const;
 
-/** Wymiary menu v2 (px) — płaskie kafelki 2×2 + pionowa kolumna małych kwadratów. */
-const TILE_W = 104;
-const TILE_H = 96;
+/**
+ * Wymiary menu v2 (px): płaskie prostokątne kafelki 2×2 wokół krzyża mapy
+ * (szczelina między kafelkami wypada w środku mapy) + pionowa kolumna małych
+ * kwadratów pomocniczych po prawej. Szerokość kafelków jest elastyczna
+ * (grid 1fr), wysokość stała 72 px — zawsze prostokąty, nie kwadraty.
+ */
+const TILE_H = 72;
 const AUX_SIZE = 44;
-const GAP = 8;
-const MENU_W = TILE_W * 2 + GAP + GAP + AUX_SIZE;
-const MENU_H = TILE_H * 2 + GAP;
+const GAP = 16;
+const MAX_W = 320;
+const RIGHT_RAIL_OFFSET = (AUX_SIZE + GAP) / 2;
 
 type Selection = { kind: 'tile' | 'aux'; id: string } | null;
 
-function clamp(value: number, min: number, max: number): number {
-  return Math.max(min, Math.min(Math.max(min, max), value));
-}
-
 /**
  * Eksperymentalne menu kontekstowe v2 — płaskie, niezaokrąglone elementy:
- * siatka 2×2 dużych kafelków z numerami + pionowa kolumna małych kwadratów
- * pomocniczych po prawej. Na razie mockup (numery zamiast akcji), podpięte
- * pod ten sam kontrakt co menu pierścieniowe v1.
+ * siatka 2×2 prostokątnych kafelków z numerami + pionowa kolumna małych
+ * kwadratów pomocniczych po prawej. Zawsze pojawia się przy krzyżu w środku
+ * mapy (nie w punkcie kliknięcia). Na razie mockup (numery zamiast akcji),
+ * podpięte pod ten sam kontrakt co menu pierścieniowe v1.
  */
-export function FlatContextMenu({
-  target,
-  onClose,
-}: {
-  target: ContextMenuTarget;
-  onClose: () => void;
-}) {
+export function FlatContextMenu({ onClose }: { onClose: () => void }) {
   const { t } = useI18n();
-  const rootRef = useRef<HTMLDivElement | null>(null);
-  const [size, setSize] = useState({ w: 0, h: 0 });
   const [selected, setSelected] = useState<Selection>(null);
   const [picked, setPicked] = useState<string | null>(null);
-
-  useEffect(() => {
-    const el = rootRef.current;
-    if (!el) return;
-    const update = () => setSize({ w: el.clientWidth, h: el.clientHeight });
-    update();
-    const ro = new ResizeObserver(update);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -61,11 +43,6 @@ export function FlatContextMenu({
     const timer = window.setTimeout(() => setPicked(null), 1800);
     return () => window.clearTimeout(timer);
   }, [picked]);
-
-  const w = Math.max(320, size.w);
-  const h = Math.max(260, size.h);
-  const cx = clamp(target.x, MENU_W / 2 + 8, w - MENU_W / 2 - 8);
-  const cy = clamp(target.y, MENU_H / 2 + 8, h - MENU_H / 2 - 8);
 
   const pick = (kind: 'tile' | 'aux', id: string) => {
     if (selected?.kind === kind && selected.id === id) {
@@ -86,7 +63,6 @@ export function FlatContextMenu({
 
   return (
     <div
-      ref={rootRef}
       role="menu"
       aria-label={t('dev.radial.ariaLabel')}
       data-flat-context-menu
@@ -99,23 +75,22 @@ export function FlatContextMenu({
       <div
         aria-hidden="true"
         onClick={onClose}
-        className="absolute inset-0 bg-[var(--canvas-bg)]/35"
+        className="absolute inset-0 bg-transparent"
       />
 
+      {/* Środek siatki = środek mapy (krzyż); kolumna pomocnicza po prawej. */}
       <div
-        className="absolute z-10 flex items-start"
+        className="absolute left-1/2 top-1/2 flex items-center"
         style={{
-          left: `${cx}px`,
-          top: `${cy}px`,
-          width: `${MENU_W}px`,
-          transform: 'translate(-50%, -50%)',
+          width: `min(${MAX_W}px, calc(100% - 72px))`,
           gap: `${GAP}px`,
+          transform: `translate(calc(-50% + ${RIGHT_RAIL_OFFSET}px), -50%)`,
         }}
       >
         <div
-          className="grid shrink-0"
+          className="grid min-w-0 flex-1"
           style={{
-            gridTemplateColumns: `repeat(2, ${TILE_W}px)`,
+            gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
             gap: `${GAP}px`,
           }}
         >
@@ -134,7 +109,7 @@ export function FlatContextMenu({
                   pick('tile', id);
                 }}
                 className={`${itemClass(active)} text-2xl font-semibold tabular-nums`}
-                style={{ width: `${TILE_W}px`, height: `${TILE_H}px` }}
+                style={{ height: `${TILE_H}px` }}
               >
                 {id}
               </button>
@@ -144,7 +119,7 @@ export function FlatContextMenu({
 
         <div
           className="flex shrink-0 flex-col"
-          style={{ gap: `${GAP}px` }}
+          style={{ gap: `${GAP}px`, width: `${AUX_SIZE}px` }}
           data-flat-context-menu-aux
         >
           {AUX_NUMBERS.map((id) => {

@@ -1,13 +1,16 @@
 import { Crosshair } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
+import { cn } from '@/lib/cn';
 import { openContextMenu } from '@/lib/contracts/contextMenu';
-import { useDevPrefsStore } from '@/lib/contracts/dev';
+import { useDevPrefsStore, type ContextMenuVersion } from '@/lib/contracts/dev';
 import { useAppearanceStore } from '@/lib/contracts/appearance';
 import { useLocationStore } from '@/lib/contracts/location';
 import { formatMgrs, formatWgs84 } from '@/lib/geo/coords';
 import { getCanvasSize } from '@/lib/map/api';
 import { ReadoutRow } from '@/components/ui';
 import { ToggleRow } from './Controls';
+
+const CONTEXT_MENU_VERSIONS: ContextMenuVersion[] = ['v1', 'v2', 'v3'];
 
 const ROW_ACTION_CLASS =
   'flex min-h-[48px] w-full cursor-pointer items-center gap-2 py-2.5 text-left text-xs font-medium text-[var(--text-primary)] transition-colors hover:text-[var(--text-secondary)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)] disabled:cursor-not-allowed disabled:opacity-40';
@@ -57,12 +60,42 @@ export function DevSettingsCategory() {
           checked={showMenuSlots}
           onChange={setShowMenuSlots}
         />
-        <ToggleRow
-          label={t('dev.menuVersionLabel')}
-          hint={t('dev.menuVersionHint')}
-          checked={contextMenuVersion === 'v2'}
-          onChange={(checked) => setContextMenuVersion(checked ? 'v2' : 'v1')}
-        />
+        <div className="space-y-2 py-2.5">
+          <div className="min-w-0">
+            <div className="text-xs font-medium text-[var(--text-primary)]">
+              {t('dev.menuVersionLabel')}
+            </div>
+            <div className="text-[10px] text-[var(--text-muted)]">
+              {t('dev.menuVersionHint')}
+            </div>
+          </div>
+          <div
+            role="radiogroup"
+            aria-label={t('dev.menuVersionLabel')}
+            className="grid grid-cols-3 gap-1.5"
+          >
+            {CONTEXT_MENU_VERSIONS.map((version) => {
+              const active = contextMenuVersion === version;
+              return (
+                <button
+                  key={version}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => setContextMenuVersion(version)}
+                  className={cn(
+                    'min-h-[44px] cursor-pointer rounded-[6px] border font-mono text-[11px] font-semibold uppercase transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)]',
+                    active
+                      ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-primary-fg)]'
+                      : 'border-[var(--border-subtle)] bg-transparent text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)]'
+                  )}
+                >
+                  {version}
+                </button>
+              );
+            })}
+          </div>
+        </div>
         <ToggleRow
           label={t('dev.hideTargetAreaLabel')}
           hint={t('dev.hideTargetAreaHint')}
