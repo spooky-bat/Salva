@@ -1201,6 +1201,60 @@ code, pre { font-family: var(--font-mono); }
 @media (max-width: 520px) {
   .cm2-map { min-height: 360px; }
 }
+/* ============================ 08.6 — RADIAL v3 NA KRZYŻU (cm3) ============================ */
+.cm3-map {
+  position: relative; min-height: 480px; overflow: hidden;
+  border-radius: 0; border: 1px solid var(--border-subtle); background-color: #0a0a0a;
+  background-image:
+    repeating-radial-gradient(circle at 76% 28%, transparent 0 19px, rgba(103, 184, 200, 0.07) 19px 20px),
+    repeating-radial-gradient(circle at 20% 78%, transparent 0 25px, rgba(63, 185, 80, 0.055) 25px 26px),
+    linear-gradient(rgba(255, 255, 255, 0.032) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.032) 1px, transparent 1px),
+    radial-gradient(120% 100% at 22% 8%, #242a27 0%, #131615 52%, #0a0a0a 100%);
+  background-size: auto, auto, 36px 36px, 36px 36px, auto;
+  cursor: default; -webkit-user-select: none; user-select: none;
+}
+.cm3-crosshair { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.cm3-crosshair::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px;
+  background: linear-gradient(90deg, rgba(242, 242, 242, 0.26) 0 calc(50% - 8px), transparent calc(50% - 8px) calc(50% + 8px), rgba(242, 242, 242, 0.26) calc(50% + 8px) 100%);
+}
+.cm3-crosshair::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 1px;
+  background: linear-gradient(180deg, rgba(242, 242, 242, 0.26) 0 calc(50% - 8px), transparent calc(50% - 8px) calc(50% + 8px), rgba(242, 242, 242, 0.26) calc(50% + 8px) 100%);
+}
+.cm3-cross { position: absolute; left: 50%; top: 50%; z-index: 1; width: 12px; height: 12px; transform: translate(-50%, -50%); pointer-events: none; }
+.cm3-cross::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(242, 242, 242, 0.75); }
+.cm3-cross::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: rgba(242, 242, 242, 0.75); }
+.cm3-svg { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.cm3-cat, .cm3-opt {
+  position: absolute; z-index: 3; display: flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0;
+  transform: translate(-50%, -50%); border: 0; border-radius: 0; background: transparent;
+  cursor: pointer; box-shadow: none; -webkit-tap-highlight-color: transparent;
+  transition: opacity 0.15s ease, color 0.15s ease;
+}
+.cm3-cat { flex-direction: column; gap: 2px; }
+.cm3-cat__icon { display: inline-flex; align-items: center; justify-content: center; color: var(--text-primary); transition: color 0.15s ease; }
+.cm3-cat__icon svg { width: 16px; height: 16px; flex-shrink: 0; }
+.cm3-cat__code { font-family: var(--font-mono); font-size: 9px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; color: var(--text-muted); transition: color 0.15s ease; }
+.cm3-cat:hover .cm3-cat__icon, .cm3-cat:focus-visible .cm3-cat__icon { color: var(--cm3-color); }
+.cm3-cat[aria-pressed="true"] .cm3-cat__icon { color: var(--cm3-color); }
+.cm3-cat[aria-pressed="true"] .cm3-cat__code { color: var(--text-primary); }
+.cm3-cat:focus-visible, .cm3-opt:focus-visible { outline: none; }
+.cm3-opt__num { font-family: var(--font-mono); font-size: 11px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; color: var(--text-primary); transition: color 0.15s ease; }
+.cm3-opt[aria-pressed="true"] .cm3-opt__num { color: var(--cm3-color); }
+.cm3-toast {
+  position: absolute; left: 50%; bottom: 32px; z-index: 4; transform: translateX(-50%);
+  pointer-events: none; white-space: nowrap; border-radius: 6px; border: 1px solid var(--border-strong);
+  background: rgba(24, 24, 24, 0.95); color: var(--text-primary);
+  padding: 8px 12px; font-family: var(--font-mono); font-size: 11px; line-height: 1.5;
+  box-shadow: var(--shadow-popover); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.cm3-toast[hidden] { display: none !important; }
+@media (max-width: 520px) {
+  .cm3-map { min-height: 440px; }
+}
 </style>
 </head>
 
@@ -3014,8 +3068,8 @@ export const MAP_TEXT_PANEL_CLASS =
             <p class="sec-desc">
               Menu kontekstowe otwiera się na mapie prawym przyciskiem myszy (docelowo także długim przytrzymaniem na dotyku)
               i nakłada przezroczystą warstwę (bez przyciemniania tła). Obecny styl to <b>dwupierścieniowe menu wycinków koła</b>:
-              <b>W1</b> to 6 kategorii, <b>W2</b> to 4 opcje wybranej kategorii. Sekcja dokumentuje styl pierścieniowy v1 (<b>08.1–08.4</b>)
-              i płaski wariant v2 (<b>08.5</b>) dostępny w Ustawieniach → Deweloperskich.
+              <b>W1</b> to 6 kategorii, <b>W2</b> to 4 opcje wybranej kategorii. Sekcja dokumentuje styl pierścieniowy v1 (<b>08.1–08.4</b>),
+              płaski wariant v2 (<b>08.5</b>) i pierścieniowy wariant v3 na krzyżu (<b>08.6</b>) — dostępne w Ustawieniach → Deweloperskich.
             </p>
           </div>
         </header>
@@ -3620,6 +3674,70 @@ const RIGHT_RAIL_OFFSET = (AUX_SIZE + GAP) / 2; <span class="cm">// 30 px</span>
             <code>minmax(0, 1fr)</code> i pionowa kolumna pomocnicza są na to gotowe bez zmian w CSS.
           </p>
         </div>
+        <div class="sub-head">
+          <h3><span class="idx">08.6</span>Wersja 3 — pierścieniowe na krzyżu (4 ćwiartki + W2 2/3/4/0)</h3>
+          <p>Eksperyment v3: cztery wycinki W1 w ćwiartkach wokół krzyża (bez środkowego X i bez górnej podpowiedzi), a po wybraniu ćwiartki opcje W2 w stałych slotach 30°. Mockup 1:1 z <code>RadialContextMenu.tsx</code> (<code>variant="v3"</code>, <code>anchor="center"</code>).</p>
+        </div>
+
+        <div class="spec">
+          <div class="spec-head">
+            <h4><span class="dot"></span>Interaktywny mockup v3 — kliknij ćwiartkę (2 / 3 / 4 / 0 opcji)</h4>
+            <code class="src-ref">src/components/RadialContextMenu.tsx · v3 · kolory kategorii</code>
+          </div>
+          <div class="stage stage--plain cm3-stage" id="cm3-demo" style="background:#0c0c0c;padding:16px">
+            <div class="cm3-map" id="cm3-map" role="menu" aria-label="Menu kontekstowe — wersja 3 (pierścieniowe na krzyżu, mockup)">
+              <div class="cm3-crosshair" aria-hidden="true"><span class="cm3-cross"></span></div>
+              <svg class="cm3-svg" id="cm3-svg" aria-hidden="true" preserveAspectRatio="none"></svg>
+              <div class="cm3-cats" id="cm3-cats"></div>
+              <div class="cm3-opts" id="cm3-opts"></div>
+              <div class="cm3-toast" id="cm3-toast" role="status" aria-live="polite" hidden></div>
+            </div>
+            <div class="cm-demo-cap"><b>Podgląd interaktywny</b><span>· klik: ćwiartka → opcje → wybór · ponowny klik ćwiartki zamyka · tło / Escape = spoczynek · promienie 78 / 142 px (mobile 64 / 118 px)</span></div>
+          </div>
+          <p class="spec-note">
+            <b>Jak klikać:</b> cztery ćwiartki W1 wokół krzyża — lewo-góra (1, <code>#67b8cc</code>, 2 opcje), prawo-góra (2, <code>#3fb950</code>, 3 opcje),
+            prawo-dół (3, <code>#fbbf24</code>, 4 opcje o kątach 0° / 30° / 60° / 90°), lewo-dół (4, <code>#f87171</code>, 0 opcji → toast „Brak opcji”).
+            Klik / tap ćwiartki otwiera W2 (2 / 3 / 4 wycinki; przy 0 tylko toast); hover lub focus na opcji podświetla ją w kolorze kategorii,
+            klik wybiera i pokazuje na dole toast „Wybrano N · Opcja N” (auto-hide 1800 ms). Ponowny klik tej samej ćwiartki zamyka jej opcje,
+            klik w tło mapy lub <code>Escape</code> wraca do spoczynku. Opcjonalnie: przeciągnięcie od krzyża w stronę ćwiartki
+            (pointerdown ≤ 48 px od środka + pointermove ≥ 28 px) otwiera opcje tej ćwiartki. W v3 nie ma środkowego X ani górnej podpowiedzi,
+            a tło nie jest przyciemniane.
+          </p>
+        </div>
+
+        <div class="spec">
+          <div class="spec-head">
+            <h4><span class="dot"></span>Stałe v3</h4>
+            <code class="src-ref">V3_AXIS_GAP · V3_QUADRANTS · V3_OPTION_COUNTS · V3_W2_SLOT · V3_W2_GAP_TOTAL</code>
+          </div>
+          <p class="spec-note">
+            <b>Geometria v3:</b> W1 — 4 ćwiartki na promieniu 78 px (mobile 64 px), grubość ±21 px (57..99), krawędzie równoległe do osi krzyża
+            odsunięte o 10 px (<code>V3_AXIS_GAP</code>); kategoria 1 lewo-góra, 2 prawo-góra, 3 prawo-dół, 4 lewo-dół (kąty −135°, −45°, 45°, 135°).
+            W2 — promień 142 px (mobile 118 px), grubość ±21 px (121..163), stały slot 30° (<code>V3_W2_SLOT = π/6</code>) wyśrodkowany na kącie
+            aktywnej ćwiartki; liczba opcji <code>V3_OPTION_COUNTS = [2, 3, 4, 0]</code>; przerwy między sąsiednimi opcjami to 10 px łącznie
+            (po 5 px od promienia granicznego) wzdłuż promieni przez środek, a skrajne krawędzie są odsunięte o 10 px od promienia granicznego —
+            krawędzie są równoległe do promieni, nie promieniste kliny. Aktywna ćwiartka: fill koloru 20%, stroke 2 px, poświata 8 px @ 0,22;
+            aktywna opcja: fill 22%, stroke 2 px, poświata 8 px @ 0,24; pozostałe ćwiartki przygaszone (wycinki 0,56 / węzły 0,58).
+            Kolory kategorii: 1 <code>#67b8cc</code> (crosshair), 2 <code>#3fb950</code> (pen), 3 <code>#fbbf24</code> (pin), 4 <code>#f87171</code> (eye).
+            W aplikacji wariant v3 wybiera się w Ustawieniach → Deweloperskich (<code>contextMenuVersion = 'v3'</code>).
+          </p>
+          <div class="code-wrap">
+            <button type="button" class="copy-btn" data-copy="cm3-code-js">Kopiuj</button>
+            <pre><code id="cm3-code-js"><span class="cm">// src/components/RadialContextMenu.tsx — v3 (anchor="center", variant="v3")</span>
+const V3_AXIS_GAP = 10;                     <span class="cm">// krawędź wycinka 10 px od osi krzyża</span>
+const V3_QUADRANTS = [[-1,-1],[1,-1],[1,1],[-1,1]]; <span class="cm">// 1 LG, 2 PG, 3 PD, 4 LD</span>
+const V3_OPTION_COUNTS = [2, 3, 4, 0];      <span class="cm">// liczba opcji W2 w każdej ćwiartce</span>
+const V3_W2_SLOT = Math.PI / 6;             <span class="cm">// stały slot 30° na opcję</span>
+const V3_W2_GAP_TOTAL = 10;                 <span class="cm">// przerwa między opcjami (po 5 px)</span>
+
+<span class="cm">// W1: ćwiartka pierścienia (R−21 … R+21) z krawędziami równoległymi do osi</span>
+buildQuadrantSectorPath(cx, cy, innerR, outerR, V3_AXIS_GAP, sx, sy);
+<span class="cm">// W2: kąt opcji = kątBazowy + (i − (n − 1) / 2) × V3_W2_SLOT;</span>
+<span class="cm">//     wycinek = pierścień ∩ półpłaszczyzny (v3OptionPlanes + buildV3OptionPath, krok 0,5°)</span>
+<span class="cm">// kotwica: cx = w / 2, cy = h / 2 (anchor="center") — zawsze środek mapy / krzyża</span>
+<span class="cm">// promienie: 78 / 142 px (normal) lub 64 / 118 px (compact: h &lt; 460 || w &lt; 520)</span></code></pre>
+          </div>
+        </div>
       </section>
 
     </div>
@@ -3863,6 +3981,356 @@ const RIGHT_RAIL_OFFSET = (AUX_SIZE + GAP) / 2; <span class="cm">// 30 px</span>
     });
   }
 
+  /* ==================== 08.6 — mockup v3: pierścieniowe na krzyżu (4 ćwiartki + W2 2/3/4/0) ==================== */
+  var cm3Root = document.getElementById('cm3-demo');
+  if (cm3Root) {
+    var cm3Map = document.getElementById('cm3-map');
+    var cm3Svg = document.getElementById('cm3-svg');
+    var cm3CatsHost = document.getElementById('cm3-cats');
+    var cm3OptsHost = document.getElementById('cm3-opts');
+    var cm3Toast = document.getElementById('cm3-toast');
+
+    var CM3_AXIS_GAP = 10;
+    var CM3_W2_GAP_TOTAL = 10;
+    var CM3_W2_SLOT = Math.PI / 6;
+    var CM3_CATS = [
+      { code: '1', color: '#67b8cc', icon: 'crosshair', sx: -1, sy: -1, angle: -135, count: 2 },
+      { code: '2', color: '#3fb950', icon: 'pen', sx: 1, sy: -1, angle: -45, count: 3 },
+      { code: '3', color: '#fbbf24', icon: 'pin', sx: 1, sy: 1, angle: 45, count: 4 },
+      { code: '4', color: '#f87171', icon: 'eye', sx: -1, sy: 1, angle: 135, count: 0 }
+    ];
+    var CM3_ICONS = {
+      crosshair: '<circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/>',
+      pen: '<path d="M15.707 21.293a1 1 0 0 1-1.414 0l-1.586-1.586a1 1 0 0 1 0-1.414l5.586-5.586a1 1 0 0 1 1.414 0l1.586 1.586a1 1 0 0 1 0 1.414z"/><path d="m18 13-1.375-6.874a1 1 0 0 0-.746-.776L3.235 2.028a1 1 0 0 0-1.207 1.207L5.35 15.879a1 1 0 0 0 .776.746L13 18"/><path d="m2.3 2.3 7.286 7.286"/><circle cx="11" cy="11" r="2"/>',
+      pin: '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+      eye: '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>'
+    };
+
+    var cm3State = { cat: null, opt: null };
+    var cm3Timer = null;
+    var cm3Layout = null;
+    var cm3CatButtons = [];
+    var cm3Pointer = null;
+    var cm3Swiped = false;
+
+    function cm3Fmt(n) { return n.toFixed(1); }
+    function cm3Icon(name) {
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + CM3_ICONS[name] + '</svg>';
+    }
+
+    /* buildQuadrantSectorPath — 1:1 z RadialContextMenu.tsx */
+    function cm3QuadrantPath(cx, cy, innerR, outerR, gap, sx, sy) {
+      var outerOnAxis = Math.sqrt(Math.max(0, outerR * outerR - gap * gap));
+      var innerOnAxis = Math.sqrt(Math.max(0, innerR * innerR - gap * gap));
+      var x1 = cx + sx * outerOnAxis, y1 = cy + sy * gap;
+      var x2 = cx + sx * gap, y2 = cy + sy * outerOnAxis;
+      var x3 = cx + sx * gap, y3 = cy + sy * innerOnAxis;
+      var x4 = cx + sx * innerOnAxis, y4 = cy + sy * gap;
+      var outerSweep = sx === sy ? 1 : 0;
+      return [
+        'M ' + cm3Fmt(x1) + ' ' + cm3Fmt(y1),
+        'A ' + outerR + ' ' + outerR + ' 0 0 ' + outerSweep + ' ' + cm3Fmt(x2) + ' ' + cm3Fmt(y2),
+        'L ' + cm3Fmt(x3) + ' ' + cm3Fmt(y3),
+        'A ' + innerR + ' ' + innerR + ' 0 0 ' + (1 - outerSweep) + ' ' + cm3Fmt(x4) + ' ' + cm3Fmt(y4),
+        'Z'
+      ].join(' ');
+    }
+
+    /* v3OptionPlanes — 1:1 z RadialContextMenu.tsx */
+    function cm3OptionPlanes(angles, index, gapHalf) {
+      var planes = [];
+      var count = angles.length;
+      var beta;
+      if (index > 0) {
+        beta = (angles[index - 1] + angles[index]) / 2;
+        planes.push({ a: -Math.sin(beta), b: Math.cos(beta), c: gapHalf });
+      }
+      if (index < count - 1) {
+        beta = (angles[index] + angles[index + 1]) / 2;
+        planes.push({ a: Math.sin(beta), b: -Math.cos(beta), c: gapHalf });
+      }
+      if (index === 0) {
+        beta = angles[0] - CM3_W2_SLOT / 2;
+        planes.push({ a: -Math.sin(beta), b: Math.cos(beta), c: CM3_AXIS_GAP });
+      }
+      if (index === count - 1) {
+        beta = angles[count - 1] + CM3_W2_SLOT / 2;
+        planes.push({ a: Math.sin(beta), b: -Math.cos(beta), c: CM3_AXIS_GAP });
+      }
+      return planes;
+    }
+
+    /* buildV3OptionPath — 1:1 z RadialContextMenu.tsx (próbkowanie 0,5°) */
+    function cm3OptionPath(cx, cy, innerR, outerR, planes) {
+      var outerPts = [];
+      var innerPts = [];
+      for (var deg = -180; deg < 180; deg += 0.5) {
+        var th = deg * Math.PI / 180;
+        var cos = Math.cos(th);
+        var sin = Math.sin(th);
+        var lo = innerR;
+        var hi = outerR;
+        var ok = true;
+        for (var p = 0; p < planes.length; p++) {
+          var plane = planes[p];
+          var k = plane.a * cos + plane.b * sin;
+          if (Math.abs(k) < 1e-9) {
+            if (plane.c > 1e-9) { ok = false; break; }
+            continue;
+          }
+          var limit = plane.c / k;
+          if (k > 0) { if (limit > lo) lo = limit; }
+          else if (limit < hi) { hi = limit; }
+          if (hi < lo - 1e-6) { ok = false; break; }
+        }
+        if (!ok) continue;
+        lo = Math.max(lo, innerR);
+        hi = Math.min(hi, outerR);
+        if (hi - lo < 0.05) continue;
+        outerPts.push([cx + hi * cos, cy + hi * sin]);
+        innerPts.push([cx + lo * cos, cy + lo * sin]);
+      }
+      if (outerPts.length < 2) return '';
+      var pts = outerPts.concat(innerPts.reverse());
+      return 'M ' + pts.map(function (pt) { return cm3Fmt(pt[0]) + ' ' + cm3Fmt(pt[1]); }).join(' L ') + ' Z';
+    }
+
+    function cm3ComputeLayout() {
+      var w = cm3Map.clientWidth || 320;
+      var h = cm3Map.clientHeight || 300;
+      var compact = h < 460 || w < 520;
+      return { w: w, h: h, cx: w / 2, cy: h / 2, r1: compact ? 64 : 78, r2: compact ? 118 : 142 };
+    }
+
+    function cm3OptionGeometry(catIdx) {
+      var cat = CM3_CATS[catIdx];
+      var base = cat.angle * Math.PI / 180;
+      var n = cat.count;
+      var angles = [];
+      for (var i = 0; i < n; i++) angles.push(base + (i - (n - 1) / 2) * CM3_W2_SLOT);
+      var L = cm3Layout;
+      var opts = angles.map(function (angle) {
+        var rawX = L.cx + L.r2 * Math.cos(angle);
+        var rawY = L.cy + L.r2 * Math.sin(angle);
+        var x = Math.max(26, Math.min(L.w - 26, rawX));
+        var y = Math.max(48, Math.min(L.h - 26, rawY));
+        var dist = Math.sqrt((x - L.cx) * (x - L.cx) + (y - L.cy) * (y - L.cy));
+        return { x: x, y: y, innerR: Math.max(L.r1 + 24, dist - 21), outerR: dist + 21 };
+      });
+      return { angles: angles, opts: opts };
+    }
+
+    function cm3RenderSectors() {
+      var L = cm3Layout;
+      var out = '';
+      CM3_CATS.forEach(function (cat, idx) {
+        var active = cm3State.cat === idx;
+        var dimmed = cm3State.cat !== null && !active;
+        var d = cm3QuadrantPath(L.cx, L.cy, L.r1 - 21, L.r1 + 21, CM3_AXIS_GAP, cat.sx, cat.sy);
+        out += '<g opacity="' + (dimmed ? 0.56 : 1) + '">';
+        if (active) out += '<path d="' + d + '" fill="none" stroke="' + cat.color + '" stroke-width="8" stroke-opacity="0.22" stroke-linejoin="round"/>';
+        out += '<path d="' + d + '" fill="#181818" fill-opacity="0.94" stroke="none"/>';
+        out += '<path d="' + d + '" fill="' + (active ? cat.color : 'none') + '" fill-opacity="' + (active ? 0.2 : 0) + '" stroke="' + (active ? cat.color : '#242424') + '" stroke-width="' + (active ? 2 : 1.25) + '" stroke-linejoin="round"/>';
+        out += '</g>';
+      });
+      if (cm3State.cat !== null && CM3_CATS[cm3State.cat].count > 0) {
+        var cat = CM3_CATS[cm3State.cat];
+        var geo = cm3OptionGeometry(cm3State.cat);
+        geo.opts.forEach(function (o, i) {
+          var active = cm3State.opt === i;
+          var planes = cm3OptionPlanes(geo.angles, i, CM3_W2_GAP_TOTAL / 2);
+          var d = cm3OptionPath(L.cx, L.cy, o.innerR, o.outerR, planes);
+          if (!d) return;
+          out += '<g>';
+          if (active) out += '<path d="' + d + '" fill="none" stroke="' + cat.color + '" stroke-width="8" stroke-opacity="0.24" stroke-linejoin="round"/>';
+          out += '<path d="' + d + '" fill="#181818" fill-opacity="0.95" stroke="none"/>';
+          out += '<path d="' + d + '" fill="' + (active ? cat.color : 'none') + '" fill-opacity="' + (active ? 0.22 : 0) + '" stroke="' + (active ? cat.color : '#242424') + '" stroke-width="' + (active ? 2 : 1.25) + '" stroke-linejoin="round"/>';
+          out += '</g>';
+        });
+      }
+      cm3Svg.setAttribute('viewBox', '0 0 ' + L.w + ' ' + L.h);
+      cm3Svg.innerHTML = out;
+    }
+
+    function cm3BuildCats() {
+      cm3CatsHost.innerHTML = '';
+      cm3CatButtons = CM3_CATS.map(function (cat, idx) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'cm3-cat';
+        b.setAttribute('role', 'menuitem');
+        b.setAttribute('aria-label', cat.code + ' · Kategoria ' + cat.code);
+        b.setAttribute('aria-pressed', 'false');
+        b.setAttribute('data-cm3-cat', String(idx));
+        b.style.setProperty('--cm3-color', cat.color);
+        b.innerHTML = '<span class="cm3-cat__icon" aria-hidden="true">' + cm3Icon(cat.icon) + '</span><span class="cm3-cat__code">' + cat.code + '</span>';
+        b.addEventListener('click', function (e) {
+          e.stopPropagation();
+          cm3ActivateCat(idx);
+        });
+        cm3CatsHost.appendChild(b);
+        return b;
+      });
+    }
+
+    function cm3UpdateCats() {
+      var L = cm3Layout;
+      cm3CatButtons.forEach(function (b, idx) {
+        var cat = CM3_CATS[idx];
+        var a = cat.angle * Math.PI / 180;
+        b.style.left = (L.cx + L.r1 * Math.cos(a)).toFixed(1) + 'px';
+        b.style.top = (L.cy + L.r1 * Math.sin(a)).toFixed(1) + 'px';
+        var selected = cm3State.cat === idx;
+        b.setAttribute('aria-pressed', selected ? 'true' : 'false');
+        b.style.opacity = (cm3State.cat !== null && !selected) ? '0.58' : '1';
+      });
+    }
+
+    function cm3BuildOpts() {
+      cm3OptsHost.innerHTML = '';
+      if (cm3State.cat === null) return;
+      var cat = CM3_CATS[cm3State.cat];
+      if (cat.count === 0) return;
+      var geo = cm3OptionGeometry(cm3State.cat);
+      geo.opts.forEach(function (o, idx) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'cm3-opt';
+        b.setAttribute('role', 'menuitem');
+        b.setAttribute('aria-label', (idx + 1) + ' · Opcja ' + (idx + 1));
+        b.setAttribute('aria-pressed', cm3State.opt === idx ? 'true' : 'false');
+        b.setAttribute('data-cm3-opt', String(idx));
+        b.style.left = o.x.toFixed(1) + 'px';
+        b.style.top = o.y.toFixed(1) + 'px';
+        b.style.setProperty('--cm3-color', cat.color);
+        b.innerHTML = '<span class="cm3-opt__num">' + (idx + 1) + '</span>';
+        b.addEventListener('click', function (e) {
+          e.stopPropagation();
+          cm3PickOpt(idx, true);
+        });
+        b.addEventListener('mouseenter', function () { cm3PickOpt(idx, false); });
+        b.addEventListener('focus', function () { cm3PickOpt(idx, false); });
+        cm3OptsHost.appendChild(b);
+      });
+    }
+
+    function cm3UpdateOpts() {
+      Array.prototype.forEach.call(cm3OptsHost.querySelectorAll('.cm3-opt'), function (b, idx) {
+        b.setAttribute('aria-pressed', cm3State.opt === idx ? 'true' : 'false');
+      });
+    }
+
+    function cm3HideToast() {
+      if (cm3Timer) { window.clearTimeout(cm3Timer); cm3Timer = null; }
+      if (cm3Toast) { cm3Toast.hidden = true; cm3Toast.textContent = ''; }
+    }
+    function cm3ShowToast(text) {
+      if (!cm3Toast) return;
+      cm3Toast.textContent = text;
+      cm3Toast.hidden = false;
+      if (cm3Timer) window.clearTimeout(cm3Timer);
+      cm3Timer = window.setTimeout(function () { cm3Toast.hidden = true; cm3Timer = null; }, 1800);
+    }
+
+    function cm3PickOpt(idx, commit) {
+      if (cm3State.cat === null) return;
+      var changed = cm3State.opt !== idx;
+      cm3State.opt = idx;
+      if (changed) {
+        cm3RenderSectors();
+        cm3UpdateOpts();
+      }
+      if (commit) cm3ShowToast('Wybrano ' + (idx + 1) + ' · Opcja ' + (idx + 1));
+    }
+
+    function cm3RenderAll() {
+      cm3Layout = cm3ComputeLayout();
+      cm3RenderSectors();
+      cm3UpdateCats();
+      cm3BuildOpts();
+    }
+
+    function cm3Reset() {
+      cm3State.cat = null;
+      cm3State.opt = null;
+      cm3RenderAll();
+      cm3HideToast();
+    }
+
+    function cm3ActivateCat(idx) {
+      var cat = CM3_CATS[idx];
+      if (cat.count === 0) {
+        cm3State.cat = idx;
+        cm3State.opt = null;
+        cm3RenderAll();
+        cm3ShowToast('Brak opcji');
+        return;
+      }
+      if (cm3State.cat === idx) {
+        cm3State.cat = null;
+        cm3State.opt = null;
+        cm3RenderAll();
+        cm3HideToast();
+        return;
+      }
+      cm3State.cat = idx;
+      cm3State.opt = null;
+      cm3RenderAll();
+      cm3HideToast();
+    }
+
+    cm3Map.addEventListener('click', function (e) {
+      if (cm3Swiped) { cm3Swiped = false; return; }
+      if (e.target && e.target.closest && e.target.closest('[data-cm3-cat],[data-cm3-opt]')) return;
+      if (cm3State.cat !== null || cm3State.opt !== null || (cm3Toast && !cm3Toast.hidden)) cm3Reset();
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      if (cm3State.cat !== null || cm3State.opt !== null || (cm3Toast && !cm3Toast.hidden)) cm3Reset();
+    });
+
+    /* swipe od krzyża: pointerdown ≤ 48 px od środka + pointermove ≥ 28 px w stronę ćwiartki */
+    cm3Map.addEventListener('pointerdown', function (e) {
+      cm3Swiped = false;
+      if (e.target && e.target.closest && e.target.closest('[data-cm3-cat],[data-cm3-opt]')) return;
+      if (!cm3Layout) return;
+      var r = cm3Map.getBoundingClientRect();
+      var dx = e.clientX - r.left - cm3Layout.cx;
+      var dy = e.clientY - r.top - cm3Layout.cy;
+      if (Math.sqrt(dx * dx + dy * dy) > 48) return;
+      cm3Pointer = { id: e.pointerId };
+    });
+    cm3Map.addEventListener('pointermove', function (e) {
+      if (!cm3Pointer || cm3Pointer.id !== e.pointerId || !cm3Layout) return;
+      var r = cm3Map.getBoundingClientRect();
+      var dx = e.clientX - r.left - cm3Layout.cx;
+      var dy = e.clientY - r.top - cm3Layout.cy;
+      if (Math.sqrt(dx * dx + dy * dy) < 28) return;
+      if (Math.abs(dx) < CM3_AXIS_GAP || Math.abs(dy) < CM3_AXIS_GAP) return;
+      var sx = dx >= 0 ? 1 : -1;
+      var sy = dy >= 0 ? 1 : -1;
+      var idx = -1;
+      for (var i = 0; i < CM3_CATS.length; i++) {
+        if (CM3_CATS[i].sx === sx && CM3_CATS[i].sy === sy) idx = i;
+      }
+      cm3Pointer = null;
+      if (idx < 0 || cm3State.cat === idx) return;
+      cm3Swiped = true;
+      cm3ActivateCat(idx);
+    });
+    cm3Map.addEventListener('pointerup', function () { cm3Pointer = null; });
+    cm3Map.addEventListener('pointercancel', function () { cm3Pointer = null; });
+
+    cm3BuildCats();
+    cm3RenderAll();
+    if (window.ResizeObserver) {
+      var cm3Ro = new ResizeObserver(function () { cm3RenderAll(); });
+      cm3Ro.observe(cm3Map);
+    } else {
+      window.addEventListener('resize', cm3RenderAll);
+    }
+  }
 })();
 </script>
 </body>
