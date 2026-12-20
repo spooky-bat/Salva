@@ -297,9 +297,13 @@ export function MapStage() {
         </button>
       </div>
 
-      {/* Atrybucja */}
-      <div className="pointer-events-none absolute right-2 bottom-[env(safe-area-inset-bottom)] z-10 mb-1 px-1.5 py-0.5 rounded-[4px] bg-[var(--surface-elevated)]/85 border border-[var(--border-subtle)] font-mono text-[9px] text-[var(--text-muted)]">
-        {t('map.attribution')}
+      {/* Atrybucja + numer wersji (zawsze widoczny, niezależnie od trybu) */}
+      <div className="pointer-events-none absolute right-2 bottom-[env(safe-area-inset-bottom)] z-10 mb-1 flex items-center gap-1 rounded-[4px] border border-[var(--border-subtle)] bg-[var(--surface-elevated)]/85 px-1.5 py-0.5 font-mono text-[9px] text-[var(--text-muted)]">
+        <span data-app-version className="tabular-nums text-[var(--text-secondary)]">
+          v{typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '0.0.0'}
+        </span>
+        <span aria-hidden="true">·</span>
+        <span>{t('map.attribution')}</span>
       </div>
     </div>
   );

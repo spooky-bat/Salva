@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.52.3
+Aktualna wersja: 0.52.4
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.52.4] — 2026-12-20 (gałąź `feature/ballistic-side-menu`)
+
+### Zmieniono
+- **Numer wersji aplikacji widoczny stale** — przeniesiony z przycisku „Wyjdź z trybu ostrzału” (znikał po wyjściu z trybu) do stałego paska atrybucji w prawym dolnym rogu mapy (`v0.52.4 · © OpenStreetMap · AWS Terrarium`, `data-app-version`).
 
 ## [0.52.3] — 2026-12-20 (gałąź `feature/ballistic-side-menu`)
 
