@@ -23,6 +23,7 @@ export function ModuleDrawer({
   return (
     <aside
       data-module-drawer={mod.id}
+      data-drawer-two-column={twoColumn ? 'true' : undefined}
       className={cn(
         'salva-drawer-enter relative z-30 flex h-full shrink-0 flex-col border-l border-[var(--border-subtle)] bg-[var(--surface-primary)]',
         twoColumn

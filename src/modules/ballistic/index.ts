@@ -3,7 +3,7 @@ import type { SalvaModule } from '@/lib/modules/types';
 import { useFireModeStore } from '@/lib/contracts/fireMode';
 import { useShellStore } from '@/lib/contracts/shell';
 import { BallisticOverlay } from './BallisticOverlay';
-import { BallisticPanel } from './BallisticPanel';
+import { BallisticMenuPanel } from './BallisticMenuPanel';
 import { BallisticMapControls } from './BallisticMapControls';
 import { LastSalvoOverlay } from './LastSalvoOverlay';
 import { LastSalvoRailButton } from './LastSalvoRailButton';
@@ -35,7 +35,8 @@ export const ballisticModule: SalvaModule = {
   order: 15,
   useRailActive: useBallisticRailActive,
   onRailSelect: handleBallisticRailSelect,
-  Panel: BallisticPanel,
+  drawerLayout: 'two-column',
+  Panel: BallisticMenuPanel,
   MapOverlay: BallisticOverlay,
   Hud: LastSalvoOverlay,
   RailExtra: LastSalvoRailButton,

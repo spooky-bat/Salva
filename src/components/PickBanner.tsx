@@ -1,5 +1,6 @@
 import { Crosshair } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
+import { MapHint } from './MapHint';
 import {
   cancelActivePick,
   confirmActivePick,
@@ -27,20 +28,13 @@ export function PickBanner() {
     return (
       <>
         {/* Podpowiedź pod lewą linią wiodącą celownika */}
-        <span
-          role="status"
-          aria-live="polite"
-          data-shell="pick-hint"
-          data-pick-mode="center"
-          className="salva-fade-in pointer-events-auto absolute z-40 flex max-w-[calc(50%_-_16px)] select-text items-center gap-1.5 border-0 bg-[var(--surface-primary)]/85 px-2.5 py-2 font-mono text-[10px] leading-[1.55] text-[var(--text-primary)] backdrop-blur-sm"
-          style={{
-            top: 'calc(50% + 10px)',
-            left: '8px',
-          }}
+        <MapHint
+          shell="pick-hint"
+          attrs={{ 'data-pick-mode': 'center' }}
         >
           <Crosshair className="pointer-events-none h-3.5 w-3.5 shrink-0 select-none text-[var(--status-clear)]" />
           <span className="min-w-0 select-text">{hint ?? t('pick.hint')}</span>
-        </span>
+        </MapHint>
 
         {/* Akcje u dołu: „Zatwierdź” wyśrodkowany na pionowej linii wiodącej celownika */}
         <div

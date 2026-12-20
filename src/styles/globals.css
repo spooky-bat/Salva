@@ -145,3 +145,12 @@ body {
 .salva-crosshair-reject {
   animation: salva-crosshair-reject 280ms ease-out;
 }
+
+/* Dwukolumnowa szuflada: dopóki druga kolumna (treść kategorii) nie jest
+   wybrana/wyrenderowana, szuflada zwęża się do samej listy kategorii. */
+aside[data-module-drawer][data-drawer-two-column]:not(:has([data-drawer-second-column])) {
+  width: min(172px, calc(100vw - 118px));
+}
+aside[data-module-drawer][data-drawer-two-column]:not(:has([data-drawer-second-column])) [data-drawer-first-column] {
+  width: 100%;
+}

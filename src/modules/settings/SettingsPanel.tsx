@@ -51,6 +51,7 @@ export function SettingsPanel() {
       <nav
         aria-label={t('settings.categoriesLabel')}
         data-settings-nav
+        data-drawer-first-column
         className="flex w-[122px] shrink-0 flex-col gap-1 overflow-y-auto border-r border-[var(--border-subtle)] bg-[var(--canvas-bg)] p-1.5 sm:w-[144px]"
         style={{
           paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 6px)',
@@ -81,6 +82,7 @@ export function SettingsPanel() {
 
       <div
         data-settings-content
+        data-drawer-second-column
         className="min-w-0 flex-1 overflow-y-auto bg-[var(--surface-primary)] p-2.5 sm:p-3"
         style={{
           paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 12px)',

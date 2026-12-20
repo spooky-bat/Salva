@@ -1,5 +1,6 @@
-import { Crosshair, X } from 'lucide-react';
+import { AlertTriangle, Crosshair, X } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
+import { MapHint } from '@/components/MapHint';
 import { useFireModeStore } from '@/lib/contracts/fireMode';
 import { useShellStore } from '@/lib/contracts/shell';
 import { useLocationStore } from '@/lib/contracts/location';
@@ -34,6 +35,7 @@ export function BallisticMapControls() {
   const pickValid = useMapRuntime((s) => s.activePickValid);
   /** Cel można wyznaczyć tylko gdy trwa wskazywanie i obszar jest w zasięgu (celownik ważny). */
   const canMark = canMarkPick && pickValid;
+  const activePickId = useMapRuntime((s) => s.activePickId);
   const target = useBallisticStore((s) => s.target);
   const fireSupport = useBallisticStore((s) => s.fireSupport);
   const flights = useBallisticStore((s) => s.flights);
@@ -66,6 +68,11 @@ export function BallisticMapControls() {
   );
   /** Animacja rakiety — gdy trwa lot (co najmniej jednego pocisku). */
   const animateIcon = flights.length > 0;
+
+  // Podpowiedź na mapie, gdy brak ustalonej pozycji GPS (w trybie Ostrzał; podczas
+  // osobnego wskazywania np. ręcznej pozycji pierwszeństwo ma podpowiedź picka).
+  const showNoPositionHint =
+    !position && (activePickId === null || activePickId === 'ballistic');
 
   const handleExit = () => {
     useFireModeStore.getState().exit();
@@ -120,6 +127,14 @@ export function BallisticMapControls() {
           </button>
         </div>
       </div>
+
+      {/* Podpowiedź na mapie: brak pozycji GPS — prostokąt pod lewą linią celownika */}
+      {showNoPositionHint && (
+        <MapHint shell="ballistic-no-position">
+          <AlertTriangle className="pointer-events-none h-3.5 w-3.5 shrink-0 select-none text-[var(--status-warning)]" />
+          <span className="min-w-0 select-text">{t('ballistic.shooterNone')}</span>
+        </MapHint>
+      )}
 
       {/* Przycisk „Ostrzał” — na wysokości połowy ekranu, na prawej krawędzi (odstęp jak dotychczas: right-3) */}
       <button

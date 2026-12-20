@@ -1,9 +1,20 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.51.1
+Aktualna wersja: 0.52.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.52.0] — 2026-12-20 (gałąź `feature/ballistic-side-menu`)
+
+### Zmieniono
+- **Nowe dwukolumnowe menu Ostrzału** (`BallisticMenuPanel`, wzorowane na Ustawieniach; stary `BallisticPanel.tsx` zostaje w repo jako referencja i nie jest już renderowany):
+  - pierwsza kolumna (szuflada kategorii) — środki ogniowe (Moździerz, Artyleria klasyczna, Artyleria rakietowa, Rakietowa manewrująca; wybór ustawia profil i otwiera jego parametry) oraz sekcje: Obszar celu, Stanowisko (GPS), Ostrzał (przycisk strzału, ostrzeżenia, wynik, historia salw),
+  - druga kolumna pojawia się **dopiero po wybraniu kategorii**; dopóki jej nie ma, szuflada zwęża się do listy kategorii (reguła `:has()` + `data-drawer-second-column` w `ModuleDrawer`/`globals.css`),
+  - kategoria środka ogniowego pokazuje parametry z profilu (zasięgi, rozrzut, czas lotu, ROF, jednostka ognia na salwę, maks. amunicja),
+  - moduł Ostrzał ma `drawerLayout: 'two-column'`.
+- **Podpowiedź „brak pozycji GPS” przeniesiona z panelu na mapę**: nowy bazowy komponent `MapHint` (karta pod lewą linią wiodącą celownika — jak podpowiedź trybu wskazywania, tekst zaznaczalny); używa jej `PickBanner` oraz `BallisticMapControls` (`data-shell="ballistic-no-position"`, komunikat „Brak pozycji GPS — włącz lokalizację.”, ukryta podczas wskazywania ręcznej pozycji). W kategorii Stanowisko (GPS) przy braku pozycji tylko krótka notka „Brak pozycji — podpowiedź na mapie.”.
+- Nowe klucze i18n: `ballistic.menu.*`, `ballistic.profile.*`, `ballistic.shooterNoPositionPanel`.
 
 ## [0.51.1] — 2026-12-19 (gałąź `fix/flight-time-distance`)
 
