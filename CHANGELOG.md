@@ -1,9 +1,23 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.55.2
+Aktualna wersja: 0.55.3
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.55.3] — 2026-12-20 (gałąź `feature/context-menu-v2-mockup`)
+
+### Poprawiono / eksperymenty
+- **Menu kontekstowe — wybór wersji w Ustawienia → Deweloperskie** (`contextMenuVersion: 'v1' | 'v2' | 'v3'`): v1 — pierścieniowe 6×4 w punkcie kliknięcia; v2 — płaskie, niezaokrąglone kafelki 2×2 z numerami 1–4 i pionowa kolumna pomocnicza 44×44 na krzyżu; v3 — pierścieniowe na krzyżu z 4 wycinkami W1 w ćwiartkach.
+- **Brak przyciemniania tła** przy otwartym menu kontekstowym (v1 i v2) — przezroczysta warstwa zamykająca kliknięciem poza menu.
+- **v3 — szczegóły**:
+  - krawędzie wycinków W1 pionowe/poziome, równoległe do linii krzyża, odsunięte o 10 px od każdej osi (jak `MapHint`),
+  - brak środkowego X/okręgu i górnej podpowiedzi; krzyż pozostaje widoczny,
+  - drugi pierścień W2 z różną liczbą opcji na ćwiartkę: lewo-góra 2, prawo-góra 3, prawo-dół 4, lewo-dół 0 („Brak opcji”),
+  - stały slot 30° na opcję W2 (do 12 wokół pierścienia), grupa wyśrodkowana na promieniu ćwiartki, opcje przechodzą na sąsiednie ćwiartki; przerwy 10 px wzdłuż promieni przez środek, skrajne krawędzie 10 px od promienia granicznego,
+  - aktywacja ćwiartki przez tap/click lub swipe od krzyża; ponowny klik zamyka opcje,
+  - stabilne centrowanie na krzyżu na wąskim ekranie (`useLayoutEffect`, bez mignięcia w lewym górnym rogu).
+- **Lookbook (`docs/lookbook.html`)**: sekcja 08.5 zaktualizowana do płaskiego, numerowanego mockupu na krzyżu (prostokątne kafelki 2×2, kolumna pomocnicza); opisy wersji v1/v2/v3 w README i lookbooku.
 
 ## [0.55.2] — 2026-12-20 (gałąź `refactor/minimalist-flat-ui`)
 
