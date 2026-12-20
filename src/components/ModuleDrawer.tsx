@@ -19,6 +19,7 @@ export function ModuleDrawer({
   if (!Panel) return null;
 
   const twoColumn = mod.drawerLayout === 'two-column';
+  const compactDrawer = twoColumn && mod.drawerWidth === 'compact';
 
   return (
     <aside
@@ -27,7 +28,9 @@ export function ModuleDrawer({
       className={cn(
         'salva-drawer-enter relative z-30 flex h-full shrink-0 flex-col border-l border-[var(--border-subtle)] bg-[var(--surface-primary)]',
         twoColumn
-          ? 'w-[min(560px,calc(100vw-118px))]'
+          ? compactDrawer
+            ? 'w-[min(436px,calc(100vw-118px))]'
+            : 'w-[min(560px,calc(100vw-118px))]'
           : 'w-[min(340px,calc(100vw-118px))]',
         hidden && 'hidden'
       )}

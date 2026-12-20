@@ -37,6 +37,11 @@ export interface SalvaModule {
    * samodzielnie renderuje obie kolumny).
    */
   drawerLayout?: 'default' | 'two-column';
+  /**
+   * Szerokość szuflady w układzie `two-column`: `default` (560 px) albo
+   * `compact` (węższa druga kolumna — minimum czytelności, np. Ostrzał).
+   */
+  drawerWidth?: 'default' | 'compact';
   /** Nakładka na mapę (rysuje warstwy GeoJSON; zwraca null lub HUD). */
   MapOverlay?: ComponentType;
   /** Komponent HUD przypięty do ekranu nad mapą. */

@@ -1,9 +1,14 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.52.1
+Aktualna wersja: 0.52.2
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.52.2] — 2026-12-20 (gałąź `feature/ballistic-side-menu`)
+
+### Zmieniono
+- **Węższa druga kolumna menu Ostrzału**: nowe opcjonalne pole manifestu `drawerWidth: 'compact'` (obok `drawerLayout: 'two-column'`) — szuflada Ostrzału po wybraniu kategorii ma szerokość `min(436 px, calc(100vw - 118 px))` zamiast 560 px (druga kolumna ~292–314 px, minimalna czytelna szerokość); Ustawienia nadal 560 px. Zwinięty stan kategorii bez zmian (172 px).
 
 ## [0.52.1] — 2026-12-20 (gałąź `feature/ballistic-side-menu`)
 

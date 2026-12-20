@@ -36,6 +36,7 @@ export const ballisticModule: SalvaModule = {
   useRailActive: useBallisticRailActive,
   onRailSelect: handleBallisticRailSelect,
   drawerLayout: 'two-column',
+  drawerWidth: 'compact',
   Panel: BallisticMenuPanel,
   MapOverlay: BallisticOverlay,
   Hud: LastSalvoOverlay,
