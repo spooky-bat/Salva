@@ -1,4 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import {
   Compass,
@@ -147,6 +153,8 @@ const V3_OPTION_COUNTS: readonly number[] = [2, 3, 4, 0];
 
 /** Łączna szerokość przerwy między sąsiednimi opcjami W2 w v3 (px). */
 const V3_W2_GAP_TOTAL = 10;
+/** Stały slot kątowy opcji W2 w v3 — 30° (do 12 wokół pełnego pierścienia). */
+const V3_W2_SLOT = Math.PI / 6;
 
 interface HalfPlane {
   /** a*dx + b*dy >= c (współrzędne względem środka krzyża). */
@@ -155,20 +163,20 @@ interface HalfPlane {
   c: number;
 }
 
+/**
+ * Półpłaszczyzny jednego wycinka W2 — ogólne dla dowolnej liczby opcji:
+ * stały slot kątowy, przerwy o stałej szerokości wzdłuż promieni przez środek,
+ * skrajne krawędzie odsunięte o V3_AXIS_GAP od promienia granicznego.
+ * Brak ograniczenia do ćwiartki — przy większej liczbie opcje płynnie
+ * przechodzą na sąsiednie ćwiartki i wypełniają pierścień dookoła.
+ */
 function v3OptionPlanes(
-  sx: number,
-  sy: number,
   angles: number[],
   index: number,
   gapHalf: number
 ): HalfPlane[] {
-  const planes: HalfPlane[] = [
-    // Skrajne krawędzie przy liniach celownika — 10 px od osi jak wycinki W1.
-    { a: sx, b: 0, c: V3_AXIS_GAP },
-    { a: 0, b: sy, c: V3_AXIS_GAP },
-  ];
+  const planes: HalfPlane[] = [];
   const count = angles.length;
-  const step = count > 1 ? angles[1] - angles[0] : 0;
   if (index > 0) {
     const beta = (angles[index - 1] + angles[index]) / 2;
     planes.push({
@@ -186,12 +194,20 @@ function v3OptionPlanes(
     });
   }
   if (index === 0) {
-    const beta = angles[0] - step / 2;
-    planes.push({ a: -Math.sin(beta), b: Math.cos(beta), c: 0 });
+    const beta = angles[0] - V3_W2_SLOT / 2;
+    planes.push({
+      a: -Math.sin(beta),
+      b: Math.cos(beta),
+      c: V3_AXIS_GAP,
+    });
   }
   if (index === count - 1) {
-    const beta = angles[count - 1] + step / 2;
-    planes.push({ a: Math.sin(beta), b: -Math.cos(beta), c: 0 });
+    const beta = angles[count - 1] + V3_W2_SLOT / 2;
+    planes.push({
+      a: Math.sin(beta),
+      b: -Math.cos(beta),
+      c: V3_AXIS_GAP,
+    });
   }
   return planes;
 }
@@ -368,7 +384,8 @@ function RadialContextMenu({
   } | null>(null);
 
   // Menu jest pozycjonowane względem obszaru mapy (rodzica), nie całego okna.
-  useEffect(() => {
+  // Pomiar przed pierwszym malowaniem (useLayoutEffect) — bez mignięcia w rogu.
+  useLayoutEffect(() => {
     const el = rootRef.current;
     if (!el) return;
     const update = () => setSize({ w: el.clientWidth, h: el.clientHeight });
@@ -399,25 +416,27 @@ function RadialContextMenu({
   }, [notice]);
 
   const layout = useMemo(() => {
-    const w = Math.max(320, size.w);
-    const h = Math.max(260, size.h);
+    const w = size.w || 320;
+    const h = size.h || 260;
     const compact = h < 460 || w < 520;
     const ring1Radius = compact ? 64 : 78;
     const ring2Radius = compact ? 118 : 142;
     // Obszar mapy nie zawiera już lewego paska (jest osobną kolumną układu).
     const railW = 0;
 
-    // v1: menu przy kliknięciu; v3: na krzyżu (środku mapy) — zawsze dociągnięte do krawędzi.
-    const anchorX = anchor === 'center' ? w / 2 : target.x;
-    const anchorY = anchor === 'center' ? h / 2 : target.y;
+    // v1: menu przy kliknięciu (dociągnięte do krawędzi);
+    // v3: zawsze dokładnie na środku mapy (krzyżu), nawet na wąskim ekranie.
     const padX = ring2Radius + 28;
-    const padTop = ring2Radius + (anchor === 'center' ? 8 : 56);
-    const padBottom = ring2Radius + (anchor === 'center' ? 8 : 28);
-    const cx = Math.max(
-      railW + padX,
-      Math.min(w - padX, anchorX)
-    );
-    const cy = Math.max(padTop, Math.min(h - padBottom, anchorY));
+    const padTop = ring2Radius + 56;
+    const padBottom = ring2Radius + 28;
+    const cx =
+      anchor === 'center'
+        ? w / 2
+        : Math.max(railW + padX, Math.min(w - padX, target.x));
+    const cy =
+      anchor === 'center'
+        ? h / 2
+        : Math.max(padTop, Math.min(h - padBottom, target.y));
 
     const ring1Positions = new Map<string, PositionedNode>();
     const categories =
@@ -459,9 +478,11 @@ function RadialContextMenu({
           : 0;
 
       optionIds.forEach((optId, idx) => {
-        const offsetRatio =
-          optCount === 1 ? 0 : idx / (optCount - 1) - 0.5;
-        const angle = baseAngle + offsetRatio * fanSpread;
+        const angle =
+          variant === 'v3'
+            ? baseAngle + (idx - (optCount - 1) / 2) * V3_W2_SLOT
+            : baseAngle +
+              (optCount === 1 ? 0 : idx / (optCount - 1) - 0.5) * fanSpread;
         const rawX = cx + ring2Radius * Math.cos(angle);
         const rawY = cy + ring2Radius * Math.sin(angle);
         ring2Positions.set(optId, {
@@ -736,28 +757,18 @@ function RadialContextMenu({
             const outerR = optDist + 21;
             let d: string;
             if (variant === 'v3') {
-              const catIdx = categories.indexOf(selectedCat);
-              const quadrant = V3_QUADRANTS[catIdx] ?? V3_QUADRANTS[0];
               const baseAngle =
                 ring1Positions.get(selectedCat.id)?.angle ?? -Math.PI / 2;
-              const angles = activeOptions.map((_, i) =>
-                ring2OptionCount === 1
-                  ? baseAngle
-                  : baseAngle +
-                    (i / (ring2OptionCount - 1) - 0.5) * ring2FanSpread
+              const angles = activeOptions.map(
+                (_, i) =>
+                  baseAngle + (i - (ring2OptionCount - 1) / 2) * V3_W2_SLOT
               );
               d = buildV3OptionPath(
                 cx,
                 cy,
                 innerR,
                 outerR,
-                v3OptionPlanes(
-                  quadrant[0],
-                  quadrant[1],
-                  angles,
-                  optIdx,
-                  V3_W2_GAP_TOTAL / 2
-                )
+                v3OptionPlanes(angles, optIdx, V3_W2_GAP_TOTAL / 2)
               );
             } else {
               d = buildSectorPath(
