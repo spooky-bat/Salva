@@ -1,21 +1,13 @@
-import { Crosshair, LocateFixed } from 'lucide-react';
+import { Crosshair } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
 import { openContextMenu } from '@/lib/contracts/contextMenu';
 import { useDevPrefsStore } from '@/lib/contracts/dev';
 import { useAppearanceStore } from '@/lib/contracts/appearance';
 import { useLocationStore } from '@/lib/contracts/location';
 import { formatMgrs, formatWgs84 } from '@/lib/geo/coords';
-import { startMockLocationPick } from '@/lib/location/mockPick';
-import {
-  getCanvasSize,
-  getMapCenter,
-  queryElevationAt,
-} from '@/lib/map/api';
-import { useMapRuntime } from '@/lib/map/runtime';
+import { getCanvasSize } from '@/lib/map/api';
 import { ReadoutRow } from '@/components/ui';
 import { ToggleRow } from './Controls';
-
-const MOCK_PICK_ID = 'dev-mock-location';
 
 const ROW_ACTION_CLASS =
   'flex min-h-[48px] w-full cursor-pointer items-center gap-2 py-2.5 text-left text-xs font-medium text-[var(--text-primary)] transition-colors hover:text-[var(--text-secondary)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)] disabled:cursor-not-allowed disabled:opacity-40';
@@ -24,14 +16,18 @@ export function DevSettingsCategory() {
   const { t } = useI18n();
   const showRailSlots = useDevPrefsStore((s) => s.showRailSlots);
   const showMenuSlots = useDevPrefsStore((s) => s.showMenuSlots);
+  const showManualLocationButton = useDevPrefsStore(
+    (s) => s.showManualLocationButton
+  );
   const setShowRailSlots = useDevPrefsStore((s) => s.setShowRailSlots);
   const setShowMenuSlots = useDevPrefsStore((s) => s.setShowMenuSlots);
+  const setShowManualLocationButton = useDevPrefsStore(
+    (s) => s.setShowManualLocationButton
+  );
   const hideTargetArea = useAppearanceStore((s) => s.hideTargetArea);
   const setHideTargetArea = useAppearanceStore((s) => s.setHideTargetArea);
-  const mapReady = useMapRuntime((s) => s.ready);
   const mock = useLocationStore((s) => s.mock);
   const position = useLocationStore((s) => s.position);
-  const clearMockPosition = useLocationStore((s) => s.clearMockPosition);
 
   const handlePreview = () => {
     const size = getCanvasSize();
@@ -40,30 +36,6 @@ export function DevSettingsCategory() {
       y: Math.round((size.height || 320) / 2),
       forceIndices: true,
     });
-  };
-
-  const startMockPick = () => {
-    startMockLocationPick(MOCK_PICK_ID, t('dev.mockPickHint'));
-  };
-
-  const handleMockToggle = (next: boolean) => {
-    if (!next) {
-      clearMockPosition();
-      return;
-    }
-    startMockPick();
-  };
-
-  const handleSetAtMapCenter = () => {
-    const center = getMapCenter();
-    if (!center) return;
-    useLocationStore
-      .getState()
-      .setMockPosition(
-        center.lat,
-        center.lon,
-        queryElevationAt(center.lat, center.lon)
-      );
   };
 
   return (
@@ -99,27 +71,9 @@ export function DevSettingsCategory() {
         <ToggleRow
           label={t('dev.mockGpsLabel')}
           hint={t('dev.mockGpsHint')}
-          checked={mock}
-          onChange={handleMockToggle}
+          checked={showManualLocationButton}
+          onChange={setShowManualLocationButton}
         />
-        <button
-          type="button"
-          onClick={startMockPick}
-          disabled={!mapReady}
-          className={ROW_ACTION_CLASS}
-        >
-          <Crosshair className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
-          <span className="flex-1">{t('dev.mockPick')}</span>
-        </button>
-        <button
-          type="button"
-          onClick={handleSetAtMapCenter}
-          disabled={!mapReady}
-          className={ROW_ACTION_CLASS}
-        >
-          <LocateFixed className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
-          <span className="flex-1">{t('dev.mockSetCenter')}</span>
-        </button>
 
         {mock && position && (
           <div className="space-y-1.5 py-2.5">

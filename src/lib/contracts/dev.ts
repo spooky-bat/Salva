@@ -10,13 +10,19 @@ interface DevPrefsState {
   showRailSlots: boolean;
   /** Kody W1/W2 w menu kontekstowym. */
   showMenuSlots: boolean;
+  /** Widoczność przycisku ręcznego ustawienia pozycji na mapie (obok GPS). */
+  showManualLocationButton: boolean;
   setShowRailSlots: (show: boolean) => void;
   setShowMenuSlots: (show: boolean) => void;
+  setShowManualLocationButton: (show: boolean) => void;
 }
 
 export const useDevPrefsStore = create<DevPrefsState>((set) => ({
   showRailSlots: false,
   showMenuSlots: false,
+  showManualLocationButton: true,
   setShowRailSlots: (showRailSlots) => set({ showRailSlots }),
   setShowMenuSlots: (showMenuSlots) => set({ showMenuSlots }),
+  setShowManualLocationButton: (showManualLocationButton) =>
+    set({ showManualLocationButton }),
 }));

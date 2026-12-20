@@ -273,10 +273,8 @@ export const pl = {
   'dev.previewHint':
     'Menu kontekstowe otwiera się prawym przyciskiem myszy na mapie lub obiekcie mapowym. Podgląd otwiera je na środku ekranu.',
   'dev.mockGpsLabel': 'Ręczna lokalizacja (mock GPS)',
-  'dev.mockGpsHint': 'Ustawia stanowisko bez prawdziwego GPS — do testów.',
-  'dev.mockPick': 'Wskaż na mapie',
-  'dev.mockPickHint': 'Przesuń mapę, aby ustawić ręczną lokalizację w celowniku',
-  'dev.mockSetCenter': 'Ustaw w środku mapy',
+  'dev.mockGpsHint':
+    'Pokazuje przycisk na mapie (obok GPS) do ręcznego ustawienia pozycji — mock GPS.',
   'dev.radial.ariaLabel': 'Menu kontekstowe',
   'dev.radial.idleHint': 'Wybierz kategorię na pierścieniu',
   'dev.radial.category': 'Kategoria',

@@ -1,9 +1,15 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.53.0
+Aktualna wersja: 0.53.1
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.53.1] — 2026-12-20 (gałąź `feature/ballistic-side-menu`)
+
+### Zmieniono
+- **Ustawienia → Deweloperskie — porządki w opcjach lokalizacji**: usunięte przyciski „Wskaż na mapie” (`dev.mockPick`) i „Ustaw w środku mapy” (`dev.mockSetCenter`) — ręczne ustawianie pozycji jest na mapie. Przełącznik „Ręczna lokalizacja (mock GPS)” steruje teraz **widocznością przycisku ręcznego ustawienia pozycji na mapie** (obok GPS): `showManualLocationButton` w kontrakcie `dev` (domyślnie włączony); zmieniony hint; usunięte nieużywane klucze `dev.mockPick*`, `dev.mockSetCenter`.
+- README: zaktualizowany opis opcji deweloperskich.
 
 ## [0.53.0] — 2026-12-20 (gałąź `feature/ballistic-side-menu`)
 

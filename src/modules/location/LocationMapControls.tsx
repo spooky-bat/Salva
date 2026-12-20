@@ -1,6 +1,7 @@
 import { ArrowDownToLine, Satellite } from 'lucide-react';
 import { useI18n, type MessageKey } from '@/lib/i18n';
 import { useLocationStore } from '@/lib/contracts/location';
+import { useDevPrefsStore } from '@/lib/contracts/dev';
 import { useMapRuntime } from '@/lib/map/runtime';
 import { startMockLocationPick } from '@/lib/location/mockPick';
 
@@ -8,14 +9,18 @@ import { startMockLocationPick } from '@/lib/location/mockPick';
  * Przyciski GPS na dole mapy, na prawo od celownika centrowania widoku:
  * - GPS (ikona satelity + napis) — włącza/wyłącza lokalizację i pokazuje status
  *   kolorem: czerwony (wyłączona / błąd), pomarańczowy (łączenie / słaba), zielony (dobra);
- * - ręczne ustawienie pozycji na mapie (strzałka w dół w poziomą linię) — zawsze
- *   dostępne, pozwala też nadpisać pozycję z GPS (mock GPS).
+ * - ręczne ustawienie pozycji na mapie (strzałka w dół w poziomą linię) — pozwala
+ *   też nadpisać pozycję z GPS (mock GPS); widoczność włączana w Ustawienia →
+ *   Deweloperskie („Ręczna lokalizacja (mock GPS)”).
  */
 export function LocationMapControls() {
   const { t } = useI18n();
   const enabled = useLocationStore((s) => s.enabled);
   const status = useLocationStore((s) => s.status);
   const setEnabled = useLocationStore((s) => s.setEnabled);
+  const showManualButton = useDevPrefsStore(
+    (s) => s.showManualLocationButton
+  );
   const mapReady = useMapRuntime((s) => s.ready);
 
   const statusLabel = t(`location.status.${status}` as MessageKey);
@@ -58,17 +63,19 @@ export function LocationMapControls() {
         </span>
       </button>
 
-      <button
-        type="button"
-        onClick={handleManualPosition}
-        disabled={!mapReady}
-        title={t('location.manualSet')}
-        aria-label={t('location.manualSet')}
-        data-location-manual
-        className="pointer-events-auto flex h-11 min-h-[44px] w-11 min-w-[44px] cursor-pointer items-center justify-center rounded-[6px] border-0 bg-transparent text-[var(--text-primary)] drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)] disabled:cursor-not-allowed disabled:opacity-40"
-      >
-        <ArrowDownToLine className="h-[22px] w-[22px] shrink-0" />
-      </button>
+      {showManualButton && (
+        <button
+          type="button"
+          onClick={handleManualPosition}
+          disabled={!mapReady}
+          title={t('location.manualSet')}
+          aria-label={t('location.manualSet')}
+          data-location-manual
+          className="pointer-events-auto flex h-11 min-h-[44px] w-11 min-w-[44px] cursor-pointer items-center justify-center rounded-[6px] border-0 bg-transparent text-[var(--text-primary)] drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)] disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <ArrowDownToLine className="h-[22px] w-[22px] shrink-0" />
+        </button>
+      )}
     </div>
   );
 }
