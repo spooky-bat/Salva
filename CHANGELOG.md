@@ -1,9 +1,18 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.55.1
+Aktualna wersja: 0.55.2
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.55.2] — 2026-12-20 (gałąź `refactor/minimalist-flat-ui`)
+
+### Poprawiono
+- **Lookbook (`docs/lookbook.html`) — detale rysowania demo menu kontekstowego (sekcja 08.1)**:
+  - **X w środkowym kółku** (oba dema): przeniesiony z przesuniętego `translate(272 210)` (offset +4/+4 px, rozpiętość 12 px, stroke 2 px) do ikony 16 × 16 px (`h-4 w-4`) idealnie wycentrowanej w `(280, 218)` — proporcje zgodne z `RadialContextMenu.tsx`,
+  - **centralny przycisk X**: obwódka 2 px rysowana do wewnątrz (`r=21`, zamiast wystającej `r=22`), pierścień spoczynkowy 3 px przylega do krawędzi (`r=23.5`, `--border-ring`, zamiast przerwy 24..27), glow w demo B dopasowany do poprawnego promienia,
+  - **optyczne centrowanie kodów W2** — tekst kodu przesunięty o 1,1 px w górę, żeby ikona + kod były wyśrodkowane w wycinku,
+  - zweryfikowano geometrię wszystkich 12+22 ścieżek wycinków względem `buildSectorPath` (promienie, kąty, półłuki, flagi łuków) — zgodna z kodem.
 
 ## [0.55.1] — 2026-12-20 (gałąź `refactor/minimalist-flat-ui`)
 
