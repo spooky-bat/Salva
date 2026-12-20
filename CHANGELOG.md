@@ -1,9 +1,17 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.52.5
+Aktualna wersja: 0.53.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.53.0] — 2026-12-20 (gałąź `feature/ballistic-side-menu`)
+
+### Dodano
+- **Tymczasowa opcja „Ukryj strefę ostrzału (nie licz celu)”** w Ustawienia → Deweloperskie (`hideTargetArea` w `salva.appearance.v1`, domyślnie wyłączona):
+  - ukrywa rysunki wybranej strefy ostrzału na mapie (obszar celu, stożek rozrzutu, środek celu) — rysunki ostatniej salwy zostają,
+  - dezaktywuje wybrany cel: przycisk „Ostrzał” zablokowany, `fire()` zwraca `null`, nie można zatwierdzić nowego celu (przycisk „Wskaż cel” nieaktywny, pick odrzucany),
+  - zapamiętany cel nie jest kasowany — po wyłączeniu opcji wraca; historia salw bez zmian.
 
 ## [0.52.5] — 2026-12-20 (gałąź `feature/ballistic-side-menu`)
 

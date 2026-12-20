@@ -65,6 +65,7 @@ interface StoredAppearance {
   mapPerformanceMode?: unknown;
   mapStyle?: unknown;
   rapidFireEnabled?: unknown;
+  hideTargetArea?: unknown;
 }
 
 function loadInitial(): {
@@ -81,6 +82,7 @@ function loadInitial(): {
   mapPerformanceMode: boolean;
   mapStyle: MapStyleId;
   rapidFireEnabled: boolean;
+  hideTargetArea: boolean;
 } {
   const stored = loadStored<StoredAppearance>(STORAGE_KEY, {});
   return {
@@ -129,6 +131,10 @@ function loadInitial(): {
       typeof stored?.rapidFireEnabled === 'boolean'
         ? stored.rapidFireEnabled
         : false,
+    hideTargetArea:
+      typeof stored?.hideTargetArea === 'boolean'
+        ? stored.hideTargetArea
+        : false,
   };
 }
 
@@ -158,6 +164,8 @@ interface AppearanceState {
   mapStyle: MapStyleId;
   /** Szybkie strzały: pozwala na kilka pocisków w locie jednocześnie (domyślnie wyłączone). */
   rapidFireEnabled: boolean;
+  /** Tymczasowa opcja: ukrywa strefę ostrzału i dezaktywuje wybrany cel (domyślnie wyłączona). */
+  hideTargetArea: boolean;
   setCrosshairColor: (color: CrosshairColorId) => void;
   setRangeRingAlwaysVisible: (visible: boolean) => void;
   setProjectileAnimation: (enabled: boolean) => void;
@@ -171,6 +179,7 @@ interface AppearanceState {
   setMapPerformanceMode: (enabled: boolean) => void;
   setMapStyle: (style: MapStyleId) => void;
   setRapidFireEnabled: (enabled: boolean) => void;
+  setHideTargetArea: (enabled: boolean) => void;
 }
 
 /**
@@ -197,6 +206,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       mapPerformanceMode: get().mapPerformanceMode,
       mapStyle: get().mapStyle,
       rapidFireEnabled: get().rapidFireEnabled,
+      hideTargetArea: get().hideTargetArea,
     });
   },
 
@@ -216,6 +226,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       mapPerformanceMode: get().mapPerformanceMode,
       mapStyle: get().mapStyle,
       rapidFireEnabled: get().rapidFireEnabled,
+      hideTargetArea: get().hideTargetArea,
     });
   },
 
@@ -235,6 +246,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       mapPerformanceMode: get().mapPerformanceMode,
       mapStyle: get().mapStyle,
       rapidFireEnabled: get().rapidFireEnabled,
+      hideTargetArea: get().hideTargetArea,
     });
   },
 
@@ -254,6 +266,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       mapPerformanceMode: get().mapPerformanceMode,
       mapStyle: get().mapStyle,
       rapidFireEnabled: get().rapidFireEnabled,
+      hideTargetArea: get().hideTargetArea,
     });
   },
 
@@ -273,6 +286,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       mapPerformanceMode: get().mapPerformanceMode,
       mapStyle: get().mapStyle,
       rapidFireEnabled: get().rapidFireEnabled,
+      hideTargetArea: get().hideTargetArea,
     });
   },
 
@@ -293,6 +307,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       mapPerformanceMode: get().mapPerformanceMode,
       mapStyle: get().mapStyle,
       rapidFireEnabled: get().rapidFireEnabled,
+      hideTargetArea: get().hideTargetArea,
     });
   },
 
@@ -312,6 +327,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       mapPerformanceMode: get().mapPerformanceMode,
       mapStyle: get().mapStyle,
       rapidFireEnabled: get().rapidFireEnabled,
+      hideTargetArea: get().hideTargetArea,
     });
   },
 
@@ -331,6 +347,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       mapPerformanceMode: get().mapPerformanceMode,
       mapStyle: get().mapStyle,
       rapidFireEnabled: get().rapidFireEnabled,
+      hideTargetArea: get().hideTargetArea,
     });
   },
 
@@ -350,6 +367,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       mapPerformanceMode: get().mapPerformanceMode,
       mapStyle: get().mapStyle,
       rapidFireEnabled: get().rapidFireEnabled,
+      hideTargetArea: get().hideTargetArea,
     });
   },
 
@@ -369,6 +387,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       mapPerformanceMode: get().mapPerformanceMode,
       mapStyle: get().mapStyle,
       rapidFireEnabled: get().rapidFireEnabled,
+      hideTargetArea: get().hideTargetArea,
     });
   },
 
@@ -388,6 +407,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       mapPerformanceMode: get().mapPerformanceMode,
       mapStyle: get().mapStyle,
       rapidFireEnabled: get().rapidFireEnabled,
+      hideTargetArea: get().hideTargetArea,
     });
   },
 
@@ -408,6 +428,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       mapPerformanceMode: get().mapPerformanceMode,
       mapStyle: get().mapStyle,
       rapidFireEnabled: get().rapidFireEnabled,
+      hideTargetArea: get().hideTargetArea,
     });
   },
 
@@ -427,6 +448,27 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       mapPerformanceMode: get().mapPerformanceMode,
       mapStyle: get().mapStyle,
       rapidFireEnabled: get().rapidFireEnabled,
+      hideTargetArea: get().hideTargetArea,
+    });
+  },
+
+  setHideTargetArea: (hideTargetArea) => {
+    set({ hideTargetArea: Boolean(hideTargetArea) });
+    saveStored(STORAGE_KEY, {
+      crosshairColor: get().crosshairColor,
+      rangeRingAlwaysVisible: get().rangeRingAlwaysVisible,
+      projectileAnimation: get().projectileAnimation,
+      dispersionConeVisible: get().dispersionConeVisible,
+      rangeRingDimOutside: get().rangeRingDimOutside,
+      rangeRingDimPercent: get().rangeRingDimPercent,
+      azimuthScaleVisible: get().azimuthScaleVisible,
+      anchorAimToLocation: get().anchorAimToLocation,
+      lastSalvoFloating: get().lastSalvoFloating,
+      showSplash: get().showSplash,
+      mapPerformanceMode: get().mapPerformanceMode,
+      mapStyle: get().mapStyle,
+      rapidFireEnabled: get().rapidFireEnabled,
+      hideTargetArea: get().hideTargetArea,
     });
   },
 }));

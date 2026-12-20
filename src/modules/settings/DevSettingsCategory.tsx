@@ -2,6 +2,7 @@ import { Crosshair, LocateFixed } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
 import { openContextMenu } from '@/lib/contracts/contextMenu';
 import { useDevPrefsStore } from '@/lib/contracts/dev';
+import { useAppearanceStore } from '@/lib/contracts/appearance';
 import { useLocationStore } from '@/lib/contracts/location';
 import { formatMgrs, formatWgs84 } from '@/lib/geo/coords';
 import { startMockLocationPick } from '@/lib/location/mockPick';
@@ -25,6 +26,8 @@ export function DevSettingsCategory() {
   const showMenuSlots = useDevPrefsStore((s) => s.showMenuSlots);
   const setShowRailSlots = useDevPrefsStore((s) => s.setShowRailSlots);
   const setShowMenuSlots = useDevPrefsStore((s) => s.setShowMenuSlots);
+  const hideTargetArea = useAppearanceStore((s) => s.hideTargetArea);
+  const setHideTargetArea = useAppearanceStore((s) => s.setHideTargetArea);
   const mapReady = useMapRuntime((s) => s.ready);
   const mock = useLocationStore((s) => s.mock);
   const position = useLocationStore((s) => s.position);
@@ -77,6 +80,12 @@ export function DevSettingsCategory() {
           hint={t('dev.menuSlotsHint')}
           checked={showMenuSlots}
           onChange={setShowMenuSlots}
+        />
+        <ToggleRow
+          label={t('dev.hideTargetAreaLabel')}
+          hint={t('dev.hideTargetAreaHint')}
+          checked={hideTargetArea}
+          onChange={setHideTargetArea}
         />
         <button
           type="button"

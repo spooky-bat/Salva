@@ -220,7 +220,10 @@ export function BallisticOverlay() {
   const ready = useMapRuntime((s) => s.ready);
   const modeActive = useFireModeStore((s) => s.active);
   const showSalvo = useBallisticStore((s) => s.showSalvo);
-  const target = useBallisticStore((s) => s.target);
+  const storedTarget = useBallisticStore((s) => s.target);
+  const hideTargetArea = useAppearanceStore((s) => s.hideTargetArea);
+  // Tymczasowa opcja: ukrycie strefy ostrzału = brak aktywnego celu (rysunki, walidacja, strzał).
+  const target = hideTargetArea ? null : storedTarget;
   const fireSupport = useBallisticStore((s) => s.fireSupport);
   const latest = useBallisticStore((s) => s.salvos[0] ?? null);
   const flights = useBallisticStore((s) => s.flights);
@@ -255,6 +258,8 @@ export function BallisticOverlay() {
     setPickHandler(
       'ballistic',
       (lat, lon) => {
+        // Tymczasowo ukryta strefa: nie przyjmuj nowego celu.
+        if (useAppearanceStore.getState().hideTargetArea) return false;
         // Poza zasięgiem: nie zaznaczaj celu.
         if (!isCenterInRange(lat, lon)) return false;
 

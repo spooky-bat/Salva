@@ -142,6 +142,8 @@ export const useBallisticStore = create<BallisticState>((set, get) => ({
     const target = state.target;
     const position = useLocationStore.getState().position;
     if (!target || !position) return null;
+    // Tymczasowa opcja: ukryta strefa ostrzału nie jest liczona jako aktywny cel.
+    if (useAppearanceStore.getState().hideTargetArea) return null;
 
     const startedAt = platform.clock.now();
     const rapidFire = useAppearanceStore.getState().rapidFireEnabled;

@@ -33,10 +33,12 @@ export function BallisticMapControls() {
     (s) => s.activePickId === 'ballistic' && s.activePickMode === 'center'
   );
   const pickValid = useMapRuntime((s) => s.activePickValid);
+  const hideTargetArea = useAppearanceStore((s) => s.hideTargetArea);
   /** Cel można wyznaczyć tylko gdy trwa wskazywanie i obszar jest w zasięgu (celownik ważny). */
-  const canMark = canMarkPick && pickValid;
+  const canMark = canMarkPick && pickValid && !hideTargetArea;
   const activePickId = useMapRuntime((s) => s.activePickId);
-  const target = useBallisticStore((s) => s.target);
+  const storedTarget = useBallisticStore((s) => s.target);
+  const target = hideTargetArea ? null : storedTarget;
   const fireSupport = useBallisticStore((s) => s.fireSupport);
   const flights = useBallisticStore((s) => s.flights);
   const fireCooldownUntil = useBallisticStore((s) => s.fireCooldownUntil);

@@ -264,6 +264,9 @@ export const pl = {
 
   'dev.railSlotsLabel': 'Numery slotów paska bocznego',
   'dev.railSlotsHint': 'Pokazuje kody S01..SNN przy ikonach lewego paska.',
+  'dev.hideTargetAreaLabel': 'Ukryj strefę ostrzału (nie licz celu)',
+  'dev.hideTargetAreaHint':
+    'Tymczasowo ukrywa obszar celu i dezaktywuje wybrany cel — nie można strzelać, dopóki opcja jest włączona. Historia salw zostaje.',
   'dev.menuSlotsLabel': 'Numery slotów menu kontekstowego',
   'dev.menuSlotsHint': 'Kody W1/W2 w menu pod prawym przyciskiem.',
   'dev.previewButton': 'Pokaż podgląd menu',
