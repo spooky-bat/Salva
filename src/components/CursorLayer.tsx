@@ -47,22 +47,40 @@ export function CursorLayer() {
   const anchorAimToLocation = useAppearanceStore(
     (s) => s.anchorAimToLocation
   );
+  const anchorOverride = useCursorStore((s) => s.anchorOverride);
   const position = useLocationStore((s) => s.position);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
 
-  // Celowanie 3D: mapa zakotwiczona i obracana w punkcie lokalizacji.
+  // Celowanie 3D: domyślnie mapa zakotwiczona w lokalizacji użytkownika
+  // (Ostrzał); moduł może chwilowo nadpisać kotwicę (np. celowanie z obserwatora).
+  const locationAnchor =
+    mapReady && anchorPickActive && anchorAimToLocation && position
+      ? {
+          lat: position.lat,
+          lon: position.lon,
+          offsetYRatio: AIM_ANCHOR_BELOW_CENTER_RATIO,
+        }
+      : null;
+  const activeAnchor = locationAnchor ?? anchorOverride;
+  const anchorLat = activeAnchor?.lat;
+  const anchorLon = activeAnchor?.lon;
+  const anchorOffset = activeAnchor?.offsetYRatio;
   useEffect(() => {
-    if (!mapReady || !anchorPickActive || !anchorAimToLocation || !position) {
+    if (
+      !mapReady ||
+      anchorLat === undefined ||
+      anchorLon === undefined
+    ) {
       setMapAnchor(null);
       return;
     }
     setMapAnchor({
-      lat: position.lat,
-      lon: position.lon,
-      offsetYRatio: AIM_ANCHOR_BELOW_CENTER_RATIO,
+      lat: anchorLat,
+      lon: anchorLon,
+      offsetYRatio: anchorOffset,
     });
-  }, [mapReady, anchorPickActive, anchorAimToLocation, position]);
+  }, [mapReady, anchorLat, anchorLon, anchorOffset]);
 
   // Zdjęcie kotwicy przy demontażu komponentu.
   useEffect(() => () => setMapAnchor(null), []);

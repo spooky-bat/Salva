@@ -143,6 +143,12 @@ export const pl = {
   'observers.distanceInputLabel':
     'Ręcznie wpisana odległość od obserwatora do centrum siatki',
   'observers.azimuthSet': 'Ustaw podgląd azymutu i odległości',
+  'observers.aimAnchorEnable': 'Celowanie 3D z kotwicą',
+  'observers.aimAnchorDisable': 'Celowanie swobodne',
+  'observers.dirUp': 'GÓRA',
+  'observers.dirDown': 'DÓŁ',
+  'observers.dirLeft': 'LEWO',
+  'observers.dirRight': 'PRAWO',
   'observers.delete': 'Usuń',
   'observers.save': 'Zapisz',
   'observers.cancel': 'Anuluj',

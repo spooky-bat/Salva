@@ -4,7 +4,11 @@ import { Crosshair, Mountain } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
 import { useLocationStore } from '@/lib/contracts/location';
 import { useAppearanceStore } from '@/lib/contracts/appearance';
-import { getCursorObserver, openContextMenu } from '@/lib/contracts/contextMenu';
+import {
+  getCursorObserver,
+  getObserverAzimuthMenuInfo,
+  openContextMenu,
+} from '@/lib/contracts/contextMenu';
 import { applyDemStyle, applyMapStyle, buildBaseStyle } from '@/lib/map/layers';
 import { queryElevationAt, setMapAnchor } from '@/lib/map/api';
 import {
@@ -115,6 +119,21 @@ export function MapStage() {
 
     // Prawy przycisk na mapie lub obiekcie mapowym (obiekty są w canvasie)
     // otwiera menu kontekstowe; gdy celownik jest nad obserwatorem — menu obserwatora.
+    const openAzimuthMenuAtCenter = (): boolean => {
+      const info = getObserverAzimuthMenuInfo();
+      if (!info) return false;
+      const canvas = map.getCanvas();
+      const center = map.getCenter();
+      openContextMenu({
+        x: canvas.clientWidth / 2,
+        y: canvas.clientHeight / 2,
+        lat: center.lat,
+        lon: center.lng,
+        azimuthObserverId: info.observerId,
+        azimuthAnchorActive: info.anchorToObserver,
+      });
+      return true;
+    };
     const openObserverMenuAtCenter = (): boolean => {
       const observer = getCursorObserver();
       if (!observer) return false;
@@ -131,6 +150,7 @@ export function MapStage() {
     };
     const handleContextMenu = (e: maplibregl.MapMouseEvent) => {
       e.preventDefault();
+      if (openAzimuthMenuAtCenter()) return;
       if (openObserverMenuAtCenter()) return;
       openContextMenu({
         x: e.point.x,
@@ -160,7 +180,7 @@ export function MapStage() {
         longPressTimer = null;
         if (!pressStart) return;
         pressStart = null;
-        openObserverMenuAtCenter();
+        if (!openAzimuthMenuAtCenter()) openObserverMenuAtCenter();
       }, 550);
     };
     const onPointerMove = (e: PointerEvent) => {

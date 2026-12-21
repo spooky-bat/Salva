@@ -10,6 +10,41 @@ export interface ContextMenuTarget {
   forceIndices?: boolean;
   /** Identyfikator obserwatora pod celownikiem (menu kontekstowe obserwatora). */
   observerId?: string;
+  /** Tryb wyznaczania azymutu obserwatora — menu przełączania trybu celowania. */
+  azimuthObserverId?: string;
+  /** Czy w trybie azymutu włączona jest kotwica celowania w obserwatorze. */
+  azimuthAnchorActive?: boolean;
+}
+
+export interface ObserverAzimuthMenuInfo {
+  observerId: string;
+  anchorToObserver: boolean;
+}
+
+type ObserverAzimuthMenuProbe = () => ObserverAzimuthMenuInfo | null;
+type ObserverAnchorHandler = (enabled: boolean) => void;
+
+let observerAzimuthMenuProbe: ObserverAzimuthMenuProbe | null = null;
+let observerAnchorHandler: ObserverAnchorHandler | null = null;
+
+export function setObserverAzimuthMenuProbe(
+  probe: ObserverAzimuthMenuProbe | null
+): void {
+  observerAzimuthMenuProbe = probe;
+}
+
+export function getObserverAzimuthMenuInfo(): ObserverAzimuthMenuInfo | null {
+  return observerAzimuthMenuProbe?.() ?? null;
+}
+
+export function setObserverAnchorHandler(
+  handler: ObserverAnchorHandler | null
+): void {
+  observerAnchorHandler = handler;
+}
+
+export function requestSetObserverAnchor(enabled: boolean): void {
+  observerAnchorHandler?.(enabled);
 }
 
 export interface CursorObserverInfo {

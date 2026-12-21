@@ -30,6 +30,8 @@ interface ObserversState extends PersistedObservers {
     observerId: string;
     manualDeg: number | null;
     manualDistanceM: number | null;
+    /** Celowanie 3D z kotwicą w pozycji obserwatora. */
+    anchorToObserver: boolean;
   } | null;
   startAddObserver: () => void;
   cancelAddObserver: () => void;
@@ -40,6 +42,7 @@ interface ObserversState extends PersistedObservers {
   startAzimuth: (observerId: string) => void;
   setManualAzimuth: (deg: number | null) => void;
   setManualDistance: (distanceM: number | null) => void;
+  setAnchorToObserver: (enabled: boolean) => void;
   confirmAzimuth: (
     observerId: string,
     azimuthDeg: number,
@@ -187,6 +190,7 @@ export const useObserversStore = create<ObserversState>((set, get) => ({
           typeof observer.distanceM === 'number'
             ? observer.distanceM
             : null,
+        anchorToObserver: false,
       },
       pendingAdd: false,
       activeId: observerId,
@@ -212,6 +216,14 @@ export const useObserversStore = create<ObserversState>((set, get) => ({
         ? Math.round(distanceM)
         : null;
     set({ azimuthMode: { ...mode, manualDistanceM } });
+  },
+
+  setAnchorToObserver: (enabled) => {
+    const mode = get().azimuthMode;
+    if (!mode) return;
+    set({
+      azimuthMode: { ...mode, anchorToObserver: Boolean(enabled) },
+    });
   },
 
   confirmAzimuth: (observerId, azimuthDeg, distanceM) => {

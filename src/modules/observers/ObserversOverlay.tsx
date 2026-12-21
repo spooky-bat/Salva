@@ -27,12 +27,15 @@ import {
 import { useMapRuntime } from '@/lib/map/runtime';
 import {
   clearCursorSession,
+  setCursorAnchorOverride,
   setCursorAzimuthOverride,
   setCursorSession,
 } from '@/lib/contracts/cursor';
 import {
   setCursorObserverProbe,
+  setObserverAnchorHandler,
   setObserverAzimuthHandler,
+  setObserverAzimuthMenuProbe,
   type CursorObserverInfo,
 } from '@/lib/contracts/contextMenu';
 import { useObserversStore } from './store';
@@ -68,6 +71,63 @@ function localPoint(
     lat: center.lat + north / 111320,
     lon: center.lon + east / (111320 * Math.max(0.15, Math.cos(latRad))),
   };
+}
+
+type GridFeature = Feature<LineString, ObserverFeatureProps>;
+
+/** Dodaje obróconą siatkę naprowadzania 1 km × 1 km (komórki 100 m). */
+function appendGridFeatures(
+  features: GridFeature[],
+  center: LatLon,
+  bearingDeg: number,
+  color: string,
+  opacityScale: number
+): void {
+  for (
+    let offset = -GRID_HALF_M;
+    offset <= GRID_HALF_M;
+    offset += GRID_STEP_M
+  ) {
+    const isAxis = offset === 0;
+    const a1 = localPoint(center, bearingDeg, -GRID_HALF_M, offset);
+    const a2 = localPoint(center, bearingDeg, GRID_HALF_M, offset);
+    features.push({
+      type: 'Feature',
+      properties: {
+        kind: 'grid-line',
+        active: true,
+        color,
+        opacity: (isAxis ? 0.8 : 0.32) * opacityScale,
+        width: isAxis ? 1.4 : 0.8,
+      },
+      geometry: {
+        type: 'LineString',
+        coordinates: [
+          [a1.lon, a1.lat],
+          [a2.lon, a2.lat],
+        ],
+      },
+    });
+    const b1 = localPoint(center, bearingDeg, offset, -GRID_HALF_M);
+    const b2 = localPoint(center, bearingDeg, offset, GRID_HALF_M);
+    features.push({
+      type: 'Feature',
+      properties: {
+        kind: 'grid-line',
+        active: true,
+        color,
+        opacity: (isAxis ? 0.8 : 0.32) * opacityScale,
+        width: isAxis ? 1.4 : 0.8,
+      },
+      geometry: {
+        type: 'LineString',
+        coordinates: [
+          [b1.lon, b1.lat],
+          [b2.lon, b2.lat],
+        ],
+      },
+    });
+  }
 }
 
 type ObserverFeatureProps = {
@@ -159,6 +219,7 @@ export function ObserversOverlay() {
   const azimuthObserverId = azimuthMode?.observerId ?? null;
   const manualAzimuthDeg = azimuthMode?.manualDeg ?? null;
   const manualDistanceM = azimuthMode?.manualDistanceM ?? null;
+  const anchorToObserver = azimuthMode?.anchorToObserver ?? false;
   const azimuthMils = useAppearanceStore((s) => s.azimuthMils);
   const [viewVersion, setViewVersion] = useState(0);
   const prevCenterRef = useRef(center);
@@ -182,6 +243,11 @@ export function ObserversOverlay() {
             guidanceBearing,
             guidanceDistanceM
           );
+    // Oś podłużna siatki = dokładnie kierunek obserwator→środek siatki
+    // (współbieżna z półprostą azymutu).
+    if (guidanceCenter && (guidanceDistanceM ?? 0) > 0.01) {
+      guidanceBearing = azimuthDeg(activeAzimuthObserver, guidanceCenter);
+    }
   }
 
   // Przeliczenie etykiet kątomierza przy ruchu/zoom mapy.
@@ -227,11 +293,44 @@ export function ObserversOverlay() {
     setObserverAzimuthHandler((observerId) => {
       useObserversStore.getState().startAzimuth(observerId);
     });
+    setObserverAzimuthMenuProbe(() => {
+      const mode = useObserversStore.getState().azimuthMode;
+      return mode
+        ? {
+            observerId: mode.observerId,
+            anchorToObserver: mode.anchorToObserver,
+          }
+        : null;
+    });
+    setObserverAnchorHandler((enabled) => {
+      useObserversStore.getState().setAnchorToObserver(enabled);
+    });
     return () => {
       setCursorObserverProbe(null);
       setObserverAzimuthHandler(null);
+      setObserverAzimuthMenuProbe(null);
+      setObserverAnchorHandler(null);
     };
   }, []);
+
+  // Celowanie 3D z kotwicą w pozycji obserwatora (przełączane z menu v3).
+  useEffect(() => {
+    if (!azimuthObserverId || !anchorToObserver || !activeAzimuthObserver) {
+      setCursorAnchorOverride(null);
+      return;
+    }
+    setCursorAnchorOverride({
+      lat: activeAzimuthObserver.lat,
+      lon: activeAzimuthObserver.lon,
+      offsetYRatio: 0.2,
+    });
+    return () => setCursorAnchorOverride(null);
+  }, [
+    azimuthObserverId,
+    anchorToObserver,
+    activeAzimuthObserver?.lat,
+    activeAzimuthObserver?.lon,
+  ]);
 
   useEffect(() => {
     if (!pendingAdd) {
@@ -350,6 +449,7 @@ export function ObserversOverlay() {
     const features: Array<
       Feature<Point | LineString, ObserverFeatureProps>
     > = [];
+    const gridFeatures: GridFeature[] = [];
 
     for (const observer of observers) {
       const active = observer.id === activeId;
@@ -394,6 +494,20 @@ export function ObserversOverlay() {
             ],
           },
         });
+
+        // Zapisana siatka naprowadzania pozostaje na mapie po zatwierdzeniu.
+        const savedCenter = destinationPoint(
+          observer,
+          observer.azimuthDeg,
+          observer.distanceM ?? 0
+        );
+        appendGridFeatures(
+          gridFeatures,
+          savedCenter,
+          observer.azimuthDeg,
+          active ? ACTIVE_COLOR : INACTIVE_COLOR,
+          active ? 0.9 : 0.35
+        );
       }
     }
 
@@ -405,15 +519,12 @@ export function ObserversOverlay() {
       guidanceBearing !== null &&
       guidanceCenter
     ) {
-      const rayBearing =
-        guidanceDistanceM !== null && guidanceDistanceM > 0.01
-          ? azimuthDeg(activeAzimuthObserver, guidanceCenter)
-          : guidanceBearing;
       const end = destinationPoint(
         activeAzimuthObserver,
-        rayBearing,
+        guidanceBearing,
         RAY_LENGTH_M
       );
+      // Półprosta jawnie przechodzi przez środek siatki (obserwator → środek → daleko).
       features.push({
         type: 'Feature',
         properties: { kind: 'azimuth-active', active: true },
@@ -421,80 +532,22 @@ export function ObserversOverlay() {
           type: 'LineString',
           coordinates: [
             [activeAzimuthObserver.lon, activeAzimuthObserver.lat],
+            [guidanceCenter.lon, guidanceCenter.lat],
             [end.lon, end.lat],
           ],
         },
       });
 
-      for (
-        let offset = -GRID_HALF_M;
-        offset <= GRID_HALF_M;
-        offset += GRID_STEP_M
-      ) {
-        const isAxis = offset === 0;
-        // Linia równoległa do osi azymutu (stałe przesunięcie w lewo/prawo).
-        const a1 = localPoint(
-          guidanceCenter,
-          guidanceBearing,
-          -GRID_HALF_M,
-          offset
-        );
-        const a2 = localPoint(
-          guidanceCenter,
-          guidanceBearing,
-          GRID_HALF_M,
-          offset
-        );
-        features.push({
-          type: 'Feature',
-          properties: {
-            kind: 'grid-line',
-            active: true,
-            color: ACTIVE_COLOR,
-            opacity: isAxis ? 0.8 : 0.32,
-            width: isAxis ? 1.4 : 0.8,
-          },
-          geometry: {
-            type: 'LineString',
-            coordinates: [
-              [a1.lon, a1.lat],
-              [a2.lon, a2.lat],
-            ],
-          },
-        });
-        // Linia równoległa do osi poprzecznej (stałe przesunięcie w przód/tył).
-        const b1 = localPoint(
-          guidanceCenter,
-          guidanceBearing,
-          offset,
-          -GRID_HALF_M
-        );
-        const b2 = localPoint(
-          guidanceCenter,
-          guidanceBearing,
-          offset,
-          GRID_HALF_M
-        );
-        features.push({
-          type: 'Feature',
-          properties: {
-            kind: 'grid-line',
-            active: true,
-            color: ACTIVE_COLOR,
-            opacity: isAxis ? 0.8 : 0.32,
-            width: isAxis ? 1.4 : 0.8,
-          },
-          geometry: {
-            type: 'LineString',
-            coordinates: [
-              [b1.lon, b1.lat],
-              [b2.lon, b2.lat],
-            ],
-          },
-        });
-      }
+      appendGridFeatures(
+        gridFeatures,
+        guidanceCenter,
+        guidanceBearing,
+        ACTIVE_COLOR,
+        1
+      );
     }
 
+    features.push(...gridFeatures);
     const fc: FeatureCollection<
       Point | LineString,
       ObserverFeatureProps
@@ -513,70 +566,148 @@ export function ObserversOverlay() {
     guidanceCenter,
   ]);
 
-  // Kompas/kątomierz o stałej wielkości ekranowej: średnica = 25% wysokości
-  // okna (promień 12,5%), wyśrodkowany na rzutowanej pozycji obserwatora.
-  // Etykiety referencyjne (co 45°: stopnie lub miliradiany NATO) na większym
-  // promieniu niż okrąg i kreski. Dodatkowo etykiety siatki naprowadzania
-  // (100–500 m od centrum w czterech kierunkach perspektywy obserwatora).
-  const viewport = ready && activeAzimuthObserver ? getViewport() : null;
   void viewVersion;
+  if (!ready) return null;
+  const viewport = getViewport();
+  if (!viewport) return null;
 
-  if (!viewport || !activeAzimuthObserver) return null;
+  // Kompas/kątomierz (tylko w trybie wyznaczania azymutu): stała średnica 25%
+  // wysokości okna, wyśrodkowany na rzutowanej pozycji obserwatora.
+  let compass: {
+    centerPx: { x: number; y: number };
+    radiusPx: number;
+    labelFontPx: number;
+    ringPath: string;
+    ticks: Array<{
+      deg: number;
+      major: boolean;
+      x1: number;
+      y1: number;
+      x2: number;
+      y2: number;
+    }>;
+    labels: Array<{ deg: number; text: string; x: number; y: number }>;
+  } | null = null;
+  if (activeAzimuthObserver) {
+    const centerPx = viewport.project(
+      activeAzimuthObserver.lon,
+      activeAzimuthObserver.lat
+    );
+    const radiusPx =
+      (Math.max(1, window.innerHeight) * COMPASS_DIAMETER_RATIO) / 2;
+    // Promień w metrach taki, by w rzucie z góry (pitch 0) miał średnicę 25%
+    // wysokości okna; w widoku 3D/izometrycznym punkty są rzutowane z
+    // płaszczyzny mapy, więc kątomierz leży na mapie (elipsa w perspektywie).
+    const latRad = (activeAzimuthObserver.lat * Math.PI) / 180;
+    const mpp =
+      (40075016.686 * Math.max(0.15, Math.cos(latRad))) /
+      (512 * Math.pow(2, viewport.zoom));
+    const radiusM = radiusPx * mpp;
+    const labelRadiusPx = Math.max(radiusPx * 0.58, radiusPx - 26);
+    const labelFontPx = radiusPx < 60 ? 8 : radiusPx < 90 ? 10 : 11;
+    const labelRadiusM = labelRadiusPx * mpp;
 
-  const centerPx = viewport.project(
-    activeAzimuthObserver.lon,
-    activeAzimuthObserver.lat
-  );
-  const radiusPx =
-    (Math.max(1, window.innerHeight) * COMPASS_DIAMETER_RATIO) / 2;
-  // Etykiety kątów wewnątrz kątomierza (przy wewnętrznej stronie okręgu).
-  const labelRadiusPx = Math.max(radiusPx * 0.58, radiusPx - 26);
-  const labelFontPx = radiusPx < 60 ? 8 : radiusPx < 90 ? 10 : 11;
+    const ringPoints = Array.from({ length: 73 }, (_, i) => {
+      const pt = destinationPoint(
+        activeAzimuthObserver,
+        i * 5,
+        radiusM
+      );
+      const px = viewport.project(pt.lon, pt.lat);
+      return `${px.x.toFixed(1)} ${px.y.toFixed(1)}`;
+    });
+    const ringPath = `M ${ringPoints.join(' L ')} Z`;
 
-  const ticks = Array.from({ length: 24 }, (_, i) => {
-    const deg = i * 15;
-    const major = deg % 45 === 0;
-    const tickLen = major ? Math.max(9, radiusPx * 0.16) : Math.max(5, radiusPx * 0.08);
-    const rad = (deg * Math.PI) / 180;
-    const dx = Math.sin(rad);
-    const dy = -Math.cos(rad);
-    return {
-      deg,
-      major,
-      x1: centerPx.x + dx * radiusPx,
-      y1: centerPx.y + dy * radiusPx,
-      x2: centerPx.x + dx * (radiusPx + tickLen),
-      y2: centerPx.y + dy * (radiusPx + tickLen),
+    const ticks = Array.from({ length: 24 }, (_, i) => {
+      const deg = i * 15;
+      const major = deg % 45 === 0;
+      const tickLenPx = major
+        ? Math.max(9, radiusPx * 0.16)
+        : Math.max(5, radiusPx * 0.08);
+      const inner = destinationPoint(
+        activeAzimuthObserver,
+        deg,
+        radiusM
+      );
+      const outer = destinationPoint(
+        activeAzimuthObserver,
+        deg,
+        radiusM + tickLenPx * mpp
+      );
+      const a = viewport.project(inner.lon, inner.lat);
+      const b = viewport.project(outer.lon, outer.lat);
+      return {
+        deg,
+        major,
+        x1: a.x,
+        y1: a.y,
+        x2: b.x,
+        y2: b.y,
+      };
+    });
+    const labels = Array.from({ length: 8 }, (_, i) => {
+      const deg = i * 45;
+      const pt = destinationPoint(
+        activeAzimuthObserver,
+        deg,
+        labelRadiusM
+      );
+      const px = viewport.project(pt.lon, pt.lat);
+      const text = azimuthMils
+        ? String(normalizeNatoMils(degToNatoMils(deg)))
+        : `${deg}°`;
+      return {
+        deg,
+        text,
+        x: px.x,
+        y: px.y,
+      };
+    });
+    compass = {
+      centerPx,
+      radiusPx,
+      labelFontPx,
+      ringPath,
+      ticks,
+      labels,
     };
-  });
+  }
 
-  const labels = Array.from({ length: 8 }, (_, i) => {
-    const deg = i * 45;
-    const rad = (deg * Math.PI) / 180;
-    const text = azimuthMils
-      ? String(normalizeNatoMils(degToNatoMils(deg)))
-      : `${deg}°`;
-    return {
-      deg,
-      text,
-      x: centerPx.x + Math.sin(rad) * labelRadiusPx,
-      y: centerPx.y - Math.cos(rad) * labelRadiusPx,
-    };
-  });
+  // Etykiety siatki naprowadzania: podczas wyznaczania azymutu albo po
+  // zatwierdzeniu (zapisana siatka aktywnego obserwatora).
+  let labelCenter: LatLon | null = guidanceCenter;
+  let labelBearing: number | null = guidanceBearing;
+  if (!labelCenter || labelBearing === null) {
+    const savedActive = observers.find(
+      (o) => o.id === activeId && typeof o.azimuthDeg === 'number'
+    );
+    if (savedActive && typeof savedActive.azimuthDeg === 'number') {
+      labelBearing = savedActive.azimuthDeg;
+      labelCenter = destinationPoint(
+        savedActive,
+        savedActive.azimuthDeg,
+        savedActive.distanceM ?? 0
+      );
+    }
+  }
 
-  // Etykiety siatki naprowadzania: 100, 200, … 500 m w górę/dół/lewo/prawo
-  // (góra = dalej od obserwatora wzdłuż azymutu).
-  let gridLabels: Array<{
+  const gridLabels: Array<{
     key: string;
     text: string;
     x: number;
     y: number;
   }> = [];
-  if (guidanceCenter && guidanceBearing !== null) {
-    const p0 = viewport.project(guidanceCenter.lon, guidanceCenter.lat);
+  const gridDirLabels: Array<{
+    key: string;
+    text: string;
+    x: number;
+    y: number;
+  }> = [];
+  if (labelCenter && labelBearing !== null) {
+    const p0 = viewport.project(labelCenter.lon, labelCenter.lat);
     const stepPoint = localPoint(
-      guidanceCenter,
-      guidanceBearing,
+      labelCenter,
+      labelBearing,
       GRID_STEP_M,
       0
     );
@@ -584,12 +715,7 @@ export function ObserversOverlay() {
     const spacingPx = Math.hypot(p1.x - p0.x, p1.y - p0.y);
     if (spacingPx >= 14) {
       const add = (dir: string, fwd: number, left: number) => {
-        const pt = localPoint(
-          guidanceCenter,
-          guidanceBearing as number,
-          fwd,
-          left
-        );
+        const pt = localPoint(labelCenter as LatLon, labelBearing as number, fwd, left);
         const px = viewport.project(pt.lon, pt.lat);
         const isVerticalAxis = left === 0;
         gridLabels.push({
@@ -605,59 +731,143 @@ export function ObserversOverlay() {
         add('left', 0, d);
         add('right', 0, -d);
       }
+
+      // Oznaczenia kierunkowe na brzegach osi siatki (perspektywa obserwatora).
+      const dirOffsetM = GRID_HALF_M + 90;
+      const addDir = (
+        key: 'up' | 'down' | 'left' | 'right',
+        fwd: number,
+        left: number
+      ) => {
+        const pt = localPoint(
+          labelCenter as LatLon,
+          labelBearing as number,
+          fwd,
+          left
+        );
+        const px = viewport.project(pt.lon, pt.lat);
+        const text =
+          key === 'up'
+            ? t('observers.dirUp')
+            : key === 'down'
+              ? t('observers.dirDown')
+              : key === 'left'
+                ? t('observers.dirLeft')
+                : t('observers.dirRight');
+        gridDirLabels.push({ key, text, x: px.x, y: px.y });
+      };
+      addDir('up', dirOffsetM, 0);
+      addDir('down', -dirOffsetM, 0);
+      addDir('left', 0, dirOffsetM);
+      addDir('right', 0, -dirOffsetM);
     }
+  }
+
+  // Etykiety obserwatorów na mapie: „FO” + nazwa z listy (domyślnie numer).
+  const observerLabels = observers.map((observer) => {
+    const px = viewport.project(observer.lon, observer.lat);
+    const active = observer.id === activeId;
+    return {
+      id: observer.id,
+      active,
+      text: `FO ${observer.name ?? observer.seq}`,
+      x: px.x,
+      y: px.y - 15,
+    };
+  });
+
+  if (
+    !compass &&
+    gridLabels.length === 0 &&
+    gridDirLabels.length === 0 &&
+    observerLabels.length === 0
+  ) {
+    return null;
   }
 
   return (
     <div
       data-observers-protractor-labels
-      data-observers-compass
       className="pointer-events-none absolute inset-0 z-20 select-none"
       aria-hidden="true"
     >
-      <svg className="absolute inset-0 h-full w-full overflow-visible">
-        <circle
-          cx={centerPx.x}
-          cy={centerPx.y}
-          r={radiusPx}
-          fill="none"
-          stroke={ACTIVE_COLOR}
-          strokeOpacity={0.85}
-          strokeWidth={1.3}
-        />
-        {ticks.map((tick) => (
-          <line
-            key={tick.deg}
-            x1={tick.x1}
-            y1={tick.y1}
-            x2={tick.x2}
-            y2={tick.y2}
-            stroke={ACTIVE_COLOR}
-            strokeOpacity={tick.major ? 0.9 : 0.65}
-            strokeWidth={tick.major ? 1.3 : 1}
-          />
-        ))}
-      </svg>
-      {labels.map((label) => (
+      {observerLabels.map((label) => (
         <span
-          key={label.deg}
-          className="absolute whitespace-nowrap bg-[var(--surface-primary)]/85 px-1 font-mono font-medium tabular-nums text-[#67b8cc]"
+          key={`obs-${label.id}`}
+          data-observer-map-label={label.id}
+          className={`absolute whitespace-nowrap px-1 font-mono text-[9px] font-semibold leading-[12px] tracking-[0.03em] ${
+            label.active
+              ? 'bg-[var(--surface-primary)]/85 text-[#67b8cc]'
+              : 'bg-[var(--surface-primary)]/75 text-[#8c8c8c]'
+          }`}
           style={{
             left: `${label.x}px`,
             top: `${label.y}px`,
-            transform: 'translate(-50%, -50%)',
-            fontSize: `${labelFontPx}px`,
-            lineHeight: `${labelFontPx + 4}px`,
+            transform: 'translate(-50%, -100%)',
           }}
         >
           {label.text}
         </span>
       ))}
+      {compass && (
+        <div data-observers-compass className="absolute inset-0">
+          <svg className="absolute inset-0 h-full w-full overflow-visible">
+            <path
+              d={compass.ringPath}
+              fill="none"
+              stroke={ACTIVE_COLOR}
+              strokeOpacity={0.85}
+              strokeWidth={1.3}
+            />
+            {compass.ticks.map((tick) => (
+              <line
+                key={tick.deg}
+                x1={tick.x1}
+                y1={tick.y1}
+                x2={tick.x2}
+                y2={tick.y2}
+                stroke={ACTIVE_COLOR}
+                strokeOpacity={tick.major ? 0.9 : 0.65}
+                strokeWidth={tick.major ? 1.3 : 1}
+              />
+            ))}
+          </svg>
+          {compass.labels.map((label) => (
+            <span
+              key={label.deg}
+              className="absolute whitespace-nowrap bg-[var(--surface-primary)]/85 px-1 font-mono font-medium tabular-nums text-[#67b8cc]"
+              style={{
+                left: `${label.x}px`,
+                top: `${label.y}px`,
+                transform: 'translate(-50%, -50%)',
+                fontSize: `${compass.labelFontPx}px`,
+                lineHeight: `${compass.labelFontPx + 4}px`,
+              }}
+            >
+              {label.text}
+            </span>
+          ))}
+        </div>
+      )}
       {gridLabels.map((label) => (
         <span
           key={label.key}
           data-observers-grid-label
           className="absolute whitespace-nowrap bg-[var(--surface-primary)]/80 px-1 font-mono text-[9px] leading-[12px] tabular-nums text-[#67b8cc]"
+          style={{
+            left: `${label.x}px`,
+            top: `${label.y}px`,
+            transform: 'translate(-50%, -50%)',
+          }}
+        >
+          {label.text}
+        </span>
+      ))}
+      {gridDirLabels.map((label) => (
+        <span
+          key={label.key}
+          data-observers-grid-direction={label.key}
+          className="absolute whitespace-nowrap bg-[var(--surface-primary)]/85 px-1.5 font-mono text-[10px] font-semibold leading-[14px] tracking-[0.08em] text-[#67b8cc]"
           style={{
             left: `${label.x}px`,
             top: `${label.y}px`,

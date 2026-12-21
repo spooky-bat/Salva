@@ -1,5 +1,9 @@
 import { create } from 'zustand';
-import { getMapCenter, queryElevationAt } from '@/lib/map/api';
+import {
+  getMapCenter,
+  queryElevationAt,
+  type MapAnchor,
+} from '@/lib/map/api';
 
 /**
  * Wspólny kontrakt kursora (celownika) — kursor jest zawsze widoczny na mapie
@@ -42,6 +46,8 @@ interface CursorStoreState {
   suspendedId: string | null;
   /** Nadpisanie azymutu głównej skali (np. azymut obserwacji w trakcie rysowania), stopnie. */
   azimuthOverrideDeg: number | null;
+  /** Kotwica mapy nadpisująca kotwicę lokalizacji (np. celowanie z obserwatora). */
+  anchorOverride: MapAnchor | null;
 }
 
 export const useCursorStore = create<CursorStoreState>(() => ({
@@ -53,7 +59,13 @@ export const useCursorStore = create<CursorStoreState>(() => ({
   showBanner: true,
   suspendedId: null,
   azimuthOverrideDeg: null,
+  anchorOverride: null,
 }));
+
+/** Ustawia (lub czyści) kotwicę mapy nadpisującą kotwicę lokalizacji. */
+export function setCursorAnchorOverride(anchor: MapAnchor | null): void {
+  useCursorStore.setState({ anchorOverride: anchor });
+}
 
 /** Ustawia (lub czyści) azymut pokazywany przez główną skalę kursora. */
 export function setCursorAzimuthOverride(deg: number | null): void {

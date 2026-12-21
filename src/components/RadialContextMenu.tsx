@@ -21,6 +21,7 @@ import {
 import { useI18n } from '@/lib/i18n';
 import {
   requestObserverAzimuth,
+  requestSetObserverAnchor,
   useContextMenuStore,
   type ContextMenuTarget,
 } from '@/lib/contracts/contextMenu';
@@ -508,7 +509,11 @@ function RadialContextMenu({
   const { cx, cy, ring1Radius, ring1Positions, ring2Positions, selectedCat } =
     layout;
 
-  const observerMode = variant === 'v3' && Boolean(target.observerId);
+  const azimuthMenuMode =
+    variant === 'v3' && Boolean(target.azimuthObserverId);
+  const observerMode =
+    variant === 'v3' && !azimuthMenuMode && Boolean(target.observerId);
+  const singleActionMode = observerMode || azimuthMenuMode;
   const categories =
     variant === 'v3' ? RADIAL_CATEGORIES.slice(0, 4) : RADIAL_CATEGORIES;
   const activeOptions = selectedCat
@@ -586,7 +591,7 @@ function RadialContextMenu({
   };
 
   const handlePointerDown = (e: ReactPointerEvent) => {
-    if (variant !== 'v3' || observerMode) return;
+    if (variant !== 'v3' || singleActionMode) return;
     const p = pointerPos(e);
     if (!p) return;
     if (Math.hypot(p.x - cx, p.y - cy) > 48) return;
@@ -594,7 +599,7 @@ function RadialContextMenu({
   };
 
   const handlePointerMove = (e: ReactPointerEvent) => {
-    if (variant !== 'v3' || observerMode) return;
+    if (variant !== 'v3' || singleActionMode) return;
     const start = pointerRef.current;
     if (!start || start.id !== e.pointerId) return;
     const p = pointerPos(e);
@@ -696,10 +701,10 @@ function RadialContextMenu({
         {categories.map((cat, idx) => {
           const pos = ring1Positions.get(cat.id);
           if (!pos) return null;
-          const active = observerMode
+          const active = singleActionMode
             ? idx === 0
             : activeCat?.id === cat.id;
-          const dimmed = observerMode
+          const dimmed = singleActionMode
             ? idx !== 0
             : Boolean(activeCat && !active);
           const halfStep = ring1StepAngle * 0.44;
@@ -726,7 +731,7 @@ function RadialContextMenu({
           return (
             <g
               key={`sec-${cat.id}`}
-              opacity={observerMode ? (idx === 0 ? 1 : 0.28) : dimmed ? 0.56 : 1}
+              opacity={singleActionMode ? (idx === 0 ? 1 : 0.28) : dimmed ? 0.56 : 1}
             >
               {active && (
                 <path
@@ -849,9 +854,13 @@ function RadialContextMenu({
         if (!pos) return null;
         const isSelected = activeCatId === cat.id;
         const isDimmed = Boolean(activeCatId && !isSelected);
-        const isObserverAction = observerMode && idx === 0;
-        const isObserverDisabled = observerMode && idx !== 0;
-        const azimuthLabel = t('observers.azimuthMenuOption');
+        const isObserverAction = singleActionMode && idx === 0;
+        const isObserverDisabled = singleActionMode && idx !== 0;
+        const actionLabel = azimuthMenuMode
+          ? target.azimuthAnchorActive
+            ? t('observers.aimAnchorDisable')
+            : t('observers.aimAnchorEnable')
+          : t('observers.azimuthMenuOption');
         return (
           <button
             key={cat.id}
@@ -859,27 +868,45 @@ function RadialContextMenu({
             role="menuitem"
             disabled={isObserverDisabled}
             data-radial-slot={`W1·${cat.code}`}
-            data-observer-action={isObserverAction ? 'azimuth' : undefined}
+            data-observer-action={
+              isObserverAction
+                ? azimuthMenuMode
+                  ? 'aim-anchor-toggle'
+                  : 'azimuth'
+                : undefined
+            }
+            data-aim-anchor-active={
+              azimuthMenuMode && isObserverAction
+                ? target.azimuthAnchorActive
+                  ? 'true'
+                  : 'false'
+                : undefined
+            }
             aria-expanded={variant === 'v3' ? undefined : isSelected}
             aria-label={
               isObserverAction
-                ? azimuthLabel
+                ? actionLabel
                 : `${cat.code} · ${catLabel(cat)}`
             }
             onMouseEnter={() => {
-              if (variant === 'v3' || observerMode) return;
+              if (variant === 'v3' || singleActionMode) return;
               setActiveCatId(cat.id);
               setActiveOptId(null);
             }}
             onFocus={() => {
-              if (variant === 'v3' || observerMode) return;
+              if (variant === 'v3' || singleActionMode) return;
               setActiveCatId(cat.id);
               setActiveOptId(null);
             }}
             onClick={(e) => {
               e.stopPropagation();
               if (isObserverDisabled) return;
-              if (isObserverAction && target.observerId) {
+              if (isObserverAction && azimuthMenuMode && target.azimuthObserverId) {
+                requestSetObserverAnchor(!target.azimuthAnchorActive);
+                onClose();
+                return;
+              }
+              if (isObserverAction && observerMode && target.observerId) {
                 requestObserverAzimuth(target.observerId);
                 onClose();
                 return;
@@ -925,7 +952,7 @@ function RadialContextMenu({
                     }`
               }
             >
-              {isObserverAction ? azimuthLabel : cat.code}
+              {isObserverAction ? actionLabel : cat.code}
             </span>
             {showDevIndices && (
               <span
@@ -940,7 +967,7 @@ function RadialContextMenu({
       })}
 
       {/* Pierścień 2: opcje wybranej kategorii (W2·x.y) — v1: 4 opcje; v3: wachlarz 2/3/4/0 */}
-      {!observerMode &&
+      {!singleActionMode &&
         selectedCat &&
         activeOptions.map((opt) => {
           const pos2 = ring2Positions.get(opt.id);
