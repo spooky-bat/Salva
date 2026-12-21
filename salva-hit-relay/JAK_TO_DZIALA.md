@@ -280,3 +280,39 @@ Krótko: **RX jest gospodarzem pokoju (rejestruje `opID` + `heartbeat`), Salva t
 - **Brak autoryzacji**: kto zna `opID`, może się zarejestrować, wysłać trafienie / `ack` / `receiver_location`. Do demo stosuj **niezgadywalne `opID`** (np. `misja-7f3k9x`), ustaw `ALLOWED_ORIGINS` (ograniczenie originów WS do domeny aplikacji) i pilnuj limitów `MAX_OPERATIONS`, `MAX_SOCKETS`, `RATE_LIMIT_MAX`.
 - **Kolejność dla użytkownika**: najpierw „Połącz” (rejestracja `opID`) w Salva RX, potem strzały z Salvy. Gdy RX nie jest zarejestrowany — trafienie jest `ignored`.
 - Protokół nie wymaga zmian, żeby uruchomić demo. Na przyszłość (większy ruch / publiczny dostęp): token misji per `opID`, limit rejestracji po IP, monitoring liczby gniazd/operacji, ewentualnie Redis przy wielu instancjach.
+
+---
+
+## 8. Tworzenie nowej misji po stronie Salva RX — ustalenia (wariant minimalny)
+
+**Decyzja: nie ruszamy `salva-hit-relay`.** Pokój nadal powstaje przez `register` odbiornika; nowa funkcja jest w całości w Salva RX.
+
+### Formularz „Nowa misja” w Salva RX
+
+Osobny formularz obok „Dołącz do operacji” (`opID`):
+
+- **Nazwa misji** (np. „Misja Alfa”) — tylko do wyświetlania i karty/opisu QR; **nie jest kluczem**,
+- **Identyfikator urządzenia** (`receiverId`, np. `receiver-tablet-1`) i **label** (np. „Tablet obserwatora”) — jak obecnie,
+- **Adres serwera** (`wss://salvahit.bieda.it`) — jak obecnie,
+- przycisk **„Utwórz i połącz”**.
+
+### Co robi RX po kliknięciu
+
+1. Generuje lokalnie **losowy `opID`** z kryptograficznego generatora (CSPRNG, nie z czasu!): np. `misja-` + 6–8 znaków z małych liter i cyfr bez dwuznacznych (`abcdefghjkmnpqrstuvwxyz23456789`), np. `misja-7f3k9x2`. Format zgodny z serwerem: `^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$` (wielkość liter ma znaczenie; RX może używać małych).
+2. Od razu wysyła po WS `{"type":"register","opID":"misja-7f3k9x2","id":"receiver-1","label":"Tablet obserwatora"}` — staje się gospodarzem pokoju, potem `heartbeat` co 25 s (operacja żyje, dopóki RX bije; bez tego wygasa po 120 s).
+3. Pokazuje **`opID` + QR** do udostępnienia:
+   - strzelcom (Salva → Ustawienia → Wysyłka: endpoint `https://<serwer>/salva-hit`, `opID`, `id`),
+   - innym odbiornikom (Salva RX → „Dołącz do operacji” z tym `opID`).
+4. Po reconnect: najpierw `register` z tym samym `opID`; po `operation_expired` też `register`.
+
+### Zasady
+
+- `opID` jest losowy i nieprzewidywalny (CSPRNG), a nie wyliczany z nazwy/czasu; nazwa misji to tylko metadana.
+- Serwer nie sprawdza kolizji lokalnie wygenerowanego `opID` (prawdopodobieństwo znikome przy 8 znakach; na demo akceptowalne).
+- Brak autoryzacji po stronie relayu (prototyp) — niezgadywalny `opID` jest jedynym „kluczem”; nie publikuj go poza grupą.
+- Formularz „Dołącz do operacji” zostaje bez zmian dla strzelców i kolejnych odbiorników.
+
+### Docelowo (poza minimalnym wariantem — do rozważenia później)
+
+- `create` w relayu (`{"type":"create","name":"Misja Alfa"}` lub `POST /salva-hit/rooms`) → serwer generuje unikalny `opID` + sprawdza kolizję + zapisuje nazwę/twórcę/czas (+ opcjonalnie token hosta), limit tworzenia na IP, dłuższy TTL dla misji, backendowe karty QR (`PLAN_PODGLADU.md`).
+- WebRTC jako transport: ocenione jako **niepotrzebne** dla obecnego modelu (małe komunikaty tekstowe, jedna strona bezstanowa) — relay WS + GET wystarcza; WebRTC wymagałby sygnalizacji i zwykle TURN, nie działa niezawodnie w tle na mobile.

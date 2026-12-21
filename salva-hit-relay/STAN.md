@@ -42,6 +42,8 @@ Ten plik mówi **co już działa, czego jeszcze nie ma i co planujemy**. Po każ
 - **Odbiornik musi nasłuchiwać ciągle** — stałe połączenie WS, `heartbeat` co 25 s (TTL operacji 120 s), automatyczny reconnect i ponowny `register`, alarm lokalnie liczony z `hit_radius` + własnej pozycji.
 - **`ack` tylko na potwierdzenie odbioru** (`status: "acknowledged"`); wyłączenie alarmu nie jest raportowane.
 - **`receiver_location` w ćwiczeniu wymagane** — pozycja odbiornika (dowód, że urządzenie było w zasięgu); nie opcjonalny opt-in per alarm.
+- **Tworzenie nowej misji po stronie Salva RX (wariant minimalny, 2026-12-21)** — bez zmian w relayu: RX ma formularz „Nowa misja” (nazwa misji jako metadana), generuje lokalnie losowy `opID` z CSPRNG (np. `misja-` + 8 znaków), rejestruje się nim jako gospodarz pokoju i udostępnia `opID`/QR strzelcom i innym odbiornikom. Szczegóły i późniejszy `create` w relayu: `JAK_TO_DZIALA.md` sekcja 8.
+- **WebRTC jako transport — odrzucone/niepotrzebne** dla obecnego modelu (małe komunikaty tekstowe, Salva bezstanowa); zostaje HTTP GET + WS relay. Wracać tylko przy streamingu audio/wideo lub dużych danych P2P.
 - **Karty QR użytkowników przy backendzie misji** — docelowo serwer zarządzający misją wydaje każdemu użytkownikowi kartę z kodem QR (konfiguracja dla Salva RX wg `FORMATY_QR.md`), a skanowanie w Salva RX wypełnia formularz urządzenia; szczegóły w `PLAN_PODGLADU.md` (sekcja „Karty QR użytkowników”). Generator QR w Salvie (Ustawienia → Kod QR, 0.35.0) obsługuje wersję ad hoc.
 
 ## Co planujemy / propozycje (do decyzji)
