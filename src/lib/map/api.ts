@@ -355,9 +355,11 @@ export function setMapAnchor(anchor: MapAnchor | null): void {
   const onRotate = () => enforce();
   // Pitch tylko pochyla kamerę — środek mapy się nie zmienia.
   const onPitch = () => rememberCenter();
-  // Zoom skaluje mapę wokół celownika — środek i odległość D bez zmian.
+  // Zoom skaluje mapę wokół celownika — środek i odległość D bez zmian
+  // (także pinch na dotyku: środek wraca na osi kotwicy).
   const onZoom = () => {
     lastKnownZoom = map.getZoom();
+    enforce();
     rememberCenter();
   };
   const onResize = () => enforce();
@@ -399,15 +401,7 @@ export function setMapAnchor(anchor: MapAnchor | null): void {
     lastY = ev.clientY;
     ev.preventDefault();
   };
-  const onMouseMove = (ev: MouseEvent) => {
-    if (!leftDragging) return;
-    const dx = ev.clientX - lastX;
-    const dy = ev.clientY - lastY;
-    if (dx === 0 && dy === 0) return;
-    if (Math.abs(dx) + Math.abs(dy) > 1) dragMoved = true;
-    lastX = ev.clientX;
-    lastY = ev.clientY;
-
+  const applyDragDelta = (dx: number, dy: number) => {
     // Metry na piksel ekranu w środku mapy (przybliżenie Web Mercator).
     const centerLat = map.getCenter().lat;
     const mpp =
@@ -448,7 +442,18 @@ export function setMapAnchor(anchor: MapAnchor | null): void {
       enforce();
     }
   };
-  const onMouseUp = () => {
+
+  const onMouseMove = (ev: MouseEvent) => {
+    if (!leftDragging) return;
+    const dx = ev.clientX - lastX;
+    const dy = ev.clientY - lastY;
+    if (dx === 0 && dy === 0) return;
+    if (Math.abs(dx) + Math.abs(dy) > 1) dragMoved = true;
+    lastX = ev.clientX;
+    lastY = ev.clientY;
+    applyDragDelta(dx, dy);
+  };
+  const finishDrag = () => {
     if (!leftDragging) return;
     leftDragging = false;
     if (dragMoved) {
@@ -456,6 +461,43 @@ export function setMapAnchor(anchor: MapAnchor | null): void {
       window.setTimeout(() => {
         suppressClick = false;
       }, 0);
+    }
+  };
+  const onMouseUp = () => finishDrag();
+
+  // Dotyk (telefon/tablet): jeden palec przesuwa/obraca wokół kotwicy tak
+  // jak lewy przycisk myszy; dwa palce (pinch/rotate/pitch) obsługuje MapLibre,
+  // a nasz pojedynczy drag jest wtedy anulowany.
+  const onTouchStart = (ev: TouchEvent) => {
+    if (ev.touches.length !== 1) {
+      leftDragging = false;
+      dragMoved = false;
+      return;
+    }
+    const t = ev.touches[0];
+    leftDragging = true;
+    dragMoved = false;
+    lastX = t.clientX;
+    lastY = t.clientY;
+  };
+  const onTouchMove = (ev: TouchEvent) => {
+    if (!leftDragging || ev.touches.length !== 1) return;
+    const t = ev.touches[0];
+    const dx = t.clientX - lastX;
+    const dy = t.clientY - lastY;
+    if (dx === 0 && dy === 0) return;
+    if (Math.abs(dx) + Math.abs(dy) > 1) dragMoved = true;
+    lastX = t.clientX;
+    lastY = t.clientY;
+    ev.preventDefault();
+    applyDragDelta(dx, dy);
+  };
+  const onTouchEnd = (ev: TouchEvent) => {
+    if (ev.touches.length === 0) {
+      finishDrag();
+    } else {
+      leftDragging = false;
+      dragMoved = false;
     }
   };
   const onClickCapture = (ev: MouseEvent) => {
@@ -481,6 +523,10 @@ export function setMapAnchor(anchor: MapAnchor | null): void {
   container.addEventListener('mousedown', onMouseDown);
   container.addEventListener('click', onClickCapture, true);
   container.addEventListener('wheel', onWheel, { passive: false });
+  container.addEventListener('touchstart', onTouchStart, { passive: false });
+  container.addEventListener('touchmove', onTouchMove, { passive: false });
+  container.addEventListener('touchend', onTouchEnd, { passive: false });
+  container.addEventListener('touchcancel', onTouchEnd, { passive: false });
   window.addEventListener('mousemove', onMouseMove);
   window.addEventListener('mouseup', onMouseUp);
 
@@ -493,6 +539,10 @@ export function setMapAnchor(anchor: MapAnchor | null): void {
     container.removeEventListener('mousedown', onMouseDown);
     container.removeEventListener('click', onClickCapture, true);
     container.removeEventListener('wheel', onWheel);
+    container.removeEventListener('touchstart', onTouchStart);
+    container.removeEventListener('touchmove', onTouchMove);
+    container.removeEventListener('touchend', onTouchEnd);
+    container.removeEventListener('touchcancel', onTouchEnd);
     window.removeEventListener('mousemove', onMouseMove);
     window.removeEventListener('mouseup', onMouseUp);
     if (scrollZoomWasEnabled) map.scrollZoom?.enable();
