@@ -111,18 +111,30 @@ export const pl = {
   'fireAreas.addArea': 'Dodaj obszar',
   'fireAreas.areaLabel': 'Obszar {n}',
   'fireAreas.pickHint':
-    'Przesuń mapę pod celownikiem i zatwierdź środek obszaru ostrzału',
+  'Przesuń mapę pod celownikiem i zatwierdź środek obszaru ostrzału',
   'fireAreas.longPressHint':
-    'Przytrzymaj grupę lub obszar, aby usunąć albo zmienić nazwę.',
+  'Przytrzymaj grupę lub obszar, aby usunąć albo zmienić nazwę.',
   'fireAreas.radiusDecrease': 'Zmniejsz promień obszaru',
   'fireAreas.radiusIncrease': 'Zwiększ promień obszaru',
   'fireAreas.deleteGroupTitle': 'Usunąć grupę {n}?',
   'fireAreas.deleteGroupBody':
-    'Wszystkie obszary należące do tej grupy zostaną usunięte.',
+  'Wszystkie obszary należące do tej grupy zostaną usunięte.',
   'fireAreas.areaNameLabel': 'Nazwa obszaru',
   'fireAreas.delete': 'Usuń',
   'fireAreas.save': 'Zapisz',
   'fireAreas.cancel': 'Anuluj',
+  'observers.title': 'Obserwatorzy',
+  'observers.empty': 'Brak obserwatorów.',
+  'observers.add': 'Dodaj obserwatora',
+  'observers.pickHint':
+    'Przesuń mapę pod celownikiem i zatwierdź pozycję obserwatora',
+  'observers.observerLabel': 'Obserwator {n}',
+  'observers.nameLabel': 'Nazwa obserwatora',
+  'observers.longPressHint':
+    'Przytrzymaj obserwatora lub kliknij prawym przyciskiem, aby zmienić nazwę albo usunąć.',
+  'observers.delete': 'Usuń',
+  'observers.save': 'Zapisz',
+  'observers.cancel': 'Anuluj',
   'hits.title': 'Rejestr trafień',
   'hits.empty': 'Brak trafień przyjętych przez serwer.',
   'hits.colTime': 'Czas',
