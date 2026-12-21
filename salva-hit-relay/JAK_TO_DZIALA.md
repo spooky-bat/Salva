@@ -242,3 +242,41 @@ curl "https://salvahit.bieda.it/salva-hit?opID=salva-demo&id=salva-trafienie&lat
 ```
 
 Odbiornik można sprawdzić w `test-client/index.html`: wpisz `wss://salvahit.bieda.it`, `opID` np. `salva-demo`, `id` np. `receiver-1`, kliknij **Połącz i zarejestruj**, a potem **Wyślij testowe trafienie**, **Potwierdź** i **Wyślij moją pozycję**.
+
+---
+
+## 7. Pokoje, TTL i pojemność serwera (demo)
+
+### Kto otwiera pokój (operację `opID`)
+
+„Pokój” to po prostu wpis operacji `opID` w rejestrze serwera (w RAM).
+
+- **Pokój otwiera odbiornik (Salva RX)** — pierwszym `register` z `opID` po WebSocket.
+- **Salva (nadajnik) NIE otwiera pokoju.** Jej `GET /salva-hit` tylko dorzuca trafienie do istniejącej operacji. Jeśli nikt nie jest zarejestrowany na `opID`, serwer zwraca `{"status":"ignored"}` i trafienie przepada (brak kolejki).
+- **Salva nie musi „zakładać pokoju” od nowa.** TTL 120 s nie znaczy, że operacja żyje tylko 2 minuty: odbiornik wysyła `heartbeat` co 25 s i wtedy operacja żyje bezterminowo. Wygasa dopiero 120 s po ostatnim zdarzeniu (`register` / `heartbeat` / trafienie / `ack`) — np. gdy RX się rozłączy lub przestanie odzywać. Wtedy RX dostaje `operation_expired` i ponownie wysyła `register`.
+- Po udanym trafieniu Salva otwiera WS jako `observer` (okno 150 s) — tylko do istniejącej operacji, żeby słuchać `hit_ack`. Obserwator nie tworzy pokoju, nie jest liczony w `delivered` i nie podtrzymuje TTL.
+
+Krótko: **RX jest gospodarzem pokoju (rejestruje `opID` + `heartbeat`), Salva tylko strzela do pokoju o danym `opID`.**
+
+### Limity i pojemność (domyślne z `src/config.js`)
+
+| Parametr (env) | Domyślnie | Znaczenie |
+|---|---|---|
+| `MAX_OPERATIONS` | **1000** | maks. jednoczesnych pokoi (`opID`) |
+| `MAX_SOCKETS` | **500** | maks. równoczesnych połączeń WS (odbiorcy + obserwatorzy) |
+| `RATE_LIMIT_MAX` / `RATE_LIMIT_WINDOW_MS` | 60 / 60 s | limit trafień na parę `opID:id` |
+| `OPERATION_TTL_MS` | 120 s | TTL operacji (odświeżany heartbeatem / `register` / trafieniem / `ack`) |
+| `MAX_WS_MESSAGE_BYTES` | 4096 | maks. rozmiar ramki WS |
+| `WS_HEARTBEAT_INTERVAL_MS` | 30 s | ping/pong WS |
+
+- Przy 1 odbiorniku na pokój domyślny sufit to ~**500 aktywnych pokoi** (bo tyle jest gniazd WS) i zapas w `MAX_OPERATIONS=1000` na wygasłe/nieaktywne operacje.
+- Limity można podnieść zmiennymi środowiskowymi (`MAX_SOCKETS`, `MAX_OPERATIONS` — zakres do 100000). Na VPS z kontenerem `mem_limit: 256m` (Mikrus) kilka tysięcy bezczynnych gniazd WS to kilka–kilkanaście MB pamięci; obciążenie CPU głównie I/O (heartbeaty 25 s, ping/pong 30 s) — **kilkaset–kilka tysięcy równoczesnych odbiorników** jest realne na jednym procesie.
+- **Ruch**: odbiornik to ~60 B co 25 s heartbeatu + ping/pong; trafienie to jeden mały GET i mały JSON do odbiorników pokoju. Setki bezczynnych telefonów to kilobity/s; szczyty (salwy) są trywialne dla Node.
+- **Skalowanie poziome**: stan jest w RAM jednego procesu — kilka replik za load balancerem wymagałoby sticky sessions dla WS lub wspólnego store (np. Redis). Dla demo wystarcza jeden proces; restart = puste pokoje (RX rejestruje się ponownie).
+
+### Publiczny serwer demo
+
+- Jeden serwer (`salvahit.bieda.it`) może obsłużyć wielu użytkowników — każda grupa używa **własnego `opID`**.
+- **Brak autoryzacji**: kto zna `opID`, może się zarejestrować, wysłać trafienie / `ack` / `receiver_location`. Do demo stosuj **niezgadywalne `opID`** (np. `misja-7f3k9x`), ustaw `ALLOWED_ORIGINS` (ograniczenie originów WS do domeny aplikacji) i pilnuj limitów `MAX_OPERATIONS`, `MAX_SOCKETS`, `RATE_LIMIT_MAX`.
+- **Kolejność dla użytkownika**: najpierw „Połącz” (rejestracja `opID`) w Salva RX, potem strzały z Salvy. Gdy RX nie jest zarejestrowany — trafienie jest `ignored`.
+- Protokół nie wymaga zmian, żeby uruchomić demo. Na przyszłość (większy ruch / publiczny dostęp): token misji per `opID`, limit rejestracji po IP, monitoring liczby gniazd/operacji, ewentualnie Redis przy wielu instancjach.
