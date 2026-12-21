@@ -82,7 +82,12 @@ function enumerateVisibleUtmCells(bounds: GeoViewportBounds): UtmZoneCell[] {
  */
 export function buildUtmViewportGrid(params: GridBuildParams): GridBuildResult {
   const { bounds, zoom, centerLat, widthPx, heightPx, project } = params;
-  const stepM: MetricStepM = selectAutoMetricStepMeters(zoom, centerLat);
+  const stepM: MetricStepM = selectAutoMetricStepMeters(
+    zoom,
+    centerLat,
+    widthPx,
+    heightPx
+  );
   const stepLabel = formatMetricStepLabel(stepM);
   const features: Feature<LineString, GridLineFeatureProps>[] = [];
   const rawTicks: GridEdgeTick[] = [];

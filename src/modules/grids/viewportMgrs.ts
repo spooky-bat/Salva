@@ -115,7 +115,12 @@ function enumerateVisibleGzdCells(bounds: GeoViewportBounds): GzdCell[] {
  */
 export function buildMgrsViewportGrid(params: GridBuildParams): GridBuildResult {
   const { bounds, zoom, centerLat, widthPx, heightPx, project } = params;
-  const stepM: MetricStepM = selectAutoMetricStepMeters(zoom, centerLat);
+  const stepM: MetricStepM = selectAutoMetricStepMeters(
+    zoom,
+    centerLat,
+    widthPx,
+    heightPx
+  );
   const stepLabel = formatMetricStepLabel(stepM);
   const centerLon = (bounds.west + bounds.east) / 2;
   const centerPrefix = formatMgrs(centerLat, centerLon, stepM)

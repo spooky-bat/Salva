@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLocationStore } from '@/lib/contracts/location';
 import { setMapAnchor } from '@/lib/map/api';
 import { useMapRuntime } from '@/lib/map/runtime';
+import { useCursorStore } from '@/lib/contracts/cursor';
 import {
   CROSSHAIR_COLOR_HEX,
   useAppearanceStore,
@@ -20,7 +21,7 @@ const CROSS_STROKE_PX = 5;
 const CROSS_SIZE_PX = 45;
 /** Długość jednego ramienia krzyżyka (px). */
 const CROSS_ARM_PX = (CROSS_SIZE_PX - CENTER_GAP_PX) / 2;
-/** Kolor celownika poza obszarem zasięgu aktywnego środka ogniowego. */
+/** Kolor celownika poza obszarem zasięgu / przy odrzuconej walidacji. */
 const OUT_OF_RANGE_COLOR = '#f87171';
 /**
  * Celowanie 3D: lokalizacja użytkownika leży na dolnej części pionowej osi
@@ -29,25 +30,18 @@ const OUT_OF_RANGE_COLOR = '#f87171';
 const AIM_ANCHOR_BELOW_CENTER_RATIO = 0.2;
 
 /**
- * Statyczny celownik w środku obszaru mapy — pokazywany wyłącznie w trybie
- * wskazywania `center` (mapę przesuwa się pod celownikiem).
- * Pozycja liczona jest względem kontenera mapy (a nie całego okna), więc gdy
- * szuflada zwęża mapę, celownik nadal jest dokładnie w środku widocznej mapy.
- * Linie wiodące są włosowe (1 px), krzyżyk ma 45 × 45 px, ramiona 5 px
- * i pusty kwadracik 5 × 5 px; wszystkie współrzędne są całkowite.
- * Gdy środek mapy wypada poza obszar zasięgu (walidacja modułu), celownik
- * zmienia kolor na czerwony, a obok krzyżyka pojawia się trójkąt z „!”.
+ * Warstwa kursora aplikacji. Kursor jest ZAWSZE widoczny na mapie (także bez
+ * aktywnej sesji wyboru) — jest podstawowym wskaźnikiem środka widoku.
+ * Kształt (obecnie krzyż z liniami wiodącymi) można podmienić w tym miejscu,
+ * niezależnie od kontraktu `lib/contracts/cursor.ts` i modułów.
  */
-export function CenterPickCrosshair() {
-  const active = useMapRuntime((s) => s.activePickMode === 'center');
-  // Trwały pick (np. Ostrzał) = celownik trybu celowania 3D; tymczasowe picki
-  // (np. ręczne wskazanie pozycji mock GPS) chwilowo zawieszają kotwicę,
-  // żeby można było normalnie przesunąć mapę pod celownik.
-  const anchorPickActive = useMapRuntime(
-    (s) => s.activePickMode === 'center' && s.activePickStayActive
-  );
-  const valid = useMapRuntime((s) => s.activePickValid);
-  const rejectTick = useMapRuntime((s) => s.activePickRejectTick);
+export function CursorLayer() {
+  const cursorActive = useCursorStore((s) => s.activeId !== null);
+  const cursorStayActive = useCursorStore((s) => s.stayActive);
+  const cursorValid = useCursorStore((s) => s.valid);
+  const rejectTick = useCursorStore((s) => s.rejectTick);
+  const anchorPickActive = cursorActive && cursorStayActive;
+  const valid = cursorActive ? cursorValid : true;
   const mapReady = useMapRuntime((s) => s.ready);
   const crosshairColor = useAppearanceStore((s) => s.crosshairColor);
   const anchorAimToLocation = useAppearanceStore(
@@ -58,8 +52,6 @@ export function CenterPickCrosshair() {
   const [size, setSize] = useState({ w: 0, h: 0 });
 
   // Celowanie 3D: mapa zakotwiczona i obracana w punkcie lokalizacji.
-  // Bez cleanupu przy zmianie pozycji — setMapAnchor aktualizuje tylko punkt
-  // kotwicy, zachowując offset z LPM i nie przerywając przeciągania.
   useEffect(() => {
     if (!mapReady || !anchorPickActive || !anchorAimToLocation || !position) {
       setMapAnchor(null);
@@ -75,8 +67,7 @@ export function CenterPickCrosshair() {
   // Zdjęcie kotwicy przy demontażu komponentu.
   useEffect(() => () => setMapAnchor(null), []);
 
-  useEffect(() => {
-    if (!active) return;
+  useLayoutEffect(() => {
     const el = rootRef.current;
     if (!el) return;
     const update = () => setSize({ w: el.clientWidth, h: el.clientHeight });
@@ -84,9 +75,7 @@ export function CenterPickCrosshair() {
     const ro = new ResizeObserver(update);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [active]);
-
-  if (!active) return null;
+  }, []);
 
   const { w, h } = size;
   const ready = w >= 4 && h >= 4;
@@ -101,7 +90,6 @@ export function CenterPickCrosshair() {
   const half = (CROSS_SIZE_PX - 1) / 2; // 22
   const boxLeft = cx - half;
   const boxTop = cy - half;
-  // Położenie ramienia w poprzek osi: (45 − 5) / 2 = 20 (pełny piksel).
   const armOffset = (CROSS_SIZE_PX - CROSS_STROKE_PX) / 2;
 
   // Przerwa na środkowy kwadracik 5 × 5 px (pełne piksele).
@@ -114,7 +102,8 @@ export function CenterPickCrosshair() {
     <div
       ref={rootRef}
       aria-hidden="true"
-      data-shell="center-pick-crosshair"
+      data-shell="cursor"
+      data-cursor-shape="crosshair"
       data-crosshair-color={crosshairColor}
       data-crosshair-valid={valid ? 'true' : 'false'}
       className="pointer-events-none absolute inset-0 z-[25] overflow-hidden"
@@ -123,10 +112,12 @@ export function CenterPickCrosshair() {
         <div
           key={rejectTick}
           className={`absolute inset-0${
-            !valid && rejectTick > 0 ? ' salva-crosshair-reject' : ''
+            cursorActive && !valid && rejectTick > 0
+              ? ' salva-crosshair-reject'
+              : ''
           }`}
         >
-          {/* Włosowe linie wiodące do krawędzi mapy (1 px), z przerwą na środkowy kwadracik */}
+          {/* Włosowe linie wiodące do krawędzi mapy (1 px), z przerwą na środek */}
           <div
             style={{ left: 0, top: cy, width: gapLeft, height: 1, backgroundColor: color }}
             className="absolute"
@@ -197,8 +188,8 @@ export function CenterPickCrosshair() {
             />
           </div>
 
-          {/* Poza zasięgiem: czerwony trójkąt z wykrzyknikiem obok krzyżyka */}
-          {!valid && (
+          {/* Poza zasięgiem / odrzucona walidacja: czerwony trójkąt obok krzyżyka */}
+          {cursorActive && !valid && (
             <svg
               data-crosshair-warning
               viewBox="0 0 24 22"

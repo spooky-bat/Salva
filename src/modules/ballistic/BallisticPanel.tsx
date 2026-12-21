@@ -19,7 +19,8 @@ import {
   formatDateTime,
   formatDistanceM,
 } from '@/lib/geo/geometry';
-import { confirmActivePick, useMapRuntime } from '@/lib/map/runtime';
+import { useMapRuntime } from '@/lib/map/runtime';
+import { confirmCursor, useCursorStore } from '@/lib/contracts/cursor';
 import {
   ActionButton,
   Notice,
@@ -42,8 +43,8 @@ import {
 export function BallisticPanel() {
   const { t } = useI18n();
   const mapReady = useMapRuntime((s) => s.ready);
-  const canMark = useMapRuntime(
-    (s) => s.activePickId === 'ballistic' && s.activePickMode === 'center'
+  const canMark = useCursorStore(
+    (s) => s.activeId === 'ballistic' && s.valid
   );
   const position = useLocationStore((s) => s.position);
   const target = useBallisticStore((s) => s.target);
@@ -147,7 +148,7 @@ export function BallisticPanel() {
         <ActionButton
           variant="secondary"
           disabled={!mapReady || !canMark}
-          onClick={() => confirmActivePick()}
+          onClick={() => confirmCursor()}
         >
           <Crosshair className="h-4 w-4" />
           {t('ballistic.targetPick')}

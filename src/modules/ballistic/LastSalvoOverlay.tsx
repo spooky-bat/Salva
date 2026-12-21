@@ -1,6 +1,7 @@
 import { X } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
 import { useAppearanceStore } from '@/lib/contracts/appearance';
+import { useFireModeStore } from '@/lib/contracts/fireMode';
 import {
   selectUplinkCounters,
   useUplinkStore,
@@ -25,13 +26,25 @@ import { useLastSalvoOverlayStore } from './lastSalvoOverlayState';
  */
 export function LastSalvoOverlay() {
   const { t } = useI18n();
+  const fireModeActive = useFireModeStore((s) => s.active);
   const floating = useAppearanceStore((s) => s.lastSalvoFloating);
+  const showSalvo = useBallisticStore((s) => s.showSalvo);
   const latest = useBallisticStore((s) => s.salvos[0] ?? null);
   const uplinkLog = useUplinkStore((s) => s.log);
   const dismissedId = useLastSalvoOverlayStore((s) => s.dismissedId);
   const dismiss = useLastSalvoOverlayStore((s) => s.dismiss);
 
-  if (!floating || !latest || dismissedId === latest.id) return null;
+  // Karta tylko w trybie Ostrzał i tylko bezpośrednio po wykonanym strzale
+  // (showSalvo jest ulotny — nie pokazuje karty po reloadzie z historii).
+  if (
+    !fireModeActive ||
+    !showSalvo ||
+    !floating ||
+    !latest ||
+    dismissedId === latest.id
+  ) {
+    return null;
+  }
 
   const counters = selectUplinkCounters(uplinkLog);
 

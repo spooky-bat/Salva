@@ -8,11 +8,11 @@ import {
   upsertGeoJsonSource,
   type MapLayerSpec,
 } from '@/lib/map/api';
+import { useMapRuntime } from '@/lib/map/runtime';
 import {
-  clearPickHandler,
-  setPickHandler,
-  useMapRuntime,
-} from '@/lib/map/runtime';
+  clearCursorSession,
+  setCursorSession,
+} from '@/lib/contracts/cursor';
 import { t } from '@/lib/i18n';
 import { useToolsStore } from './store';
 
@@ -53,7 +53,7 @@ export function ToolsOverlay() {
 
   useEffect(() => {
     if (pickMode === 'idle') {
-      clearPickHandler('tools');
+      clearCursorSession('tools');
       return;
     }
     const hint =
@@ -62,7 +62,7 @@ export function ToolsOverlay() {
         : measureStart
           ? t('tools.measureActiveEnd')
           : t('tools.measureActiveStart');
-    setPickHandler(
+    setCursorSession(
       'tools',
       (lat, lon, elevM) => {
         useToolsStore.getState().handlePick(lat, lon, elevM);
@@ -72,7 +72,7 @@ export function ToolsOverlay() {
         onCancel: () => useToolsStore.getState().setPickMode('idle'),
       }
     );
-    return () => clearPickHandler('tools');
+    return () => clearCursorSession('tools');
   }, [pickMode, measureStart]);
 
   useEffect(() => {

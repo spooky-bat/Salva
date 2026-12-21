@@ -6,7 +6,7 @@ export const pl = {
   'common.close': 'Zamknij',
   'common.collapse': 'Zwiń',
 
-  'pick.hint': 'Dotknij mapę, aby kontynuować',
+  'pick.hint': 'Przesuń mapę pod celownikiem i zatwierdź',
   'pick.cancel': 'Anuluj',
   'pick.confirm': 'Zatwierdź',
 
@@ -103,6 +103,26 @@ export const pl = {
   'ballistic.hitAcksLabel': 'Potwierdzenia odbioru',
   'ballistic.impactElev': 'Wys. trafienia',
 
+  'fireAreas.title': 'Obszary ostrzału',
+  'fireAreas.empty': 'Brak obszarów ostrzału.',
+  'fireAreas.groupsLabel': 'Grupy obszarów ostrzału',
+  'fireAreas.groupLabel': 'Grupa {n}',
+  'fireAreas.addGroup': 'Dodaj grupę',
+  'fireAreas.addArea': 'Dodaj obszar',
+  'fireAreas.areaLabel': 'Obszar {n}',
+  'fireAreas.pickHint':
+    'Przesuń mapę pod celownikiem i zatwierdź środek obszaru ostrzału',
+  'fireAreas.longPressHint':
+    'Przytrzymaj grupę lub obszar, aby usunąć albo zmienić nazwę.',
+  'fireAreas.radiusDecrease': 'Zmniejsz promień obszaru',
+  'fireAreas.radiusIncrease': 'Zwiększ promień obszaru',
+  'fireAreas.deleteGroupTitle': 'Usunąć grupę {n}?',
+  'fireAreas.deleteGroupBody':
+    'Wszystkie obszary należące do tej grupy zostaną usunięte.',
+  'fireAreas.areaNameLabel': 'Nazwa obszaru',
+  'fireAreas.delete': 'Usuń',
+  'fireAreas.save': 'Zapisz',
+  'fireAreas.cancel': 'Anuluj',
   'hits.title': 'Rejestr trafień',
   'hits.empty': 'Brak trafień przyjętych przez serwer.',
   'hits.colTime': 'Czas',
@@ -117,8 +137,10 @@ export const pl = {
     'Pomiar odległości, azymut (kątomierz), wysokość terenu oraz drobne znaczniki i notatki.',
   'tools.measureSection': 'Pomiar i kątomierz',
   'tools.measurePick': 'Wybierz punkty na mapie',
-  'tools.measureActiveStart': 'Dotknij mapy — punkt początkowy',
-  'tools.measureActiveEnd': 'Dotknij mapy — punkt końcowy',
+  'tools.measureActiveStart':
+    'Przesuń mapę pod celownikiem i zatwierdź punkt początkowy',
+  'tools.measureActiveEnd':
+    'Przesuń mapę pod celownikiem i zatwierdź punkt końcowy',
   'tools.measureNone': 'Brak pomiaru — wybierz dwa punkty na mapie.',
   'tools.measureDistance': 'Odległość',
   'tools.measureAzimuth': 'Azymut',
@@ -129,7 +151,8 @@ export const pl = {
   'tools.markerLabel': 'Etykieta',
   'tools.markerPlaceholder': 'np. stanowisko 1',
   'tools.markerPick': 'Dodaj znacznik na mapie',
-  'tools.markerPickActive': 'Dotknij mapę, aby dodać znacznik',
+  'tools.markerPickActive':
+    'Przesuń mapę pod celownikiem i zatwierdź znacznik',
   'tools.markerDefaultLabel': 'Znacznik',
   'tools.markerSaved': 'Znacznik zapisany w warstwie GeoJSON.',
 

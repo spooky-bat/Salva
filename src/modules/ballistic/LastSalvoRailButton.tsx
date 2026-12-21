@@ -1,6 +1,7 @@
 import { ScrollText } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
 import { useAppearanceStore } from '@/lib/contracts/appearance';
+import { useFireModeStore } from '@/lib/contracts/fireMode';
 import { useBallisticStore } from './store';
 import { useLastSalvoOverlayStore } from './lastSalvoOverlayState';
 
@@ -11,12 +12,23 @@ import { useLastSalvoOverlayStore } from './lastSalvoOverlayState';
  */
 export function LastSalvoRailButton() {
   const { t } = useI18n();
+  const fireModeActive = useFireModeStore((s) => s.active);
   const floating = useAppearanceStore((s) => s.lastSalvoFloating);
+  const showSalvo = useBallisticStore((s) => s.showSalvo);
   const latest = useBallisticStore((s) => s.salvos[0] ?? null);
   const dismissedId = useLastSalvoOverlayStore((s) => s.dismissedId);
   const restore = useLastSalvoOverlayStore((s) => s.restore);
 
-  if (!floating || !latest || dismissedId !== latest.id) return null;
+  // Spójnie z nakładką: tylko w trybie Ostrzał i bezpośrednio po strzale.
+  if (
+    !fireModeActive ||
+    !showSalvo ||
+    !floating ||
+    !latest ||
+    dismissedId !== latest.id
+  ) {
+    return null;
+  }
 
   const label = t('ballistic.showLastSalvo');
 

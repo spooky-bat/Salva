@@ -154,3 +154,15 @@ aside[data-module-drawer][data-drawer-two-column]:not(:has([data-drawer-second-c
 aside[data-module-drawer][data-drawer-two-column]:not(:has([data-drawer-second-column])) [data-drawer-first-column] {
   width: 100%;
 }
+
+/* Telefon w orientacji poziomej (landscape, niska wysokość okna):
+   pasek boczny (54 px) + szuflada razem ≤ 45% szerokości ekranu,
+   żeby mapa zawsze miała ≥ 55%. Układ kolumn bez zmian (mogą się ścisnąć). */
+@media (orientation: landscape) and (max-height: 500px) {
+  aside[data-module-drawer] {
+    max-width: calc(45vw - 54px);
+  }
+  aside[data-module-drawer][data-drawer-two-column]:not(:has([data-drawer-second-column])) {
+    width: min(172px, calc(45vw - 54px));
+  }
+}

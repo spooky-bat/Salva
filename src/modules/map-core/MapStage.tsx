@@ -8,7 +8,6 @@ import { openContextMenu } from '@/lib/contracts/contextMenu';
 import { applyDemStyle, applyMapStyle, buildBaseStyle } from '@/lib/map/layers';
 import { queryElevationAt, setMapAnchor } from '@/lib/map/api';
 import {
-  getActivePickHandler,
   setMapBearing,
   setMapCenter,
   setMapInstance,
@@ -111,13 +110,8 @@ export function MapStage() {
     map.on('idle', updateReadout);
     map.on('terrain', updateReadout);
 
-    map.on('click', (e: maplibregl.MapMouseEvent) => {
-      const handler = getActivePickHandler();
-      if (!handler) return;
-      const lat = e.lngLat.lat;
-      const lon = e.lngLat.lng;
-      handler(lat, lon, queryElevationAt(lat, lon));
-    });
+    // Wybór punktów odbywa się wyłącznie kursorem (środek widoku) — brak
+    // zaznaczania kliknięciem/tapnięciem mapy.
 
     // Prawy przycisk na mapie lub obiekcie mapowym (obiekty są w canvasie)
     // otwiera pierścieniowe menu kontekstowe w miejscu kliknięcia.

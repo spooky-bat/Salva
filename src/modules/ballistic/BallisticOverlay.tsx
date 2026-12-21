@@ -28,11 +28,11 @@ import {
   upsertGeoJsonSource,
   type MapLayerSpec,
 } from '@/lib/map/api';
+import { useMapRuntime } from '@/lib/map/runtime';
 import {
-  clearPickHandler,
-  setPickHandler,
-  useMapRuntime,
-} from '@/lib/map/runtime';
+  clearCursorSession,
+  setCursorSession,
+} from '@/lib/contracts/cursor';
 import { useBallisticStore } from './store';
 import {
   computeDispersionRadiusM,
@@ -250,12 +250,12 @@ export function BallisticOverlay() {
   // Wyjście z trybu usuwa handler i rysunek ostatniej salwy.
   useEffect(() => {
     if (!modeActive) {
-      clearPickHandler('ballistic');
+      clearCursorSession('ballistic');
       useBallisticStore.getState().dismissSalvo();
       useBallisticStore.getState().cancelFlight();
       return;
     }
-    setPickHandler(
+    setCursorSession(
       'ballistic',
       (lat, lon) => {
         // Tymczasowo ukryta strefa: nie przyjmuj nowego celu.
@@ -293,13 +293,12 @@ export function BallisticOverlay() {
       },
       {
         hint: t('ballistic.targetPickActive'),
-        mode: 'center',
         validateCenter: isCenterInRange,
         stayActive: true,
         showBanner: false,
       }
     );
-    return () => clearPickHandler('ballistic');
+    return () => clearCursorSession('ballistic');
   }, [modeActive]);
 
   useEffect(() => {

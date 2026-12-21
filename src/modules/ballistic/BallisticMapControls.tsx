@@ -5,7 +5,8 @@ import { useFireModeStore } from '@/lib/contracts/fireMode';
 import { useShellStore } from '@/lib/contracts/shell';
 import { useLocationStore } from '@/lib/contracts/location';
 import { distanceM } from '@/lib/geo/geometry';
-import { confirmActivePick, useMapRuntime } from '@/lib/map/runtime';
+import { useMapRuntime } from '@/lib/map/runtime';
+import { confirmCursor, useCursorStore } from '@/lib/contracts/cursor';
 import { useAppearanceStore } from '@/lib/contracts/appearance';
 import {
   RAPID_FIRE_MAX_CONCURRENT,
@@ -29,14 +30,12 @@ export function BallisticMapControls() {
   const { t } = useI18n();
   const active = useFireModeStore((s) => s.active);
   const mapReady = useMapRuntime((s) => s.ready);
-  const canMarkPick = useMapRuntime(
-    (s) => s.activePickId === 'ballistic' && s.activePickMode === 'center'
-  );
-  const pickValid = useMapRuntime((s) => s.activePickValid);
+  const canMarkPick = useCursorStore((s) => s.activeId === 'ballistic');
+  const pickValid = useCursorStore((s) => s.valid);
   const hideTargetArea = useAppearanceStore((s) => s.hideTargetArea);
   /** Cel można wyznaczyć tylko gdy trwa wskazywanie i obszar jest w zasięgu (celownik ważny). */
   const canMark = canMarkPick && pickValid && !hideTargetArea;
-  const activePickId = useMapRuntime((s) => s.activePickId);
+  const activeSessionId = useCursorStore((s) => s.activeId);
   const storedTarget = useBallisticStore((s) => s.target);
   const target = hideTargetArea ? null : storedTarget;
   const fireSupport = useBallisticStore((s) => s.fireSupport);
@@ -74,7 +73,8 @@ export function BallisticMapControls() {
   // Podpowiedź na mapie, gdy brak ustalonej pozycji GPS (w trybie Ostrzał; podczas
   // osobnego wskazywania np. ręcznej pozycji pierwszeństwo ma podpowiedź picka).
   const showNoPositionHint =
-    !position && (activePickId === null || activePickId === 'ballistic');
+    !position &&
+    (activeSessionId === null || activeSessionId === 'ballistic');
 
   const handleExit = () => {
     useFireModeStore.getState().exit();
@@ -84,7 +84,7 @@ export function BallisticMapControls() {
   };
 
   const handleMark = () => {
-    confirmActivePick();
+    confirmCursor();
   };
 
   const handleFire = () => {

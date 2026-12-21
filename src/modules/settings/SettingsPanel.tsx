@@ -52,7 +52,7 @@ export function SettingsPanel() {
         aria-label={t('settings.categoriesLabel')}
         data-settings-nav
         data-drawer-first-column
-        className="flex w-[122px] shrink-0 flex-col gap-1 overflow-y-auto border-r border-[var(--border-subtle)] bg-[var(--canvas-bg)] p-1.5 sm:w-[144px]"
+        className="flex w-[112px] shrink-0 flex-col gap-1 overflow-y-auto border-r border-[var(--border-subtle)] bg-[var(--canvas-bg)] p-1 sm:w-[124px]"
         style={{
           paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 6px)',
         }}
@@ -67,13 +67,13 @@ export function SettingsPanel() {
               aria-current={active ? 'page' : undefined}
               data-category-id={id}
               className={cn(
-                'flex min-h-[44px] w-full cursor-pointer items-center gap-2 rounded-[6px] px-2 py-2 text-left text-[11px] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)]',
+                'flex min-h-[44px] w-full cursor-pointer items-center gap-1 rounded-[6px] px-1.5 py-2 text-left text-[10px] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)]',
                 active
                   ? 'bg-[var(--accent-primary)] font-semibold text-[var(--accent-primary-fg)]'
                   : 'font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]'
               )}
             >
-              <Icon className="h-4 w-4 shrink-0" />
+              <Icon className="h-3.5 w-3.5 shrink-0" />
               <span className="truncate">{t(labelKey)}</span>
             </button>
           );

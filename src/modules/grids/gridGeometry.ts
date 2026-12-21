@@ -246,20 +246,37 @@ export function formatWgs84AxisTick(
   return `${Math.abs(clean).toFixed(decimals)}°${suffix}`;
 }
 
-/** Dobiera krok siatki metrycznej (MGRS/UTM) na podstawie zoomu. */
+/**
+ * Dobiera krok siatki metrycznej (MGRS/UTM) na podstawie zoomu i wymiarów
+ * obszaru mapy. Kolejny, 10× drobniejszy krok (np. 100 m po 1 km) pojawia się,
+ * gdy komórka bieżącego kroku zajmuje ≥ 90% krótszego boku mapy
+ * (`GRID_FINER_STEP_SCREEN_RATIO`). Dzięki temu na telefonie drobna siatka
+ * włącza się wcześniej niż przy starym progu 44 px.
+ */
+export const GRID_FINER_STEP_SCREEN_RATIO = 0.9;
+
 export function selectAutoMetricStepMeters(
   zoom: number,
-  centerLat: number
+  centerLat: number,
+  widthPx: number,
+  heightPx: number
 ): MetricStepM {
   const safeLatRad = Math.max(-80, Math.min(84, centerLat)) * (Math.PI / 180);
+  // MapLibre GL używa kafli 512 px (świat = 512 * 2^zoom px), więc metrów na
+  // piksel CSS to 40075016.686 * cos(lat) / (512 * 2^zoom) = 78271.51584 * cos(lat) / 2^zoom.
   const mpp =
-    (156543.03392 * Math.max(0.15, Math.cos(safeLatRad))) /
+    (78271.51584 * Math.max(0.15, Math.cos(safeLatRad))) /
     Math.pow(2, zoom);
+  const minSidePx =
+    Number.isFinite(widthPx) && Number.isFinite(heightPx) && widthPx > 0 && heightPx > 0
+      ? Math.min(widthPx, heightPx)
+      : 390;
+  // Przejście na krok S następuje, gdy komórka 10×S ma ≥ 90% krótszego boku:
+  // S / mpp ≥ (0.9 * minSidePx) / 10.
+  const minStepPx = (GRID_FINER_STEP_SCREEN_RATIO * minSidePx) / 10;
 
-  if (1 / mpp >= 26) return 1;
-
-  for (const step of [10, 100, 1000, 10000, 100000] as const) {
-    if (step / mpp >= 44) return step;
+  for (const step of [1, 10, 100, 1000, 10000, 100000] as const) {
+    if (step / mpp >= minStepPx) return step;
   }
   return 100000;
 }

@@ -1,21 +1,21 @@
 import { useEffect } from 'react';
 import { modules, railModules } from '@/modules/registry';
-import { useMapRuntime } from '@/lib/map/runtime';
 import { useDevPrefsStore } from '@/lib/contracts/dev';
 import { useShellStore } from '@/lib/contracts/shell';
 import { startGpsWatch } from '@/lib/location/gpsWatch';
 import { LeftRail } from '@/components/LeftRail';
 import { ModuleDrawer } from '@/components/ModuleDrawer';
-import { PickBanner } from '@/components/PickBanner';
-import { CenterPickCrosshair } from '@/components/CenterPickCrosshair';
+import { CursorBanner } from '@/components/CursorBanner';
+import { CursorLayer } from '@/components/CursorLayer';
 import { RadialContextMenuHost } from '@/components/RadialContextMenu';
+import { useCursorStore } from '@/lib/contracts/cursor';
 
 export default function App() {
   const activeId = useShellStore((s) => s.drawerModuleId);
   const closeDrawer = useShellStore((s) => s.closeDrawer);
   const toggleDrawer = useShellStore((s) => s.toggleDrawer);
-  const picking = useMapRuntime(
-    (s) => s.activePickId !== null && !s.activePickStayActive
+  const picking = useCursorStore(
+    (s) => s.activeId !== null && !s.stayActive
   );
   const showRailSlots = useDevPrefsStore((s) => s.showRailSlots);
 
@@ -93,8 +93,8 @@ export default function App() {
           return Controls ? <Controls key={mod.id} /> : null;
         })}
 
-        <CenterPickCrosshair />
-        <PickBanner />
+        <CursorLayer />
+        <CursorBanner />
 
         {/* Menu kontekstowe (prawy przycisk na mapie/obiekcie lub podgląd dev) */}
         <RadialContextMenuHost />

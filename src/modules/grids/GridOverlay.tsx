@@ -114,7 +114,6 @@ function applyPaint(prefs: GridPrefs) {
 
 export function GridOverlay() {
   const ready = useMapRuntime((s) => s.ready);
-  const centerPick = useMapRuntime((s) => s.activePickMode === 'center');
   const [labels, setLabels] = useState<GridLabelState | null>(null);
 
   const system = useGridPrefsStore((s) => s.system);
@@ -216,15 +215,13 @@ export function GridOverlay() {
   const tickOpacity = Math.max(0.45, appearance.factor);
   const centerX = labels.widthPx / 2;
   const centerY = labels.heightPx / 2;
-  // W trybie celowania (środek widoku) etykiety kwadratów/GZD w pobliżu
-  // celownika są ukrywane, żeby nie zasłaniały środka ani pierścienia.
-  const visibleSquareLabels = centerPick
-    ? labels.squareLabels.filter(
-        (sq) =>
-          Math.hypot(sq.xPx - centerX, sq.yPx - centerY) >
-          CENTER_LABEL_CLEARANCE
-      )
-    : labels.squareLabels;
+  // Kursor (celownik) jest zawsze widoczny — etykiety kwadratów/GZD w pobliżu
+  // środka widoku są ukrywane, żeby nie zasłaniały kursora ani pierścienia.
+  const visibleSquareLabels = labels.squareLabels.filter(
+    (sq) =>
+      Math.hypot(sq.xPx - centerX, sq.yPx - centerY) >
+      CENTER_LABEL_CLEARANCE
+  );
 
   return (
     <div
