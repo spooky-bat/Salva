@@ -1,9 +1,24 @@
 # Salva — dziennik zmian
 
-Aktualna wersja: 0.55.3
+Aktualna wersja: 0.56.0
 
 > Ten plik jest jedynym źródłem prawdy dla numeru wersji i changelogu.
 > Changelog prowadzimy wyłącznie po polsku. Numery zgodne z semver (0.x).
+
+## [0.56.0] — 2026-12-21 (gałąź `main`)
+
+### Dodano
+- **Stały kursor (celownik) aplikacji** — `lib/contracts/cursor.ts` + `CursorLayer`/`CursorBanner` w shellu: widoczny zawsze (także poza trybem Ostrzał), sesje kursora (`setCursorSession`/`confirmCursor`/`cancelCursor`) zastąpiły stary mechanizm picków; usunięto tryb `tap` (wybór tylko środkiem widoku).
+- **Moduł „Obszary ostrzału”** (`src/modules/fire-areas/`): dwukolumnowa szuflada (grupy 1..N + „+”, lista obszarów + „Dodaj obszar”), obszary na mapie (aktywna grupa kolorowa, pozostałe szare), dodawanie przez „+” i kursor z podglądem okręgu oraz regulacją promienia (100–2000 m, krok 100 m, start 300 m), centrowanie na obszarze po kliknięciu, long press/PPM → zmiana nazwy lub usunięcie, grupy z usuwaniem (także ostatniej) i zapisem lokalnym.
+- **Moduł „Obserwatorzy”** (`src/modules/observers/`): lista wielu obserwatorów (aktywny wyróżniony na mapie), dodawanie pozycji kursorem, centrowanie mapy po wyborze z listy, zmiana nazwy/usunięcie (long press / PPM), zapis lokalny.
+- **Azymut obserwacji**:
+  - menu kontekstowe obserwatora w v3 (menu v3 jest teraz domyślne; przełącznik wersji w Deweloperskich zostaje): ćwiartka 1 = „Azymut obserwacji”, pozostałe nieaktywne; otwieranie PPM lub long-pressem, gdy celownik jest nad obserwatorem,
+  - tryb wyznaczania azymutu: półprosta od obserwatora przez punkt celu, kątomierz o stałej średnicy 25% wysokości okna z etykietami kątów wewnątrz (stopnie lub miliradiany bez „mrad”), główna skala azymutu pokazuje bieżący azymut obserwator→celownik,
+  - **siatka naprowadzania 1 km × 1 km** (komórki 100 m) obrócona wg azymutu, wyśrodkowana na punkcie celu, z 20 etykietami `100..500` w czterech kierunkach perspektywy obserwatora,
+  - ręczny wpis **azymutu** (aktualna jednostka) i **odległości** (m) w pasku trybu; przesunięcie mapy wraca do wyznaczania celownikiem; edycja startuje z zapisanego azymutu i odległości; zapis po „Zatwierdź”.
+- **Ustawienia → Ogólne:** przełącznik „Azymut w miliradianach (NATO)” (6400 mil = 360°), globalnie dla skali, Ostrzału, Narzędzi i obserwatorów.
+- **Menu kontekstowe v3 jako domyślne** (`contextMenuVersion: 'v3'`).
+- **Poprawki**: karta „Ostatni ostrzał” i przycisk przywracania tylko w trybie Ostrzał i bezpośrednio po wykonanym strzale; próg drobnej siatki MGRS/UTM wg 90% krótszego boku mapy (z poprawką kafli 512 px); węższa kolumna kategorii Ustawień (112/124 px) i wspólna szerokość szuflad 420 px od 768 px; granica 45% dla paska + szuflady w telefonie poziomym.
 
 ## [0.55.3] — 2026-12-20 (gałąź `feature/context-menu-v2-mockup`)
 
