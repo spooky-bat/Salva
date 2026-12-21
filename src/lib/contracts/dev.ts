@@ -28,7 +28,7 @@ interface DevPrefsState {
 export const useDevPrefsStore = create<DevPrefsState>((set) => ({
   showRailSlots: false,
   showMenuSlots: false,
-  contextMenuVersion: 'v1',
+  contextMenuVersion: 'v3',
   showManualLocationButton: true,
   setShowRailSlots: (showRailSlots) => set({ showRailSlots }),
   setShowMenuSlots: (showMenuSlots) => set({ showMenuSlots }),

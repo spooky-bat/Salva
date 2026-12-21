@@ -2,6 +2,7 @@ import { Eye } from 'lucide-react';
 import type { SalvaModule } from '@/lib/modules/types';
 import { ObserversPanel } from './ObserversPanel';
 import { ObserversOverlay } from './ObserversOverlay';
+import { ObserversMapControls } from './ObserversMapControls';
 
 export const observersModule: SalvaModule = {
   id: 'observers',
@@ -10,4 +11,5 @@ export const observersModule: SalvaModule = {
   order: 45,
   Panel: ObserversPanel,
   MapOverlay: ObserversOverlay,
+  MapControls: ObserversMapControls,
 };

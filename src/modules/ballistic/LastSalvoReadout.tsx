@@ -1,11 +1,12 @@
 import { useI18n } from '@/lib/i18n';
 import type { UplinkCounters } from '@/lib/contracts/uplink';
 import {
-  formatAzimuth,
   formatDateTime,
   formatDistanceM,
   formatElevM,
 } from '@/lib/geo/geometry';
+import { formatAzimuthWithUnit } from '@/lib/geo/azimuth';
+import { useAppearanceStore } from '@/lib/contracts/appearance';
 import { ReadoutRow } from '@/components/ui';
 import type { SalvoResult } from './store';
 
@@ -18,6 +19,7 @@ export function LastSalvoReadout({
   counters: UplinkCounters;
 }) {
   const { t } = useI18n();
+  const azimuthMils = useAppearanceStore((s) => s.azimuthMils);
 
   return (
     <div className="space-y-1.5">
@@ -27,7 +29,7 @@ export function LastSalvoReadout({
       />
       <ReadoutRow
         label={t('ballistic.azimuth')}
-        value={formatAzimuth(salvo.azimuthDeg)}
+        value={formatAzimuthWithUnit(salvo.azimuthDeg, azimuthMils)}
         valueClassName="text-[var(--accent-cyan)]"
       />
       <ReadoutRow

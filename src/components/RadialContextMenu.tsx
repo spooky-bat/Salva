@@ -20,11 +20,13 @@ import {
 } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
 import {
+  requestObserverAzimuth,
   useContextMenuStore,
   type ContextMenuTarget,
 } from '@/lib/contracts/contextMenu';
 import { useDevPrefsStore } from '@/lib/contracts/dev';
 import { FlatContextMenu } from './FlatContextMenu';
+import { ObserverContextMenu } from './ObserverContextMenu';
 
 type NodeIconName =
   | 'pin'
@@ -506,6 +508,7 @@ function RadialContextMenu({
   const { cx, cy, ring1Radius, ring1Positions, ring2Positions, selectedCat } =
     layout;
 
+  const observerMode = variant === 'v3' && Boolean(target.observerId);
   const categories =
     variant === 'v3' ? RADIAL_CATEGORIES.slice(0, 4) : RADIAL_CATEGORIES;
   const activeOptions = selectedCat
@@ -583,7 +586,7 @@ function RadialContextMenu({
   };
 
   const handlePointerDown = (e: ReactPointerEvent) => {
-    if (variant !== 'v3') return;
+    if (variant !== 'v3' || observerMode) return;
     const p = pointerPos(e);
     if (!p) return;
     if (Math.hypot(p.x - cx, p.y - cy) > 48) return;
@@ -591,7 +594,7 @@ function RadialContextMenu({
   };
 
   const handlePointerMove = (e: ReactPointerEvent) => {
-    if (variant !== 'v3') return;
+    if (variant !== 'v3' || observerMode) return;
     const start = pointerRef.current;
     if (!start || start.id !== e.pointerId) return;
     const p = pointerPos(e);
@@ -693,8 +696,12 @@ function RadialContextMenu({
         {categories.map((cat, idx) => {
           const pos = ring1Positions.get(cat.id);
           if (!pos) return null;
-          const active = activeCat?.id === cat.id;
-          const dimmed = Boolean(activeCat && !active);
+          const active = observerMode
+            ? idx === 0
+            : activeCat?.id === cat.id;
+          const dimmed = observerMode
+            ? idx !== 0
+            : Boolean(activeCat && !active);
           const halfStep = ring1StepAngle * 0.44;
           const quadrant = V3_QUADRANTS[idx] ?? V3_QUADRANTS[0];
           const d =
@@ -717,7 +724,10 @@ function RadialContextMenu({
                   pos.angle + halfStep
                 );
           return (
-            <g key={`sec-${cat.id}`} opacity={dimmed ? 0.56 : 1}>
+            <g
+              key={`sec-${cat.id}`}
+              opacity={observerMode ? (idx === 0 ? 1 : 0.28) : dimmed ? 0.56 : 1}
+            >
               {active && (
                 <path
                   d={d}
@@ -832,57 +842,90 @@ function RadialContextMenu({
         </button>
       )}
 
-      {/* Pierścień 1: kategorie (W1·x) */}
-      {categories.map((cat) => {
+      {/* Pierścień 1: kategorie (W1·x) — w trybie obserwatora (v3) tylko
+          ćwiartka 1 (góra-lewo) jest aktywną akcją „Azymut obserwacji”. */}
+      {categories.map((cat, idx) => {
         const pos = ring1Positions.get(cat.id);
         if (!pos) return null;
         const isSelected = activeCatId === cat.id;
         const isDimmed = Boolean(activeCatId && !isSelected);
+        const isObserverAction = observerMode && idx === 0;
+        const isObserverDisabled = observerMode && idx !== 0;
+        const azimuthLabel = t('observers.azimuthMenuOption');
         return (
           <button
             key={cat.id}
             type="button"
             role="menuitem"
+            disabled={isObserverDisabled}
             data-radial-slot={`W1·${cat.code}`}
+            data-observer-action={isObserverAction ? 'azimuth' : undefined}
             aria-expanded={variant === 'v3' ? undefined : isSelected}
-            aria-label={`${cat.code} · ${catLabel(cat)}`}
+            aria-label={
+              isObserverAction
+                ? azimuthLabel
+                : `${cat.code} · ${catLabel(cat)}`
+            }
             onMouseEnter={() => {
-              if (variant === 'v3') return;
+              if (variant === 'v3' || observerMode) return;
               setActiveCatId(cat.id);
               setActiveOptId(null);
             }}
             onFocus={() => {
-              if (variant === 'v3') return;
+              if (variant === 'v3' || observerMode) return;
               setActiveCatId(cat.id);
               setActiveOptId(null);
             }}
             onClick={(e) => {
               e.stopPropagation();
+              if (isObserverDisabled) return;
+              if (isObserverAction && target.observerId) {
+                requestObserverAzimuth(target.observerId);
+                onClose();
+                return;
+              }
               activateCat(cat, true);
             }}
             style={{
               left: `${pos.x}px`,
               top: `${pos.y}px`,
-              opacity: isDimmed ? 0.58 : 1,
+              opacity: isObserverDisabled ? 0.28 : isDimmed ? 0.58 : 1,
+              color: isObserverAction ? cat.color : undefined,
             }}
-            className="absolute z-[14] flex h-11 min-h-[44px] w-11 min-w-[44px] -translate-x-1/2 -translate-y-1/2 cursor-pointer flex-col items-center justify-center gap-0.5 border-0 bg-transparent shadow-none transition-opacity focus-visible:outline-none"
+            className={`absolute z-[14] flex -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-0.5 border-0 bg-transparent shadow-none transition-opacity focus-visible:outline-none ${
+              isObserverAction
+                ? 'h-auto min-h-[44px] w-[92px] cursor-pointer px-1 py-1'
+                : 'h-11 min-h-[44px] w-11 min-w-[44px]'
+            } ${
+              isObserverDisabled
+                ? 'pointer-events-none cursor-default'
+                : 'cursor-pointer'
+            }`}
           >
             <span
               className="flex items-center justify-center"
               style={{
-                color: isSelected ? cat.color : 'var(--text-primary)',
+                color: isSelected
+                  ? cat.color
+                  : isObserverAction
+                    ? cat.color
+                    : 'var(--text-primary)',
               }}
             >
               {renderNodeIcon(cat.icon, 'h-4 w-4')}
             </span>
             <span
-              className={`font-mono text-[9px] font-semibold leading-none tabular-nums ${
-                isSelected
-                  ? 'text-[var(--text-primary)]'
-                  : 'text-[var(--text-muted)]'
-              }`}
+              className={
+                isObserverAction
+                  ? 'max-w-[92px] text-center font-mono text-[9px] font-semibold uppercase leading-[1.15] tracking-[0.04em] text-[var(--text-primary)]'
+                  : `font-mono text-[9px] font-semibold leading-none tabular-nums ${
+                      isSelected
+                        ? 'text-[var(--text-primary)]'
+                        : 'text-[var(--text-muted)]'
+                    }`
+              }
             >
-              {cat.code}
+              {isObserverAction ? azimuthLabel : cat.code}
             </span>
             {showDevIndices && (
               <span
@@ -897,7 +940,8 @@ function RadialContextMenu({
       })}
 
       {/* Pierścień 2: opcje wybranej kategorii (W2·x.y) — v1: 4 opcje; v3: wachlarz 2/3/4/0 */}
-      {selectedCat &&
+      {!observerMode &&
+        selectedCat &&
         activeOptions.map((opt) => {
           const pos2 = ring2Positions.get(opt.id);
           if (!pos2) return null;
@@ -981,6 +1025,18 @@ export function RadialContextMenuHost() {
   const contextMenuVersion = useDevPrefsStore((s) => s.contextMenuVersion);
 
   if (!target) return null;
+
+  // Menu obserwatora: domyślnie w v3 (akcja w ćwiartce 1); stare v1/v2
+  // (przełącznik w Deweloperskich) dostają dotychczasowe menu obserwatora.
+  if (target.observerId && contextMenuVersion !== 'v3') {
+    return (
+      <ObserverContextMenu
+        key={`observer-${target.observerId}-${target.x}-${target.y}`}
+        target={target}
+        onClose={close}
+      />
+    );
+  }
 
   if (contextMenuVersion === 'v2') {
     return <FlatContextMenu key="v2" onClose={close} />;

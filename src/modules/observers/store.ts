@@ -10,6 +10,10 @@ export interface Observer {
   seq: number;
   /** Opcjonalna nazwa nadana przez użytkownika. */
   name?: string;
+  /** Zapisany azymut obserwacji (stopnie od północy, zgodnie z ruchem wskazówek zegara). */
+  azimuthDeg?: number;
+  /** Zapisana odległość od obserwatora do centrum siatki (m). */
+  distanceM?: number;
 }
 
 interface PersistedObservers {
@@ -21,12 +25,27 @@ interface PersistedObservers {
 interface ObserversState extends PersistedObservers {
   /** Trwa wskazywanie pozycji nowego obserwatora kursorem (środek mapy). */
   pendingAdd: boolean;
+  /** Tryb wyznaczania azymutu obserwacji (wybrany obserwator + ręczne podglądy). */
+  azimuthMode: {
+    observerId: string;
+    manualDeg: number | null;
+    manualDistanceM: number | null;
+  } | null;
   startAddObserver: () => void;
   cancelAddObserver: () => void;
   addObserver: (lat: number, lon: number) => void;
   setActiveObserver: (id: string) => void;
   deleteObserver: (id: string) => void;
   renameObserver: (id: string, name: string) => void;
+  startAzimuth: (observerId: string) => void;
+  setManualAzimuth: (deg: number | null) => void;
+  setManualDistance: (distanceM: number | null) => void;
+  confirmAzimuth: (
+    observerId: string,
+    azimuthDeg: number,
+    distanceM: number
+  ) => void;
+  cancelAzimuth: () => void;
 }
 
 const STORAGE_KEY = 'salva.observers.v1';
@@ -52,6 +71,16 @@ function normalizePersisted(raw: unknown): PersistedObservers {
         .map((o) => ({
           ...o,
           name: typeof o.name === 'string' ? o.name : undefined,
+          azimuthDeg:
+            typeof o.azimuthDeg === 'number' && Number.isFinite(o.azimuthDeg)
+              ? o.azimuthDeg
+              : undefined,
+          distanceM:
+            typeof o.distanceM === 'number' &&
+            Number.isFinite(o.distanceM) &&
+            o.distanceM >= 0
+              ? o.distanceM
+              : undefined,
         }))
     : [];
   const activeId =
@@ -82,11 +111,12 @@ const persisted = normalizePersisted(
 export const useObserversStore = create<ObserversState>((set, get) => ({
   ...persisted,
   pendingAdd: false,
+  azimuthMode: null,
 
   startAddObserver: () => {
     // Dodawanie obserwatora wykonuje się poza trybem ostrzału.
     useFireModeStore.getState().exit();
-    set({ pendingAdd: true });
+    set({ pendingAdd: true, azimuthMode: null });
   },
 
   cancelAddObserver: () => set({ pendingAdd: false }),
@@ -139,4 +169,61 @@ export const useObserversStore = create<ObserversState>((set, get) => ({
     set({ observers: nextObservers });
     persist({ ...get(), observers: nextObservers });
   },
+
+  startAzimuth: (observerId) => {
+    const observer = get().observers.find((o) => o.id === observerId);
+    if (!observer) return;
+    // Wyznaczanie azymutu wykonuje się poza trybem ostrzału.
+    useFireModeStore.getState().exit();
+    // Jeśli azymut był już zapisany — edycja startuje od niego.
+    set({
+      azimuthMode: {
+        observerId,
+        manualDeg:
+          typeof observer.azimuthDeg === 'number'
+            ? observer.azimuthDeg
+            : null,
+        manualDistanceM:
+          typeof observer.distanceM === 'number'
+            ? observer.distanceM
+            : null,
+      },
+      pendingAdd: false,
+      activeId: observerId,
+    });
+    persist(get());
+  },
+
+  setManualAzimuth: (deg) => {
+    const mode = get().azimuthMode;
+    if (!mode) return;
+    const manualDeg =
+      deg !== null && Number.isFinite(deg)
+        ? ((deg % 360) + 360) % 360
+        : null;
+    set({ azimuthMode: { ...mode, manualDeg } });
+  },
+
+  setManualDistance: (distanceM) => {
+    const mode = get().azimuthMode;
+    if (!mode) return;
+    const manualDistanceM =
+      distanceM !== null && Number.isFinite(distanceM) && distanceM >= 0
+        ? Math.round(distanceM)
+        : null;
+    set({ azimuthMode: { ...mode, manualDistanceM } });
+  },
+
+  confirmAzimuth: (observerId, azimuthDeg, distanceM) => {
+    const normalized = ((azimuthDeg % 360) + 360) % 360;
+    const nextObservers = get().observers.map((o) =>
+      o.id === observerId
+        ? { ...o, azimuthDeg: normalized, distanceM }
+        : o
+    );
+    set({ observers: nextObservers, azimuthMode: null });
+    persist({ ...get(), observers: nextObservers });
+  },
+
+  cancelAzimuth: () => set({ azimuthMode: null }),
 }));

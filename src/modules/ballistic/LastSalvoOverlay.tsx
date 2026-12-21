@@ -7,11 +7,11 @@ import {
   useUplinkStore,
 } from '@/lib/contracts/uplink';
 import {
-  formatAzimuth,
   formatDateTime,
   formatDistanceM,
   formatElevM,
 } from '@/lib/geo/geometry';
+import { formatAzimuthWithUnit } from '@/lib/geo/azimuth';
 import { MAP_TEXT_PANEL_CLASS } from '@/components/mapTextPanel';
 import { useBallisticStore } from './store';
 import { useLastSalvoOverlayStore } from './lastSalvoOverlayState';
@@ -28,6 +28,7 @@ export function LastSalvoOverlay() {
   const { t } = useI18n();
   const fireModeActive = useFireModeStore((s) => s.active);
   const floating = useAppearanceStore((s) => s.lastSalvoFloating);
+  const azimuthMils = useAppearanceStore((s) => s.azimuthMils);
   const showSalvo = useBallisticStore((s) => s.showSalvo);
   const latest = useBallisticStore((s) => s.salvos[0] ?? null);
   const uplinkLog = useUplinkStore((s) => s.log);
@@ -50,7 +51,10 @@ export function LastSalvoOverlay() {
 
   const rows: Array<{ label: string; value: string }> = [
     { label: t('ballistic.distance'), value: formatDistanceM(latest.distanceM) },
-    { label: t('ballistic.azimuth'), value: formatAzimuth(latest.azimuthDeg) },
+    {
+      label: t('ballistic.azimuth'),
+      value: formatAzimuthWithUnit(latest.azimuthDeg, azimuthMils),
+    },
     { label: t('ballistic.deltaElev'), value: formatElevM(latest.deltaElevM) },
     { label: t('ballistic.impact'), value: latest.mgrs },
     { label: t('grids.wgs84'), value: latest.wgs84 },

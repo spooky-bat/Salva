@@ -4,6 +4,8 @@ import {
 } from '@/lib/contracts/appearance';
 import { useI18n } from '@/lib/i18n';
 import { useMapRuntime } from '@/lib/map/runtime';
+import { useCursorStore } from '@/lib/contracts/cursor';
+import { degToNatoMils, normalizeNatoMils } from '@/lib/geo/azimuth';
 
 /** Cyfry stopni na ciemnym chipie — kontrastowe, gdy celownik jest czarny. */
 const BLACK_LABEL_COLOR = '#f2f2f2';
@@ -14,6 +16,9 @@ const SCALE_WIDTH_PX = 260;
 const PX_PER_DEGREE = 5;
 /** Połowa widocznego zakresu w stopniach (260 / 2 / 5 = 26°). */
 const HALF_RANGE_DEG = SCALE_WIDTH_PX / 2 / PX_PER_DEGREE;
+/** Miliradiany NATO: ten sam zakres kątowy co w stopniach. */
+const PX_PER_MRAD = (PX_PER_DEGREE * 360) / 6400;
+const HALF_RANGE_MRAD = (HALF_RANGE_DEG * 6400) / 360;
 /** Wysokość skali (px): etykiety u góry, kreski i linia bazowa u dołu. */
 const SCALE_HEIGHT_PX = 46;
 const BASELINE_Y = 40;
@@ -46,28 +51,48 @@ export function AzimuthScale({
 }) {
   const { t } = useI18n();
   const visible = useAppearanceStore((s) => s.azimuthScaleVisible);
+  const azimuthMils = useAppearanceStore((s) => s.azimuthMils);
   const bearing = useMapRuntime((s) => s.bearing);
+  const azimuthOverrideDeg = useCursorStore((s) => s.azimuthOverrideDeg);
 
   if (!visible || mapWidth < 4) return null;
 
-  // Azymut wskazywany przez górę ekranu = kierunek mapy (bearing) 0..360.
-  const azimuth = ((bearing % 360) + 360) % 360;
+  // Domyślnie: azymut wskazywany przez górę ekranu = kierunek mapy (bearing).
+  // W trybie rysowania azymutu obserwacji: bieżący azymut obserwator→celownik.
+  const sourceAzimuth = azimuthOverrideDeg ?? bearing;
+  const azimuth = ((sourceAzimuth % 360) + 360) % 360;
   const labelColor =
     color.toLowerCase() === CROSSHAIR_COLOR_HEX.black
       ? BLACK_LABEL_COLOR
       : color;
 
   const ticks: Array<{ x: number; major: boolean; label?: string }> = [];
-  const start = Math.ceil((azimuth - HALF_RANGE_DEG) / 5) * 5;
-  const end = azimuth + HALF_RANGE_DEG;
-  for (let d = start; d <= end; d += 5) {
-    const x = CENTER_X + (d - azimuth) * PX_PER_DEGREE;
-    const major = ((d % 10) + 10) % 10 === 0;
-    ticks.push({
-      x,
-      major,
-      label: major ? `${normalizeAzimuth(d)}°` : undefined,
-    });
+  if (azimuthMils) {
+    const azimuthMrad = degToNatoMils(azimuth);
+    const startM = Math.ceil((azimuthMrad - HALF_RANGE_MRAD) / 25) * 25;
+    const endM = azimuthMrad + HALF_RANGE_MRAD;
+    for (let m = startM; m <= endM; m += 25) {
+      const x = CENTER_X + (m - azimuthMrad) * PX_PER_MRAD;
+      const major = ((m % 100) + 100) % 100 === 0;
+      const labeled = major && ((m % 200) + 200) % 200 === 0;
+      ticks.push({
+        x,
+        major,
+        label: labeled ? String(normalizeNatoMils(m)) : undefined,
+      });
+    }
+  } else {
+    const start = Math.ceil((azimuth - HALF_RANGE_DEG) / 5) * 5;
+    const end = azimuth + HALF_RANGE_DEG;
+    for (let d = start; d <= end; d += 5) {
+      const x = CENTER_X + (d - azimuth) * PX_PER_DEGREE;
+      const major = ((d % 10) + 10) % 10 === 0;
+      ticks.push({
+        x,
+        major,
+        label: major ? `${normalizeAzimuth(d)}°` : undefined,
+      });
+    }
   }
 
   // Skala jest obniżona względem górnej krawędzi (żeby nie nachodzić na
@@ -81,6 +106,10 @@ export function AzimuthScale({
     <div
       data-azimuth-scale
       data-azimuth={normalizeAzimuth(azimuth)}
+      data-azimuth-unit={azimuthMils ? 'mrad' : 'deg'}
+      data-azimuth-source={
+        azimuthOverrideDeg !== null ? 'observer' : 'map'
+      }
       aria-label={t('crosshair.azimuthScale')}
       className="pointer-events-auto absolute left-1/2 z-20 h-[46px] w-[260px] max-w-full -translate-x-1/2 select-none overflow-hidden"
       style={{ top }}

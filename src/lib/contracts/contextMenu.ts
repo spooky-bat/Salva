@@ -8,6 +8,39 @@ export interface ContextMenuTarget {
   lon?: number;
   /** Wymuś indeksy slotów W1/W2 (podgląd z opcji deweloperskich). */
   forceIndices?: boolean;
+  /** Identyfikator obserwatora pod celownikiem (menu kontekstowe obserwatora). */
+  observerId?: string;
+}
+
+export interface CursorObserverInfo {
+  id: string;
+  name?: string;
+}
+
+type ObserverProbe = () => CursorObserverInfo | null;
+type ObserverAzimuthHandler = (observerId: string) => void;
+
+let observerProbe: ObserverProbe | null = null;
+let observerAzimuthHandler: ObserverAzimuthHandler | null = null;
+
+/** Rejestruje sprawdzanie, czy celownik (środek mapy) jest nad obserwatorem. */
+export function setCursorObserverProbe(probe: ObserverProbe | null): void {
+  observerProbe = probe;
+}
+
+export function getCursorObserver(): CursorObserverInfo | null {
+  return observerProbe?.() ?? null;
+}
+
+/** Rejestruje akcję „Azymut obserwacji” (obsługiwaną przez moduł obserwatorów). */
+export function setObserverAzimuthHandler(
+  handler: ObserverAzimuthHandler | null
+): void {
+  observerAzimuthHandler = handler;
+}
+
+export function requestObserverAzimuth(observerId: string): void {
+  observerAzimuthHandler?.(observerId);
 }
 
 interface ContextMenuState {

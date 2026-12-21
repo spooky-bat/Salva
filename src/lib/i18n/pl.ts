@@ -132,6 +132,17 @@ export const pl = {
   'observers.nameLabel': 'Nazwa obserwatora',
   'observers.longPressHint':
     'Przytrzymaj obserwatora lub kliknij prawym przyciskiem, aby zmienić nazwę albo usunąć.',
+  'observers.menuAriaLabel': 'Menu obserwatora',
+  'observers.azimuthMenuOption': 'Azymut obserwacji',
+  'observers.azimuthHint':
+    'Przesuń celownik, aby wyznaczyć azymut obserwacji, i zatwierdź',
+  'observers.azimuthReadout': 'Azymut obserwacji',
+  'observers.azimuthShort': 'Azymut',
+  'observers.azimuthInputLabel': 'Ręcznie wpisany azymut obserwacji',
+  'observers.distanceLabel': 'Odległość',
+  'observers.distanceInputLabel':
+    'Ręcznie wpisana odległość od obserwatora do centrum siatki',
+  'observers.azimuthSet': 'Ustaw podgląd azymutu i odległości',
   'observers.delete': 'Usuń',
   'observers.save': 'Zapisz',
   'observers.cancel': 'Anuluj',
@@ -294,6 +305,9 @@ export const pl = {
   'appearance.colors.black': 'Czarny',
   'appearance.colors.green': 'Zielony',
   'appearance.colors.white': 'Biały',
+  'settings.azimuthMils': 'Azymut w miliradianach (NATO)',
+  'settings.azimuthMilsHint':
+    'Pokazuje azymuty w miliradianach NATO (6400 mil na 360°) zamiast stopni.',
   'appearance.crosshair.hint':
     'Kolor celownika widocznego w trybie wskazywania celu.',
 

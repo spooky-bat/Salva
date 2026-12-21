@@ -4,7 +4,7 @@ import { Crosshair, Mountain } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
 import { useLocationStore } from '@/lib/contracts/location';
 import { useAppearanceStore } from '@/lib/contracts/appearance';
-import { openContextMenu } from '@/lib/contracts/contextMenu';
+import { getCursorObserver, openContextMenu } from '@/lib/contracts/contextMenu';
 import { applyDemStyle, applyMapStyle, buildBaseStyle } from '@/lib/map/layers';
 import { queryElevationAt, setMapAnchor } from '@/lib/map/api';
 import {
@@ -114,9 +114,24 @@ export function MapStage() {
     // zaznaczania kliknięciem/tapnięciem mapy.
 
     // Prawy przycisk na mapie lub obiekcie mapowym (obiekty są w canvasie)
-    // otwiera pierścieniowe menu kontekstowe w miejscu kliknięcia.
+    // otwiera menu kontekstowe; gdy celownik jest nad obserwatorem — menu obserwatora.
+    const openObserverMenuAtCenter = (): boolean => {
+      const observer = getCursorObserver();
+      if (!observer) return false;
+      const canvas = map.getCanvas();
+      const center = map.getCenter();
+      openContextMenu({
+        x: canvas.clientWidth / 2,
+        y: canvas.clientHeight / 2,
+        lat: center.lat,
+        lon: center.lng,
+        observerId: observer.id,
+      });
+      return true;
+    };
     const handleContextMenu = (e: maplibregl.MapMouseEvent) => {
       e.preventDefault();
+      if (openObserverMenuAtCenter()) return;
       openContextMenu({
         x: e.point.x,
         y: e.point.y,
@@ -125,6 +140,43 @@ export function MapStage() {
       });
     };
     map.on('contextmenu', handleContextMenu);
+
+    // Długie przytrzymanie (long-tap) na mapie: gdy celownik jest nad
+    // obserwatorem, otwiera menu obserwatora (PPM działa analogicznie).
+    let longPressTimer: number | null = null;
+    let pressStart: { x: number; y: number; pointerId: number } | null = null;
+    const cancelLongPress = () => {
+      if (longPressTimer !== null) {
+        window.clearTimeout(longPressTimer);
+        longPressTimer = null;
+      }
+      pressStart = null;
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      cancelLongPress();
+      pressStart = { x: e.clientX, y: e.clientY, pointerId: e.pointerId };
+      longPressTimer = window.setTimeout(() => {
+        longPressTimer = null;
+        if (!pressStart) return;
+        pressStart = null;
+        openObserverMenuAtCenter();
+      }, 550);
+    };
+    const onPointerMove = (e: PointerEvent) => {
+      if (!pressStart || pressStart.pointerId !== e.pointerId) return;
+      if (
+        Math.hypot(e.clientX - pressStart.x, e.clientY - pressStart.y) > 10
+      ) {
+        cancelLongPress();
+      }
+    };
+    const onPointerUp = () => cancelLongPress();
+    container.addEventListener('pointerdown', onPointerDown);
+    container.addEventListener('pointermove', onPointerMove);
+    container.addEventListener('pointerup', onPointerUp);
+    container.addEventListener('pointercancel', onPointerUp);
+    container.addEventListener('pointerleave', onPointerUp);
 
     // Mapa zwęża się/rozszerza, gdy otwiera się szuflada lub pasek boczny —
     // MapLibre musi przeliczyć rozmiar kontenera.
@@ -140,6 +192,12 @@ export function MapStage() {
 
     return () => {
       resizeObserver.disconnect();
+      cancelLongPress();
+      container.removeEventListener('pointerdown', onPointerDown);
+      container.removeEventListener('pointermove', onPointerMove);
+      container.removeEventListener('pointerup', onPointerUp);
+      container.removeEventListener('pointercancel', onPointerUp);
+      container.removeEventListener('pointerleave', onPointerUp);
       map.off('contextmenu', handleContextMenu);
       map.off('rotate', updateBearing);
       setMapReady(false);

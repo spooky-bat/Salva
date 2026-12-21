@@ -66,6 +66,7 @@ interface StoredAppearance {
   mapStyle?: unknown;
   rapidFireEnabled?: unknown;
   hideTargetArea?: unknown;
+  azimuthMils?: unknown;
 }
 
 function loadInitial(): {
@@ -83,6 +84,7 @@ function loadInitial(): {
   mapStyle: MapStyleId;
   rapidFireEnabled: boolean;
   hideTargetArea: boolean;
+  azimuthMils: boolean;
 } {
   const stored = loadStored<StoredAppearance>(STORAGE_KEY, {});
   return {
@@ -135,6 +137,8 @@ function loadInitial(): {
       typeof stored?.hideTargetArea === 'boolean'
         ? stored.hideTargetArea
         : false,
+    azimuthMils:
+      typeof stored?.azimuthMils === 'boolean' ? stored.azimuthMils : false,
   };
 }
 
@@ -166,6 +170,8 @@ interface AppearanceState {
   rapidFireEnabled: boolean;
   /** Tymczasowa opcja: ukrywa strefę ostrzału i dezaktywuje wybrany cel (domyślnie wyłączona). */
   hideTargetArea: boolean;
+  /** Azymuty w miliradianach NATO (6400) zamiast stopni. */
+  azimuthMils: boolean;
   setCrosshairColor: (color: CrosshairColorId) => void;
   setRangeRingAlwaysVisible: (visible: boolean) => void;
   setProjectileAnimation: (enabled: boolean) => void;
@@ -180,6 +186,7 @@ interface AppearanceState {
   setMapStyle: (style: MapStyleId) => void;
   setRapidFireEnabled: (enabled: boolean) => void;
   setHideTargetArea: (enabled: boolean) => void;
+  setAzimuthMils: (enabled: boolean) => void;
 }
 
 /**
@@ -207,6 +214,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       mapStyle: get().mapStyle,
       rapidFireEnabled: get().rapidFireEnabled,
       hideTargetArea: get().hideTargetArea,
+      azimuthMils: get().azimuthMils,
     });
   },
 
@@ -227,6 +235,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       mapStyle: get().mapStyle,
       rapidFireEnabled: get().rapidFireEnabled,
       hideTargetArea: get().hideTargetArea,
+      azimuthMils: get().azimuthMils,
     });
   },
 
@@ -247,6 +256,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       mapStyle: get().mapStyle,
       rapidFireEnabled: get().rapidFireEnabled,
       hideTargetArea: get().hideTargetArea,
+      azimuthMils: get().azimuthMils,
     });
   },
 
@@ -267,6 +277,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       mapStyle: get().mapStyle,
       rapidFireEnabled: get().rapidFireEnabled,
       hideTargetArea: get().hideTargetArea,
+      azimuthMils: get().azimuthMils,
     });
   },
 
@@ -287,6 +298,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       mapStyle: get().mapStyle,
       rapidFireEnabled: get().rapidFireEnabled,
       hideTargetArea: get().hideTargetArea,
+      azimuthMils: get().azimuthMils,
     });
   },
 
@@ -308,6 +320,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       mapStyle: get().mapStyle,
       rapidFireEnabled: get().rapidFireEnabled,
       hideTargetArea: get().hideTargetArea,
+      azimuthMils: get().azimuthMils,
     });
   },
 
@@ -328,6 +341,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       mapStyle: get().mapStyle,
       rapidFireEnabled: get().rapidFireEnabled,
       hideTargetArea: get().hideTargetArea,
+      azimuthMils: get().azimuthMils,
     });
   },
 
@@ -348,6 +362,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       mapStyle: get().mapStyle,
       rapidFireEnabled: get().rapidFireEnabled,
       hideTargetArea: get().hideTargetArea,
+      azimuthMils: get().azimuthMils,
     });
   },
 
@@ -368,6 +383,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       mapStyle: get().mapStyle,
       rapidFireEnabled: get().rapidFireEnabled,
       hideTargetArea: get().hideTargetArea,
+      azimuthMils: get().azimuthMils,
     });
   },
 
@@ -388,6 +404,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       mapStyle: get().mapStyle,
       rapidFireEnabled: get().rapidFireEnabled,
       hideTargetArea: get().hideTargetArea,
+      azimuthMils: get().azimuthMils,
     });
   },
 
@@ -408,6 +425,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       mapStyle: get().mapStyle,
       rapidFireEnabled: get().rapidFireEnabled,
       hideTargetArea: get().hideTargetArea,
+      azimuthMils: get().azimuthMils,
     });
   },
 
@@ -429,6 +447,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       mapStyle: get().mapStyle,
       rapidFireEnabled: get().rapidFireEnabled,
       hideTargetArea: get().hideTargetArea,
+      azimuthMils: get().azimuthMils,
     });
   },
 
@@ -449,6 +468,7 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       mapStyle: get().mapStyle,
       rapidFireEnabled: get().rapidFireEnabled,
       hideTargetArea: get().hideTargetArea,
+      azimuthMils: get().azimuthMils,
     });
   },
 
@@ -469,6 +489,28 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
       mapStyle: get().mapStyle,
       rapidFireEnabled: get().rapidFireEnabled,
       hideTargetArea: get().hideTargetArea,
+      azimuthMils: get().azimuthMils,
+    });
+  },
+
+  setAzimuthMils: (azimuthMils) => {
+    set({ azimuthMils: Boolean(azimuthMils) });
+    saveStored(STORAGE_KEY, {
+      crosshairColor: get().crosshairColor,
+      rangeRingAlwaysVisible: get().rangeRingAlwaysVisible,
+      projectileAnimation: get().projectileAnimation,
+      dispersionConeVisible: get().dispersionConeVisible,
+      rangeRingDimOutside: get().rangeRingDimOutside,
+      rangeRingDimPercent: get().rangeRingDimPercent,
+      azimuthScaleVisible: get().azimuthScaleVisible,
+      anchorAimToLocation: get().anchorAimToLocation,
+      lastSalvoFloating: get().lastSalvoFloating,
+      showSplash: get().showSplash,
+      mapPerformanceMode: get().mapPerformanceMode,
+      mapStyle: get().mapStyle,
+      rapidFireEnabled: get().rapidFireEnabled,
+      hideTargetArea: get().hideTargetArea,
+      azimuthMils: get().azimuthMils,
     });
   },
 }));

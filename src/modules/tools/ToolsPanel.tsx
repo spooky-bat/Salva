@@ -4,10 +4,11 @@ import { useI18n } from '@/lib/i18n';
 import {
   azimuthDeg,
   distanceM,
-  formatAzimuth,
   formatDistanceM,
   formatElevM,
 } from '@/lib/geo/geometry';
+import { formatAzimuthWithUnit } from '@/lib/geo/azimuth';
+import { useAppearanceStore } from '@/lib/contracts/appearance';
 import { useMapRuntime } from '@/lib/map/runtime';
 import {
   ActionButton,
@@ -21,6 +22,7 @@ import { useToolsStore } from './store';
 
 export function ToolsPanel() {
   const { t } = useI18n();
+  const azimuthMils = useAppearanceStore((s) => s.azimuthMils);
   const mapReady = useMapRuntime((s) => s.ready);
   const pickMode = useToolsStore((s) => s.pickMode);
   const measureStart = useToolsStore((s) => s.measureStart);
@@ -80,7 +82,10 @@ export function ToolsPanel() {
                 />
                 <ReadoutRow
                   label={t('tools.measureAzimuth')}
-                  value={formatAzimuth(azimuthDeg(measureStart, measureEnd))}
+                  value={formatAzimuthWithUnit(
+                    azimuthDeg(measureStart, measureEnd),
+                    azimuthMils
+                  )}
                   valueClassName="text-[var(--accent-cyan)]"
                 />
                 <ReadoutRow

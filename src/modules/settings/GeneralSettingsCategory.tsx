@@ -29,6 +29,8 @@ export function GeneralSettingsCategory() {
   const setAzimuthScaleVisible = useAppearanceStore(
     (s) => s.setAzimuthScaleVisible
   );
+  const azimuthMils = useAppearanceStore((s) => s.azimuthMils);
+  const setAzimuthMils = useAppearanceStore((s) => s.setAzimuthMils);
   const showSplash = useAppearanceStore((s) => s.showSplash);
   const setShowSplash = useAppearanceStore((s) => s.setShowSplash);
   const rapidFireEnabled = useAppearanceStore((s) => s.rapidFireEnabled);
@@ -103,6 +105,13 @@ export function GeneralSettingsCategory() {
         hint={t('settings.azimuthScaleHint')}
         checked={azimuthScaleVisible}
         onChange={setAzimuthScaleVisible}
+      />
+
+      <ToggleRow
+        label={t('settings.azimuthMils')}
+        hint={t('settings.azimuthMilsHint')}
+        checked={azimuthMils}
+        onChange={setAzimuthMils}
       />
 
       <ToggleRow

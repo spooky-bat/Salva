@@ -40,6 +40,8 @@ interface CursorStoreState {
   showBanner: boolean;
   /** Trwała sesja zawieszona na czas chwilowej sesji (np. Ostrzał vs mock GPS). */
   suspendedId: string | null;
+  /** Nadpisanie azymutu głównej skali (np. azymut obserwacji w trakcie rysowania), stopnie. */
+  azimuthOverrideDeg: number | null;
 }
 
 export const useCursorStore = create<CursorStoreState>(() => ({
@@ -50,7 +52,16 @@ export const useCursorStore = create<CursorStoreState>(() => ({
   stayActive: false,
   showBanner: true,
   suspendedId: null,
+  azimuthOverrideDeg: null,
 }));
+
+/** Ustawia (lub czyści) azymut pokazywany przez główną skalę kursora. */
+export function setCursorAzimuthOverride(deg: number | null): void {
+  useCursorStore.setState({
+    azimuthOverrideDeg:
+      deg !== null && Number.isFinite(deg) ? ((deg % 360) + 360) % 360 : null,
+  });
+}
 
 const sessions = new Map<string, CursorRegistration>();
 
