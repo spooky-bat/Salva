@@ -103,6 +103,18 @@ export const pl = {
   'ballistic.hitAcksLabel': 'Potwierdzenia odbioru',
   'ballistic.impactElev': 'Wys. trafienia',
 
+  'observers.title': 'Obserwatorzy',
+  'observers.empty': 'Brak obserwatorów.',
+  'observers.add': 'Dodaj obserwatora',
+  'observers.pickHint':
+    'Przesuń mapę pod celownikiem i zatwierdź pozycję obserwatora',
+  'observers.observerLabel': 'Obserwator {n}',
+  'observers.nameLabel': 'Nazwa obserwatora',
+  'observers.longPressHint':
+    'Przytrzymaj obserwatora lub kliknij prawym przyciskiem, aby zmienić nazwę albo usunąć.',
+  'observers.delete': 'Usuń',
+  'observers.save': 'Zapisz',
+  'observers.cancel': 'Anuluj',
   'hits.title': 'Rejestr trafień',
   'hits.empty': 'Brak trafień przyjętych przez serwer.',
   'hits.colTime': 'Czas',

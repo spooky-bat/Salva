@@ -6,6 +6,7 @@ import { locationModule } from './location';
 import { toolsModule } from './tools';
 import { drawModule } from './draw';
 import { hitsModule } from './hits';
+import { observersModule } from './observers';
 import { ballisticModule } from './ballistic';
 import { settingsModule } from './settings';
 
@@ -20,6 +21,7 @@ export const modules: SalvaModule[] = [
   ballisticModule,
   toolsModule,
   drawModule,
+  observersModule,
   hitsModule,
   settingsModule,
 ].sort((a, b) => a.order - b.order);
