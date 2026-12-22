@@ -9,14 +9,21 @@ import {
   getMapStylePreset,
   type MapStyleId,
 } from './mapStyles';
+import {
+  offlineTileTemplate,
+  useOfflineMapStore,
+} from '@/lib/contracts/offlineMap';
 
-const OSM_SOURCE: SourceSpecification = {
-  type: 'raster',
-  tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
-  tileSize: 256,
-  attribution: '© OpenStreetMap',
-  maxzoom: 19,
-};
+/** Źródło OSM przez protokół `salva-osm` (obsługuje tryby online/hybryda/offline). */
+function buildOsmSource(): SourceSpecification {
+  return {
+    type: 'raster',
+    tiles: [offlineTileTemplate(useOfflineMapStore.getState().mode)],
+    tileSize: 256,
+    attribution: '© OpenStreetMap',
+    maxzoom: 19,
+  };
+}
 
 /** Źródła DEM (Terrarium) — używane tylko w normalnym trybie (terrain 3D + hillshade). */
 const DEM_SOURCES: Record<string, SourceSpecification> = {
@@ -69,7 +76,7 @@ export function buildBaseStyle(
   return {
     version: 8,
     sources: {
-      osm: OSM_SOURCE,
+      osm: buildOsmSource(),
       ...(performanceMode ? {} : DEM_SOURCES),
     },
     layers: [

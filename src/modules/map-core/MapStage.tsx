@@ -10,6 +10,11 @@ import {
   openContextMenu,
 } from '@/lib/contracts/contextMenu';
 import { applyDemStyle, applyMapStyle, buildBaseStyle } from '@/lib/map/layers';
+import {
+  applyOfflineTileMode,
+  registerOfflineTileProtocol,
+} from '@/lib/map/offlineTiles';
+import { useOfflineMapStore } from '@/lib/contracts/offlineMap';
 import { queryElevationAt, setMapAnchor } from '@/lib/map/api';
 import {
   setMapBearing,
@@ -31,6 +36,7 @@ export function MapStage() {
   const mapRef = useRef<maplibregl.Map | null>(null);
   const mapPerformanceMode = useAppearanceStore((s) => s.mapPerformanceMode);
   const mapStyle = useAppearanceStore((s) => s.mapStyle);
+  const offlineMapMode = useOfflineMapStore((s) => s.mode);
   const mapReady = useMapRuntime((s) => s.ready);
   /** Widok 3D = teren włączony (siatki układają się po rzeźbie); 2D = płaska mapa. */
   const [terrainOn, setTerrainOn] = useState(
@@ -59,6 +65,7 @@ export function MapStage() {
     maplibregl.setWorkerUrl(
       `${window.location.origin}/maplibre-gl-worker.mjs`
     );
+    registerOfflineTileProtocol();
 
     const { mapPerformanceMode: performanceMode, mapStyle: initialMapStyle } =
       useAppearanceStore.getState();
@@ -234,6 +241,13 @@ export function MapStage() {
     if (!map || !mapReady) return;
     applyMapStyle(map, mapStyle);
   }, [mapStyle, mapReady]);
+
+  // Zmiana trybu kafelków (online/hybryda/offline) — przeładuj kafle OSM.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady) return;
+    applyOfflineTileMode(map, offlineMapMode);
+  }, [offlineMapMode, mapReady]);
 
   // Przełączanie trybu oszczędnego mapy na żywo (bez restartu mapy):
   // włączony → 2D bez terenu, DEM i hillshade (zero pobierania Terrarium), bez pitchu;

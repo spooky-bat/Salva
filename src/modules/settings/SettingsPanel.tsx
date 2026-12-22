@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   Grid3X3,
+  Map as MapIcon,
   Palette,
   Plug,
   QrCode,
@@ -18,12 +19,14 @@ import { AppearanceSettingsCategory } from './AppearanceSettingsCategory';
 import { DevSettingsCategory } from './DevSettingsCategory';
 import { ModulesSettingsCategory } from './ModulesSettingsCategory';
 import { QrSettingsCategory } from './QrSettingsCategory';
+import { OfflineMapSettingsCategory } from '@/modules/offline-map';
 
 type CategoryId =
   | 'grids'
   | 'general'
   | 'uplink'
   | 'qr'
+  | 'offline'
   | 'appearance'
   | 'modules'
   | 'dev';
@@ -37,6 +40,7 @@ const CATEGORIES: Array<{
   { id: 'general', labelKey: 'settings.category.general', Icon: Settings2 },
   { id: 'uplink', labelKey: 'settings.category.uplink', Icon: Send },
   { id: 'qr', labelKey: 'settings.category.qr', Icon: QrCode },
+  { id: 'offline', labelKey: 'settings.category.offline', Icon: MapIcon },
   { id: 'appearance', labelKey: 'settings.category.appearance', Icon: Palette },
   { id: 'modules', labelKey: 'settings.category.modules', Icon: Plug },
   { id: 'dev', labelKey: 'settings.category.dev', Icon: Wrench },
@@ -96,6 +100,8 @@ export function SettingsPanel() {
           <UplinkSettingsCategory />
         ) : category === 'qr' ? (
           <QrSettingsCategory />
+        ) : category === 'offline' ? (
+          <OfflineMapSettingsCategory />
         ) : category === 'appearance' ? (
           <AppearanceSettingsCategory />
         ) : category === 'modules' ? (

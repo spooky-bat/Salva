@@ -250,6 +250,7 @@ export const pl = {
     'receiverId: 1–64 znaki, wyłącznie małe litery, cyfry oraz . _ : -',
   'settings.qr.error.label': 'label: maksymalnie 32 znaki.',
   'settings.qr.error.tooLong': 'Kod przekracza 2048 znaków.',
+  'settings.category.offline': 'Mapa offline',
   'settings.category.modules': 'Moduły',
   'settings.modules.description':
     'Moduły wyłączone z paska bocznego. Lista wyłącznie informacyjna — moduły są ukryte w menu.',
@@ -316,6 +317,48 @@ export const pl = {
     'Pokazuje azymuty w miliradianach NATO (6400 mil na 360°) zamiast stopni.',
   'appearance.crosshair.hint':
     'Kolor celownika widocznego w trybie wskazywania celu.',
+
+  'offlineMap.title': 'Mapa offline',
+  'offlineMap.description':
+    'Lokalny zapis kafelków podkładu OSM (Cache Storage) i tryby online/hybryda/offline.',
+  'offlineMap.mode.title': 'Tryb kafelków mapy',
+  'offlineMap.mode.online': 'Online',
+  'offlineMap.mode.hybrid': 'Hybryda',
+  'offlineMap.mode.offline': 'Offline',
+  'offlineMap.mode.onlineHint':
+    'Kafle pobierane wyłącznie z internetu (bez lokalnego zapisu).',
+  'offlineMap.mode.hybridHint':
+    'Najpierw pamięć lokalna, brakujące kafle z internetu — odwiedzone kafle są zapisywane automatycznie.',
+  'offlineMap.mode.offlineHint':
+    'Wyłącznie zapisane kafle — brak pobierania z sieci. Niezapisane fragmenty mapy pozostaną puste.',
+  'offlineMap.cacheUnavailable':
+    'Cache Storage jest niedostępny w tej przeglądarce/kontekście — zapis kafelków jest wyłączony.',
+  'offlineMap.cachedTiles': 'Kafle w pamięci lokalnej',
+  'offlineMap.area.title': 'Zapisz obszar mapy',
+  'offlineMap.area.currentView': 'Bieżący widok',
+  'offlineMap.area.rectangle': 'Zaznacz prostokąt',
+  'offlineMap.area.selected': 'Wybrany obszar',
+  'offlineMap.area.none':
+    'Nie wybrano obszaru — użyj „Bieżący widok” albo „Zaznacz prostokąt”.',
+  'offlineMap.area.defaultName': 'Obszar {n}',
+  'offlineMap.zoom.min': 'Min. zoom',
+  'offlineMap.zoom.max': 'Maks. zoom',
+  'offlineMap.area.tilesLabel': 'Kafle do pobrania',
+  'offlineMap.area.limit':
+    'Limit to {max} kafli na obszar — zmniejsz zakres zoomu lub wybierz mniejszy prostokąt.',
+  'offlineMap.area.meta': 'z{min}–z{max} · {tiles} kafli · {size}',
+  'offlineMap.download': 'Pobierz i zapisz',
+  'offlineMap.downloading': 'Pobieranie kafli…',
+  'offlineMap.cancel': 'Anuluj pobieranie',
+  'offlineMap.downloadError': 'Nie udało się zapisać obszaru: {message}',
+  'offlineMap.savedDone': 'Zapisano obszar ({tiles} kafli).',
+  'offlineMap.saved.title': 'Zapisane obszary',
+  'offlineMap.saved.empty': 'Brak zapisanych obszarów.',
+  'offlineMap.saved.delete': 'Usuń obszar',
+  'offlineMap.pickFirst':
+    'Przesuń mapę i zatwierdź pierwszy narożnik prostokąta',
+  'offlineMap.pickSecond':
+    'Przesuń mapę i zatwierdź drugi narożnik prostokąta',
 
   'dev.railSlotsLabel': 'Numery slotów paska bocznego',
   'dev.railSlotsHint': 'Pokazuje kody S01..SNN przy ikonach lewego paska.',
