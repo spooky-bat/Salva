@@ -1,5 +1,6 @@
 import type { SalvaModule } from '@/lib/modules/types';
 import { useHiddenModulesStore } from '@/lib/contracts/hiddenModules';
+import { useAppearanceSectionsStore } from '@/lib/contracts/appearanceSections';
 import { mapCoreModule } from './map-core';
 import { gridsModule } from './grids';
 import { locationModule } from './location';
@@ -47,5 +48,18 @@ useHiddenModulesStore.getState().setItems(
       titleKey: m.titleKey,
       descriptionKey: m.descriptionKey,
       icon: m.icon,
+    }))
+);
+
+/** Sekcje Ustawień → Wygląd pochodzą wyłącznie z aktywnych modułów. */
+useAppearanceSectionsStore.getState().setSections(
+  modules
+    .filter((m) => m.AppearanceSection)
+    .map((m) => ({
+      id: m.id,
+      order: m.order,
+      Component: m.AppearanceSection as NonNullable<
+        SalvaModule['AppearanceSection']
+      >,
     }))
 );

@@ -8,6 +8,23 @@ export const FIRE_AREA_MIN_RADIUS_M = 100;
 export const FIRE_AREA_MAX_RADIUS_M = 2000;
 export const FIRE_AREA_RADIUS_STEP_M = 100;
 
+export const FIRE_AREA_INTENSITY_MIN = 10;
+export const FIRE_AREA_INTENSITY_MAX = 100;
+export const FIRE_AREA_INTENSITY_STEP = 10;
+export const FIRE_AREA_INTENSITY_DEFAULT = 40;
+
+export function clampFireAreaIntensity(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    return FIRE_AREA_INTENSITY_DEFAULT;
+  }
+  const stepped =
+    Math.round(value / FIRE_AREA_INTENSITY_STEP) * FIRE_AREA_INTENSITY_STEP;
+  return Math.min(
+    FIRE_AREA_INTENSITY_MAX,
+    Math.max(FIRE_AREA_INTENSITY_MIN, stepped)
+  );
+}
+
 /** Paleta kolorów grup (cykliczna). */
 export const FIRE_AREA_GROUP_COLORS = [
   '#67b8cc',
@@ -43,6 +60,8 @@ interface PersistedFireAreas {
   activeGroup: number | null;
   areas: FireArea[];
   nextSeq: number;
+  /** Intensywność kolorów obszarów na mapie (10–100%). */
+  intensity: number;
 }
 
 interface FireAreasState extends PersistedFireAreas {
@@ -54,6 +73,7 @@ interface FireAreasState extends PersistedFireAreas {
   focusedAreaId: string | null;
   /** Licznik żądań dopasowania widoku do obszaru/grupy. */
   focusTick: number;
+  setIntensity: (percent: number) => void;
   addGroup: () => void;
   setActiveGroup: (group: number) => void;
   focusArea: (id: string) => void;
@@ -74,6 +94,7 @@ function normalizePersisted(raw: unknown): PersistedFireAreas {
     activeGroup: 1,
     areas: [],
     nextSeq: 1,
+    intensity: FIRE_AREA_INTENSITY_DEFAULT,
   };
   if (!raw || typeof raw !== 'object') return fallback;
   const data = raw as Partial<PersistedFireAreas>;
@@ -114,7 +135,15 @@ function normalizePersisted(raw: unknown): PersistedFireAreas {
     typeof data.nextSeq === 'number' && data.nextSeq > maxSeq
       ? data.nextSeq
       : maxSeq + 1;
-  return { groups, activeGroup, areas, nextSeq };
+  return {
+    groups,
+    activeGroup,
+    areas,
+    nextSeq,
+    intensity: clampFireAreaIntensity(
+      (raw as Partial<PersistedFireAreas>).intensity
+    ),
+  };
 }
 
 function persist(state: PersistedFireAreas): void {
@@ -123,6 +152,7 @@ function persist(state: PersistedFireAreas): void {
     activeGroup: state.activeGroup,
     areas: state.areas,
     nextSeq: state.nextSeq,
+    intensity: state.intensity,
   });
 }
 
@@ -136,6 +166,12 @@ export const useFireAreasStore = create<FireAreasState>((set, get) => ({
   pendingRadiusM: FIRE_AREA_DEFAULT_RADIUS_M,
   focusedAreaId: null,
   focusTick: 0,
+
+  setIntensity: (percent) => {
+    const intensity = clampFireAreaIntensity(percent);
+    set({ intensity });
+    persist({ ...get(), intensity });
+  },
 
   addGroup: () => {
     const { groups } = get();

@@ -32,6 +32,11 @@ export interface SalvaModule {
   /** Panel w szufladzie modułu. */
   Panel?: ComponentType;
   /**
+   * Sekcja w Ustawieniach → Wygląd, rejestrowana przez moduł (np. opcje
+   * wyglądu obszarów ostrzału). Znika razem z modułem.
+   */
+  AppearanceSection?: ComponentType;
+  /**
    * Układ szuflady: domyślnie wąska jednokolumnowa; `two-column` daje szeroką
    * szufladę z nawigacją kategorii po lewej i treścią po prawej (panel
    * samodzielnie renderuje obie kolumny).

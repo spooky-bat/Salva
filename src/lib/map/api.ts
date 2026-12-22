@@ -62,6 +62,21 @@ export function upsertGeoJsonSource(
   }
 }
 
+/** Dodaje lub aktualizuje obraz wzorca (np. fill-pattern) w stylu mapy. */
+export function upsertMapImage(id: string, image: ImageData): void {
+  const map = getRawMap();
+  if (!map) return;
+  try {
+    if (map.hasImage(id)) {
+      map.updateImage(id, image);
+    } else {
+      map.addImage(id, image);
+    }
+  } catch {
+    // Styl może się jeszcze ładować / obraz nieobsługiwany — ignorujemy.
+  }
+}
+
 export function removeSource(sourceId: string): void {
   const map = getRawMap();
   if (!map) return;

@@ -318,6 +318,11 @@ export const pl = {
   'appearance.crosshair.hint':
     'Kolor celownika widocznego w trybie wskazywania celu.',
 
+  'appearance.fireAreas.title': 'Obszary ostrzału',
+  'appearance.fireAreas.intensity': 'Intensywność kolorów',
+  'appearance.fireAreas.hint':
+    'Steruje przygaszeniem obrysu i punktu środkowego obszarów ostrzału na mapie. Wnętrze obszaru nie jest wypełniane.',
+
   'offlineMap.title': 'Mapa offline',
   'offlineMap.description':
     'Lokalny zapis kafelków podkładu OSM (Cache Storage) i tryby online/hybryda/offline.',

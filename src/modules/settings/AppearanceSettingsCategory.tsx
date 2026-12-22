@@ -11,6 +11,7 @@ import {
   useAppearanceStore,
   type CrosshairColorId,
 } from '@/lib/contracts/appearance';
+import { useAppearanceSectionsStore } from '@/lib/contracts/appearanceSections';
 import { ToggleRow } from './Controls';
 
 const COLOR_KEYS: Record<CrosshairColorId, MessageKey> = {
@@ -42,6 +43,7 @@ export function AppearanceSettingsCategory() {
   const setRangeRingDimPercent = useAppearanceStore(
     (s) => s.setRangeRingDimPercent
   );
+  const appearanceSections = useAppearanceSectionsStore((s) => s.sections);
   const color = CROSSHAIR_COLOR_HEX[crosshairColor] ?? '#000000';
 
   return (
@@ -205,6 +207,11 @@ export function AppearanceSettingsCategory() {
       <p className="pt-3 text-[10px] leading-relaxed text-[var(--text-muted)]">
         {t('appearance.crosshair.hint')}
       </p>
+
+      {/* Sekcje Wyglądu zgłoszone przez aktywne moduły (manifest AppearanceSection) */}
+      {appearanceSections.map(({ id, Component }) => (
+        <Component key={id} />
+      ))}
 
       {/* Przełącznik i jego suwak są jedną grupą — bez linii podziału między nimi */}
       <div data-range-dim-group>
