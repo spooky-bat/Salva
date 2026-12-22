@@ -14,6 +14,7 @@ import {
 } from '@/lib/geo/geometry';
 import { degToNatoMils, normalizeNatoMils } from '@/lib/geo/azimuth';
 import { useAppearanceStore } from '@/lib/contracts/appearance';
+import { useFireModeStore } from '@/lib/contracts/fireMode';
 import {
   EMPTY_FC,
   addLayerIfMissing,
@@ -221,8 +222,19 @@ export function ObserversOverlay() {
   const manualDistanceM = azimuthMode?.manualDistanceM ?? null;
   const anchorToObserver = azimuthMode?.anchorToObserver ?? false;
   const azimuthMils = useAppearanceStore((s) => s.azimuthMils);
+  const fireModeActive = useFireModeStore((s) => s.active);
   const [viewVersion, setViewVersion] = useState(0);
   const prevCenterRef = useRef(center);
+
+  // Wejście w tryb Ostrzał przerywa niedokończony tryb obserwatora
+  // (dodawanie obserwatora / wyznaczanie azymutu i odległości) — bez
+  // pozostawiania artefaktów na mapie (kompas, siatka, pasek).
+  useEffect(() => {
+    if (!fireModeActive) return;
+    const state = useObserversStore.getState();
+    if (state.azimuthMode) state.cancelAzimuth();
+    if (state.pendingAdd) state.cancelAddObserver();
+  }, [fireModeActive]);
 
   const activeAzimuthObserver = azimuthObserverId
     ? observers.find((o) => o.id === azimuthObserverId)
