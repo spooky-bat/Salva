@@ -58,6 +58,8 @@ export function LeftRail({
   extras = [],
   onSelect,
   onCloseAll,
+  logoActive = false,
+  onSelectLogo,
 }: {
   modules: SalvaModule[];
   activeIds: string[];
@@ -66,6 +68,9 @@ export function LeftRail({
   extras?: ComponentType[];
   onSelect: (id: string) => void;
   onCloseAll: () => void;
+  /** Czy aktywna jest szuflada sesji (menu pod logo S). */
+  logoActive?: boolean;
+  onSelectLogo?: () => void;
 }) {
   const { t } = useI18n();
 
@@ -82,12 +87,24 @@ export function LeftRail({
       <div className="flex w-full shrink-0 flex-col items-center border-b border-[var(--border-subtle)] pb-1.5 pt-1">
         <button
           type="button"
-          onClick={onCloseAll}
+          onClick={() => (onSelectLogo ? onSelectLogo() : onCloseAll())}
           title={t('app.name')}
           aria-label={t('app.name')}
-          className="flex h-11 min-h-[44px] w-11 min-w-[44px] cursor-pointer items-center justify-center rounded-[6px] border border-transparent transition-colors hover:border-[var(--border-subtle)] hover:bg-[var(--surface-hover)]"
+          aria-pressed={logoActive}
+          data-shell="left-rail-logo"
+          className={`flex h-11 min-h-[44px] w-11 min-w-[44px] cursor-pointer items-center justify-center rounded-[6px] border transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--border-strong)] ${
+            logoActive
+              ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]'
+              : 'border-transparent hover:border-[var(--border-subtle)] hover:bg-[var(--surface-hover)]'
+          }`}
         >
-          <span className="font-display text-[19px] font-semibold leading-none tracking-[-0.03em] text-[var(--text-primary)]">
+          <span
+            className={`font-display text-[19px] font-semibold leading-none tracking-[-0.03em] ${
+              logoActive
+                ? 'text-[var(--accent-primary-fg)]'
+                : 'text-[var(--text-primary)]'
+            }`}
+          >
             S
           </span>
         </button>

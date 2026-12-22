@@ -14,6 +14,7 @@ export default function App() {
   const activeId = useShellStore((s) => s.drawerModuleId);
   const closeDrawer = useShellStore((s) => s.closeDrawer);
   const toggleDrawer = useShellStore((s) => s.toggleDrawer);
+  const openDrawer = useShellStore((s) => s.openDrawer);
   const picking = useCursorStore(
     (s) => s.activeId !== null && !s.stayActive
   );
@@ -32,7 +33,9 @@ export default function App() {
     .filter((Component): Component is NonNullable<typeof Component> =>
       Boolean(Component)
     );
-  const activeModule = railModules.find((m) => m.id === activeId) ?? null;
+  // Szuflada może należeć też do modułu ukrytego z paska (np. sesje pod logo S).
+  const activeModule =
+    modules.find((m) => m.id === activeId && m.Panel) ?? null;
 
   const activeIds = activeId ? [activeId] : [];
 
@@ -59,6 +62,11 @@ export default function App() {
         extras={railExtras}
         onSelect={handleSelectModule}
         onCloseAll={handleCloseAll}
+        logoActive={activeId === 'sessions'}
+        onSelectLogo={() => {
+          if (activeId === 'sessions') closeDrawer();
+          else openDrawer('sessions');
+        }}
       />
 
       {activeModule && (

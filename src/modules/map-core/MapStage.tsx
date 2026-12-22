@@ -15,7 +15,14 @@ import {
   registerOfflineTileProtocol,
 } from '@/lib/map/offlineTiles';
 import { useOfflineMapStore } from '@/lib/contracts/offlineMap';
-import { queryElevationAt, setMapAnchor } from '@/lib/map/api';
+import {
+  DEFAULT_MAP_CENTER,
+  DEFAULT_MAP_ZOOM,
+  queryElevationAt,
+  resetMapView,
+  setMapAnchor,
+} from '@/lib/map/api';
+import { useSessionsStore } from '@/lib/contracts/sessions';
 import {
   setMapBearing,
   setMapCenter,
@@ -24,8 +31,11 @@ import {
   useMapRuntime,
 } from '@/lib/map/runtime';
 
-const INITIAL_CENTER: [number, number] = [21.0122, 52.2297];
-const INITIAL_ZOOM = 11;
+const INITIAL_CENTER: [number, number] = [
+  DEFAULT_MAP_CENTER.lon,
+  DEFAULT_MAP_CENTER.lat,
+];
+const INITIAL_ZOOM = DEFAULT_MAP_ZOOM;
 const PITCH_3D = 62;
 const BEARING_3D = -20;
 const TERRAIN_EXAGGERATION = 1.15;
@@ -37,6 +47,7 @@ export function MapStage() {
   const mapPerformanceMode = useAppearanceStore((s) => s.mapPerformanceMode);
   const mapStyle = useAppearanceStore((s) => s.mapStyle);
   const offlineMapMode = useOfflineMapStore((s) => s.mode);
+  const activeSessionId = useSessionsStore((s) => s.activeId);
   const mapReady = useMapRuntime((s) => s.ready);
   /** Widok 3D = teren włączony (siatki układają się po rzeźbie); 2D = płaska mapa. */
   const [terrainOn, setTerrainOn] = useState(
@@ -44,6 +55,7 @@ export function MapStage() {
   );
   const [tilted, setTilted] = useState(false);
   const userPosition = useLocationStore((s) => s.position);
+  const prevSessionRef = useRef(activeSessionId);
 
   const applyTerrain = (map: maplibregl.Map, on: boolean) => {
     try {
@@ -248,6 +260,21 @@ export function MapStage() {
     if (!map || !mapReady) return;
     applyOfflineTileMode(map, offlineMapMode);
   }, [offlineMapMode, mapReady]);
+
+  // Nowa misja / przełączenie sesji: czysty widok mapy wg ustawień.
+  useEffect(() => {
+    if (prevSessionRef.current === activeSessionId) return;
+    prevSessionRef.current = activeSessionId;
+    setTilted(false);
+    const map = mapRef.current;
+    const initialTerrain = !useAppearanceStore.getState().mapPerformanceMode;
+    setTerrainOn(initialTerrain);
+    if (!map || !mapReady) return;
+    applyTerrain(map, initialTerrain);
+    resetMapView();
+    // applyTerrain zależy tylko od mapy/ustawienia — wystarczy reakcja na sesję.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeSessionId, mapReady]);
 
   // Przełączanie trybu oszczędnego mapy na żywo (bez restartu mapy):
   // włączony → 2D bez terenu, DEM i hillshade (zero pobierania Terrarium), bez pitchu;

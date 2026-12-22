@@ -17,6 +17,26 @@ export const EMPTY_FC: FeatureCollection = {
   features: [],
 };
 
+/** Domyślny widok mapy po starcie / rozpoczęciu nowej misji (Warszawa). */
+export const DEFAULT_MAP_CENTER = { lat: 52.2297, lon: 21.0122 };
+export const DEFAULT_MAP_ZOOM = 11;
+
+/** Przywraca domyślny widok mapy (środek, zoom, brak przechyłu i obrotu). */
+export function resetMapView(): void {
+  const map = getRawMap();
+  if (!map) return;
+  try {
+    map.jumpTo({
+      center: [DEFAULT_MAP_CENTER.lon, DEFAULT_MAP_CENTER.lat],
+      zoom: DEFAULT_MAP_ZOOM,
+      pitch: 0,
+      bearing: 0,
+    });
+  } catch {
+    // Mapa może być jeszcze w trakcie inicjalizacji / została usunięta.
+  }
+}
+
 export interface MapBounds {
   west: number;
   south: number;

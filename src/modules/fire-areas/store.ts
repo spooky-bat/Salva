@@ -1,6 +1,11 @@
 import { create } from 'zustand';
 import { loadStored, saveStored } from '@/lib/persist';
 import { useFireModeStore } from '@/lib/contracts/fireMode';
+import {
+  loadSessionStored,
+  registerSessionParticipant,
+  saveSessionStored,
+} from '@/lib/contracts/sessions';
 
 /** Domyślny promień obszaru w prototypie (m). */
 export const FIRE_AREA_DEFAULT_RADIUS_M = 300;
@@ -60,11 +65,11 @@ interface PersistedFireAreas {
   activeGroup: number | null;
   areas: FireArea[];
   nextSeq: number;
-  /** Intensywność kolorów obszarów na mapie (10–100%). */
-  intensity: number;
 }
 
 interface FireAreasState extends PersistedFireAreas {
+  /** Preferencja globalna (wspólna dla sesji): intensywność kolorów 10–100%. */
+  intensity: number;
   /** Prototypowe wskazanie środka nowego obszaru kursorem (środek mapy). */
   pendingAdd: boolean;
   /** Promień tworzonego obszaru (podgląd na mapie, zmieniany − / +). */
@@ -87,6 +92,15 @@ interface FireAreasState extends PersistedFireAreas {
 }
 
 const STORAGE_KEY = 'salva.fire-areas.v1';
+/** Preferencja wyglądu — globalna, niezależna od sesji. */
+const APPEARANCE_KEY = 'salva.fire-areas.appearance.v1';
+
+function loadIntensity(): number {
+  const stored = loadStored<{ intensity?: unknown }>(APPEARANCE_KEY, {});
+  // Migracja z wersji, w której intensywność była w kluczu obszarów.
+  const legacy = loadStored<{ intensity?: unknown }>(STORAGE_KEY, {});
+  return clampFireAreaIntensity(stored?.intensity ?? legacy?.intensity);
+}
 
 function normalizePersisted(raw: unknown): PersistedFireAreas {
   const fallback: PersistedFireAreas = {
@@ -94,7 +108,6 @@ function normalizePersisted(raw: unknown): PersistedFireAreas {
     activeGroup: 1,
     areas: [],
     nextSeq: 1,
-    intensity: FIRE_AREA_INTENSITY_DEFAULT,
   };
   if (!raw || typeof raw !== 'object') return fallback;
   const data = raw as Partial<PersistedFireAreas>;
@@ -135,33 +148,27 @@ function normalizePersisted(raw: unknown): PersistedFireAreas {
     typeof data.nextSeq === 'number' && data.nextSeq > maxSeq
       ? data.nextSeq
       : maxSeq + 1;
-  return {
-    groups,
-    activeGroup,
-    areas,
-    nextSeq,
-    intensity: clampFireAreaIntensity(
-      (raw as Partial<PersistedFireAreas>).intensity
-    ),
-  };
+  return { groups, activeGroup, areas, nextSeq };
 }
 
 function persist(state: PersistedFireAreas): void {
-  saveStored<PersistedFireAreas>(STORAGE_KEY, {
+  saveSessionStored<PersistedFireAreas>(STORAGE_KEY, {
     groups: state.groups,
     activeGroup: state.activeGroup,
     areas: state.areas,
     nextSeq: state.nextSeq,
-    intensity: state.intensity,
   });
 }
 
-const persisted = normalizePersisted(
-  loadStored<PersistedFireAreas | null>(STORAGE_KEY, null)
-);
+function loadPersisted(): PersistedFireAreas {
+  return normalizePersisted(
+    loadSessionStored<PersistedFireAreas | null>(STORAGE_KEY, null)
+  );
+}
 
 export const useFireAreasStore = create<FireAreasState>((set, get) => ({
-  ...persisted,
+  ...loadPersisted(),
+  intensity: loadIntensity(),
   pendingAdd: false,
   pendingRadiusM: FIRE_AREA_DEFAULT_RADIUS_M,
   focusedAreaId: null,
@@ -170,7 +177,7 @@ export const useFireAreasStore = create<FireAreasState>((set, get) => ({
   setIntensity: (percent) => {
     const intensity = clampFireAreaIntensity(percent);
     set({ intensity });
-    persist({ ...get(), intensity });
+    saveStored(APPEARANCE_KEY, { intensity });
   },
 
   addGroup: () => {
@@ -297,3 +304,12 @@ export const useFireAreasStore = create<FireAreasState>((set, get) => ({
     persist({ ...get(), areas: nextAreas });
   },
 }));
+
+registerSessionParticipant('fire-areas', () => {
+  useFireAreasStore.setState({
+    ...loadPersisted(),
+    pendingAdd: false,
+    pendingRadiusM: FIRE_AREA_DEFAULT_RADIUS_M,
+    focusedAreaId: null,
+  });
+});

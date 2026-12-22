@@ -10,6 +10,7 @@ import { hitsModule } from './hits';
 import { fireAreasModule } from './fire-areas';
 import { observersModule } from './observers';
 import { offlineMapModule } from './offline-map';
+import { sessionsModule } from './sessions';
 import { ballisticModule } from './ballistic';
 import { settingsModule } from './settings';
 
@@ -27,6 +28,7 @@ export const modules: SalvaModule[] = [
   fireAreasModule,
   observersModule,
   offlineMapModule,
+  sessionsModule,
   hitsModule,
   settingsModule,
 ].sort((a, b) => a.order - b.order);
@@ -42,7 +44,7 @@ export const railModules: SalvaModule[] = modules.filter(
  */
 useHiddenModulesStore.getState().setItems(
   modules
-    .filter((m) => m.Panel && m.rail === false)
+    .filter((m) => m.Panel && m.rail === false && !m.hideInModulesList)
     .map((m) => ({
       id: m.id,
       titleKey: m.titleKey,

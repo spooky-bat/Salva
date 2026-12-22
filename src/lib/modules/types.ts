@@ -31,6 +31,8 @@ export interface SalvaModule {
   Stage?: ComponentType;
   /** Panel w szufladzie modułu. */
   Panel?: ComponentType;
+  /** Nie pokazuj modułu na liście ukrytych modułów w Ustawieniach → Moduły. */
+  hideInModulesList?: boolean;
   /**
    * Sekcja w Ustawieniach → Wygląd, rejestrowana przez moduł (np. opcje
    * wyglądu obszarów ostrzału). Znika razem z modułem.

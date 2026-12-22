@@ -8,7 +8,11 @@ import {
   type UplinkResult,
   type UplinkStatus,
 } from '@/lib/platform';
-import { loadStored, saveStored } from '@/lib/persist';
+import {
+  loadSessionStored,
+  registerSessionParticipant,
+  saveSessionStored,
+} from '@/lib/contracts/sessions';
 
 const CONFIG_KEY = 'salva.uplink.config.v1';
 const LOG_KEY = 'salva.uplink.log.v1';
@@ -66,10 +70,12 @@ interface UplinkState {
   /** Wysyła punkt trafienia przez UplinkPort (GET relay) i zapisuje wpis w dzienniku. */
   submitSalvo: (payload: SalvoPayload) => Promise<UplinkLogEntry>;
   clearLog: () => void;
+  /** Przeładowuje konfigurację i dziennik dla aktywnej sesji (zmiana misji). */
+  reloadForSession: () => void;
 }
 
 function loadConfig(): UplinkConfig {
-  const stored = loadStored<Partial<UplinkConfig>>(CONFIG_KEY, {});
+  const stored = loadSessionStored<Partial<UplinkConfig>>(CONFIG_KEY, {});
   return {
     endpoint: typeof stored?.endpoint === 'string' ? stored.endpoint : '',
     opID: typeof stored?.opID === 'string' ? stored.opID : '',
@@ -127,7 +133,7 @@ export const useUplinkStore = create<UplinkState>((set, get) => {
       return { ...entry, acks };
     });
     if (!changed) return;
-    saveStored(LOG_KEY, log);
+    saveSessionStored(LOG_KEY, log);
     set({ log });
   };
 
@@ -154,12 +160,20 @@ export const useUplinkStore = create<UplinkState>((set, get) => {
 
   return {
     config: loadConfig(),
-    log: normalizeLog(loadStored<unknown>(LOG_KEY, [])),
+    log: normalizeLog(loadSessionStored<unknown>(LOG_KEY, [])),
 
     setConfig: (config) => {
-      saveStored(CONFIG_KEY, config);
+      saveSessionStored(CONFIG_KEY, config);
       closeWatcher();
       set({ config });
+    },
+
+    reloadForSession: () => {
+      closeWatcher();
+      set({
+        config: loadConfig(),
+        log: normalizeLog(loadSessionStored<unknown>(LOG_KEY, [])),
+      });
     },
 
     submitSalvo: async (payload) => {
@@ -188,7 +202,7 @@ export const useUplinkStore = create<UplinkState>((set, get) => {
         acks: [],
       };
       const log = [entry, ...get().log].slice(0, MAX_LOG);
-      saveStored(LOG_KEY, log);
+      saveSessionStored(LOG_KEY, log);
       set({ log });
       // Nasłuch hit_ack (bezstanowa Salva: obserwator żyje tylko okno po trafieniu).
       if (result.status === 'sent' && result.hitId) armObserver(config);
@@ -196,8 +210,12 @@ export const useUplinkStore = create<UplinkState>((set, get) => {
     },
 
     clearLog: () => {
-      saveStored(LOG_KEY, []);
+      saveSessionStored(LOG_KEY, []);
       set({ log: [] });
     },
   };
+});
+
+registerSessionParticipant('uplink', () => {
+  useUplinkStore.getState().reloadForSession();
 });

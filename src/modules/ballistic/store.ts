@@ -11,7 +11,11 @@ import { makeId } from '@/lib/id';
 import { platform } from '@/lib/platform';
 import { useAppearanceStore } from '@/lib/contracts/appearance';
 import { queryElevationAt } from '@/lib/map/api';
-import { loadStored, saveStored } from '@/lib/persist';
+import {
+  loadSessionStored,
+  registerSessionParticipant,
+  saveSessionStored,
+} from '@/lib/contracts/sessions';
 import {
   DEFAULT_FIRE_SUPPORT,
   computeDispersionRadiusM,
@@ -67,10 +71,14 @@ interface PersistedBallistic {
   fireSupport?: FireSupportId;
 }
 
-const persisted = loadStored<PersistedBallistic>(STORAGE_KEY, {
-  target: null,
-  salvos: [],
-});
+function loadPersisted(): PersistedBallistic {
+  return loadSessionStored<PersistedBallistic>(STORAGE_KEY, {
+    target: null,
+    salvos: [],
+  });
+}
+
+const persisted = loadPersisted();
 
 export interface ActiveFlight {
   /** Wylosowany od razu pocisk (punkt trafienia ukryty do uderzenia). */
@@ -125,7 +133,7 @@ export const useBallisticStore = create<BallisticState>((set, get) => ({
   setFireSupport: (fireSupport) => {
     if (!isFireSupportId(fireSupport)) return;
     set({ fireSupport });
-    saveStored(STORAGE_KEY, snapshot({ ...get(), fireSupport }));
+    saveSessionStored(STORAGE_KEY, snapshot({ ...get(), fireSupport }));
   },
 
   dismissSalvo: () => set({ showSalvo: false }),
@@ -134,7 +142,7 @@ export const useBallisticStore = create<BallisticState>((set, get) => ({
 
   setTarget: (target) => {
     set({ target });
-    saveStored(STORAGE_KEY, snapshot({ ...get(), target }));
+    saveSessionStored(STORAGE_KEY, snapshot({ ...get(), target }));
   },
 
   fire: () => {
@@ -230,7 +238,7 @@ export const useBallisticStore = create<BallisticState>((set, get) => ({
       showSalvo: true,
       fireCooldownUntil: at + FIRE_COOLDOWN_MS,
     });
-    saveStored(STORAGE_KEY, snapshot({ ...get() }));
+    saveSessionStored(STORAGE_KEY, snapshot({ ...get() }));
     void useUplinkStore.getState().submitSalvo({
       lat: impact.lat,
       lon: impact.lon,
@@ -267,7 +275,7 @@ export const useBallisticStore = create<BallisticState>((set, get) => ({
       flights: remainingFlights,
       showSalvo: true,
     });
-    saveStored(STORAGE_KEY, snapshot({ ...get(), salvos }));
+    saveSessionStored(STORAGE_KEY, snapshot({ ...get(), salvos }));
     for (const completed of completedSalvos) {
       void useUplinkStore.getState().submitSalvo({
         lat: completed.impact.lat,
@@ -281,3 +289,17 @@ export const useBallisticStore = create<BallisticState>((set, get) => ({
     return completedSalvos[completedSalvos.length - 1] ?? null;
   },
 }));
+
+registerSessionParticipant('ballistic', () => {
+  const next = loadPersisted();
+  useBallisticStore.setState({
+    target: next.target ?? null,
+    salvos: Array.isArray(next.salvos) ? next.salvos : [],
+    fireSupport: isFireSupportId(next.fireSupport)
+      ? next.fireSupport
+      : DEFAULT_FIRE_SUPPORT,
+    showSalvo: false,
+    flights: [],
+    fireCooldownUntil: 0,
+  });
+});

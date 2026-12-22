@@ -2,7 +2,11 @@ import { create } from 'zustand';
 import type { Feature, Geometry, Point } from 'geojson';
 import { makeId } from '@/lib/id';
 import { platform } from '@/lib/platform';
-import { loadStored, saveStored } from '@/lib/persist';
+import {
+  loadSessionStored,
+  registerSessionParticipant,
+  saveSessionStored,
+} from '@/lib/contracts/sessions';
 
 const STORAGE_KEY = 'salva.geojson.v1';
 
@@ -22,14 +26,17 @@ interface GeoJsonState {
   clear: () => void;
 }
 
-const stored = loadStored<SalvaFeature[]>(STORAGE_KEY, []);
+function loadFeatures(): SalvaFeature[] {
+  const stored = loadSessionStored<SalvaFeature[]>(STORAGE_KEY, []);
+  return Array.isArray(stored) ? stored : [];
+}
 
 function persist(features: SalvaFeature[]): void {
-  saveStored(STORAGE_KEY, features);
+  saveSessionStored(STORAGE_KEY, features);
 }
 
 export const useGeoJsonStore = create<GeoJsonState>((set, get) => ({
-  features: Array.isArray(stored) ? stored : [],
+  features: loadFeatures(),
 
   addMarker: (label, lat, lon) => {
     const id = makeId('marker');
@@ -66,3 +73,7 @@ export const useGeoJsonStore = create<GeoJsonState>((set, get) => ({
     set({ features: [] });
   },
 }));
+
+registerSessionParticipant('geojson', () => {
+  useGeoJsonStore.setState({ features: loadFeatures() });
+});

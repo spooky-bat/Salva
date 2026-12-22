@@ -1,6 +1,10 @@
 import { create } from 'zustand';
-import { loadStored, saveStored } from '@/lib/persist';
 import { useFireModeStore } from '@/lib/contracts/fireMode';
+import {
+  loadSessionStored,
+  registerSessionParticipant,
+  saveSessionStored,
+} from '@/lib/contracts/sessions';
 
 export interface Observer {
   id: string;
@@ -100,16 +104,20 @@ function normalizePersisted(raw: unknown): PersistedObservers {
 }
 
 function persist(state: PersistedObservers): void {
-  saveStored<PersistedObservers>(STORAGE_KEY, {
+  saveSessionStored<PersistedObservers>(STORAGE_KEY, {
     observers: state.observers,
     activeId: state.activeId,
     nextSeq: state.nextSeq,
   });
 }
 
-const persisted = normalizePersisted(
-  loadStored<PersistedObservers | null>(STORAGE_KEY, null)
-);
+function loadPersisted(): PersistedObservers {
+  return normalizePersisted(
+    loadSessionStored<PersistedObservers | null>(STORAGE_KEY, null)
+  );
+}
+
+const persisted = loadPersisted();
 
 export const useObserversStore = create<ObserversState>((set, get) => ({
   ...persisted,
@@ -239,3 +247,11 @@ export const useObserversStore = create<ObserversState>((set, get) => ({
 
   cancelAzimuth: () => set({ azimuthMode: null }),
 }));
+
+registerSessionParticipant('observers', () => {
+  useObserversStore.setState({
+    ...loadPersisted(),
+    pendingAdd: false,
+    azimuthMode: null,
+  });
+});

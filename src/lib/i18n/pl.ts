@@ -250,6 +250,16 @@ export const pl = {
     'receiverId: 1–64 znaki, wyłącznie małe litery, cyfry oraz . _ : -',
   'settings.qr.error.label': 'label: maksymalnie 32 znaki.',
   'settings.qr.error.tooLong': 'Kod przekracza 2048 znaków.',
+  'sessions.title': 'Sesje',
+  'sessions.description':
+    'Każda sesja strzelania ma własne dane misji (obszary, obserwatorzy, trafienia, rysunki, cel) oraz własną wysyłkę sygnałów. Ustawienia wyglądu, siatek, lokalizacji i mapa offline są wspólne.',
+  'sessions.countLabel': 'Liczba sesji strzelania',
+  'sessions.listLabel': 'Zapisane sesje',
+  'sessions.sessionLabel': 'Sesja {n}',
+  'sessions.active': 'Aktywna',
+  'sessions.newMission': 'Nowa misja',
+  'sessions.newMissionHint':
+    'Archiwizuje bieżącą sesję i otwiera czystą mapę (Warszawa, zoom 11). Poprzednią sesję można przywrócić z listy poniżej.',
   'settings.category.offline': 'Mapa offline',
   'settings.category.modules': 'Moduły',
   'settings.modules.description':

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Send, Trash2 } from 'lucide-react';
 import { useI18n, type MessageKey } from '@/lib/i18n';
 import {
@@ -6,6 +6,7 @@ import {
   type UplinkLogEntry,
 } from '@/lib/contracts/uplink';
 import { formatDateTime } from '@/lib/geo/geometry';
+import { useSessionsStore } from '@/lib/contracts/sessions';
 import {
   ActionButton,
   FieldLabel,
@@ -38,10 +39,19 @@ export function UplinkSettingsCategory() {
   const setConfig = useUplinkStore((s) => s.setConfig);
   const clearLog = useUplinkStore((s) => s.clearLog);
 
+  const activeSessionId = useSessionsStore((s) => s.activeId);
   const [endpoint, setEndpoint] = useState(config.endpoint);
   const [opID, setOpID] = useState(config.opID);
   const [trackerId, setTrackerId] = useState(config.trackerId);
   const [saved, setSaved] = useState(false);
+
+  // Pola podążają za konfiguracją aktywnej sesji (zmiana misji / zapis).
+  useEffect(() => {
+    setEndpoint(config.endpoint);
+    setOpID(config.opID);
+    setTrackerId(config.trackerId);
+    setSaved(false);
+  }, [activeSessionId, config.endpoint, config.opID, config.trackerId]);
 
   const handleSave = () => {
     setConfig({
