@@ -67,7 +67,7 @@ interface UplinkState {
   config: UplinkConfig;
   log: UplinkLogEntry[];
   setConfig: (config: UplinkConfig) => void;
-  /** Wysyła punkt trafienia przez UplinkPort (GET relay) i zapisuje wpis w dzienniku. */
+  /** Wysyła punkt trafienia przez UplinkPort (POST relay) i zapisuje wpis w dzienniku. */
   submitSalvo: (payload: SalvoPayload) => Promise<UplinkLogEntry>;
   clearLog: () => void;
   /** Przeładowuje konfigurację i dziennik dla aktywnej sesji (zmiana misji). */

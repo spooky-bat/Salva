@@ -1,16 +1,84 @@
 'use strict';
 
 /**
- * Odbiornik HTTP zgłoszeń trafienia: GET /salva-hit
- *   ?opID=<operacja>&id=<salva-trafienie>&lat=<lat>&lon=<lon>
- *   &hit_radius=<metry>&time=<epoch s|ms>
+ * Odbiornik HTTP zgłoszeń trafienia: POST /salva-hit
+ *   Content-Type: application/json
+ *   { "opID": "...", "id": "...", "lat": 52.23, "lon": 21.01,
+ *     "hit_radius": 122.5, "time": <epoch s|ms> }
  *
- * Odpowiedzi JSON z nagłówkami CORS (nowy serwer — Salva może czytać status).
+ * Odpowiedzi JSON z nagłówkami CORS (Salva czyta status i hitId).
  * Gdy nie ma aktywnej operacji (brak odbiornika na WebSocket), zwraca
  * 200 {"status":"ignored"} — zgłoszenie nie jest kolejkowane.
  */
 
 const { normalizeOpId, normalizeDeviceId, normalizeHit } = require('../core/validation');
+
+function readJsonBody(request, maxBytes) {
+  return new Promise((resolve) => {
+    let total = 0;
+    let tooLarge = false;
+    const chunks = [];
+
+    request.on('data', (chunk) => {
+      if (tooLarge) return;
+      total += chunk.length;
+      if (total > maxBytes) {
+        tooLarge = true;
+        chunks.length = 0;
+        return;
+      }
+      chunks.push(chunk);
+    });
+
+    request.on('end', () => {
+      if (tooLarge) {
+        resolve({
+          ok: false,
+          status: 413,
+          reason: `treść żądania przekracza ${maxBytes} B`,
+        });
+        return;
+      }
+      const raw = Buffer.concat(chunks).toString('utf8');
+      if (raw.trim() === '') {
+        resolve({
+          ok: false,
+          status: 400,
+          reason: 'brak treści żądania (oczekiwano obiektu JSON)',
+        });
+        return;
+      }
+      let parsed;
+      try {
+        parsed = JSON.parse(raw);
+      } catch {
+        resolve({
+          ok: false,
+          status: 400,
+          reason: 'niepoprawny JSON w treści żądania',
+        });
+        return;
+      }
+      if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        resolve({
+          ok: false,
+          status: 400,
+          reason: 'treść żądania musi być obiektem JSON',
+        });
+        return;
+      }
+      resolve({ ok: true, value: parsed });
+    });
+
+    request.on('error', () => {
+      resolve({
+        ok: false,
+        status: 400,
+        reason: 'nie udało się odczytać treści żądania',
+      });
+    });
+  });
+}
 
 function createHitHandler(deps) {
   const { config, logger, rateLimiter, registry, hub } = deps;
@@ -22,19 +90,19 @@ function createHitHandler(deps) {
       'content-length': Buffer.byteLength(payload),
       'cache-control': 'no-store',
       'access-control-allow-origin': '*',
-      'access-control-allow-methods': 'GET, OPTIONS',
+      'access-control-allow-methods': 'POST, OPTIONS',
       'access-control-allow-headers': 'content-type',
       ...extraHeaders,
     });
     response.end(payload);
   }
 
-  return function handleHit(request, response) {
+  return async function handleHit(request, response) {
     try {
       if (request.method === 'OPTIONS') {
         response.writeHead(204, {
           'access-control-allow-origin': '*',
-          'access-control-allow-methods': 'GET, OPTIONS',
+          'access-control-allow-methods': 'POST, OPTIONS',
           'access-control-allow-headers': 'content-type',
           'access-control-max-age': '600',
         });
@@ -42,13 +110,11 @@ function createHitHandler(deps) {
         return;
       }
 
-      if (request.method !== 'GET') {
-        sendJson(response, 405, { status: 'error', reason: 'dozwolona jest tylko metoda GET' });
-        return;
-      }
-
-      if (typeof request.url !== 'string' || request.url.length > config.maxUrlLength) {
-        sendJson(response, 414, { status: 'error', reason: 'adres żądania jest zbyt długi' });
+      if (request.method !== 'POST') {
+        sendJson(response, 405, {
+          status: 'error',
+          reason: 'dozwolona jest tylko metoda POST',
+        });
         return;
       }
 
@@ -65,17 +131,36 @@ function createHitHandler(deps) {
         return;
       }
 
-      // Powtórzone parametry: zostaje ostatnia wartość.
-      const params = Object.fromEntries(url.searchParams.entries());
+      const contentType = String(request.headers['content-type'] || '').toLowerCase();
+      if (!contentType.startsWith('application/json')) {
+        sendJson(response, 415, {
+          status: 'error',
+          reason: 'wymagany nagłówek Content-Type: application/json',
+        });
+        return;
+      }
 
-      const opResult = normalizeOpId(params.opID);
+      const bodyResult = await readJsonBody(
+        request,
+        config.maxBodyBytes ?? 16384
+      );
+      if (!bodyResult.ok) {
+        sendJson(response, bodyResult.status, {
+          status: 'error',
+          reason: bodyResult.reason,
+        });
+        return;
+      }
+      const data = bodyResult.value;
+
+      const opResult = normalizeOpId(data.opID);
       if (!opResult.ok) {
         sendJson(response, 400, { status: 'error', reason: opResult.reason });
         return;
       }
       const opID = opResult.opID;
 
-      const idResult = normalizeDeviceId(params.id, 64);
+      const idResult = normalizeDeviceId(data.id, 64);
       if (!idResult.ok) {
         sendJson(response, 400, { status: 'error', reason: idResult.reason });
         return;
@@ -95,7 +180,7 @@ function createHitHandler(deps) {
         return;
       }
 
-      const normalized = normalizeHit(params, {
+      const normalized = normalizeHit(data, {
         now: deps.now ?? Date.now,
         maxHitAgeMs: config.maxHitAgeMs,
         maxFutureSkewMs: config.maxFutureSkewMs,

@@ -2,7 +2,7 @@
   "name": "salva-hit-relay",
   "version": "0.1.0",
   "private": true,
-  "description": "Salva Hit Relay — odbiera punkty trafienia z Salva (GET /salva-hit) i przekazuje je odbiornikom przez WebSocket (per opID).",
+  "description": "Salva Hit Relay — odbiera punkty trafienia z Salva (POST /salva-hit, JSON) i przekazuje je odbiornikom przez WebSocket (per opID).",
   "license": "UNLICENSED",
   "main": "src/server.js",
   "engines": {

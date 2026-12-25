@@ -8,7 +8,7 @@ Salva to prosty, mobilny symulator komputera balistycznego dla ćwiczeń wojskow
 2. Wskazuje na mapie **obszar celu** (początkowo koło: środek + promień).
 3. Uruchamia symulowany ostrzał: aplikacja **losuje punkt trafienia** z obszaru celu.
 4. Rysuje linię od pozycji użytkownika do wylosowanego punktu i pokazuje geometrię (odległość, azymut, przewyższenie).
-5. Wysyła informacje o punkcie (WGS84) zapytaniem GET na skonfigurowany endpoint serwera.
+5. Wysyła informacje o punkcie (WGS84) żądaniem POST (JSON) na skonfigurowany endpoint serwera.
 
 Drugą częścią systemu (poza tym repo) jest aplikacja mobilna odbierająca zdarzenia z serwera i informująca trafionych.
 
@@ -46,9 +46,8 @@ Drugą częścią systemu (poza tym repo) jest aplikacja mobilna odbierająca zd
 - Rysowana linia od pozycji użytkownika do wylosowanego punktu; odczyt: odległość, azymut, przewyższenie.
 - **Bez symulacji toru parabolicznego** i **bez fizyki** na tym etapie — tylko geometria i losowanie punktu. Docelowo: elipsa rozrzutu (później), liczba pocisków w salwie, animacja/symulacja toru.
 
-### Wysyłka (GPS relay — protokół OsmAnd /osmand)
-- Konkretny kształt ramki GET nie jest jeszcze ustalony — serwer i protokół powstaną później (wysyłka w WGS84, dokładny punkt trafienia).
-- `UplinkPort` (`src/lib/platform/web.ts`) wysyła po uderzeniu pocisku `GET <endpoint>?id=<trackerId>&lat=<lat>&lon=<lon>&time=<epoch s>` do serwera relay (np. `Node_GPS_Relay`, endpoint `/osmand`). Brak wymaganych nagłówków; przeglądarka używa `mode:'no-cors'` (serwer nie wysyła CORS). Kategoria Ustawień „Wysyłka”: endpoint, kod trackera (`id`), dziennik. Aplikacja mobilna musi być połączona WS i mieć zarejestrowany kod trackera — relay nie kolejkuje punktów.
+### Wysyłka (Salva Hit Relay — POST /salva-hit)
+- `UplinkPort` (`src/lib/platform/web.ts`) wysyła po uderzeniu pocisku `POST <endpoint>` z JSON-em `{ opID, id, lat, lon, hit_radius, time }` i nagłówkiem `Content-Type: application/json` do Salva Hit Relay (`salva-hit-relay/`, endpoint `/salva-hit`). Relay odpowiada JSON-em z CORS (`ok` + `hitId` + `delivered`, `ignored`, błąd), a Salva po przyjętym trafieniu otwiera okno obserwatora WSS (150 s) i odbiera `hit_ack`. Kategoria Ustawień „Wysyłka”: endpoint, `opID`, `id`, dziennik. Odbiornik musi być połączony WS i zarejestrowany na ten sam `opID` — relay nie kolejkuje punktów.
 
 ## 3. Moduły (samodzielne, `src/modules/<id>/`)
 
@@ -78,7 +77,7 @@ Każdy moduł: `index.ts` z manifestem `SalvaModule` (`id`, `titleKey`, `icon`, 
 - [x] Mapa + 3D teren + siatki MGRS/UTM/WGS84 + GPS
 - [x] Narzędzia pomiarowe + minimalny GeoJSON
 - [x] Obszar celu (koło) + losowanie punktu + linia + geometria + „Ostrzał” + mock uplink
-- [x] Adapter GET pod właściwy serwer — Salva Hit Relay (`salva-hit-relay/`, `/salva-hit`, `opID`, `hit_radius`, potwierdzenia `hit_ack`)
+- [x] Adapter POST (JSON) pod właściwy serwer — Salva Hit Relay (`salva-hit-relay/`, `/salva-hit`, `opID`, `hit_radius`, potwierdzenia `hit_ack`)
 - [ ] Później: PMTiles/offline, elipsa rozrzutu, salwy, trajektoria (szczegóły dot. 3D — sekcja 6)
 
 ## 6. Pomysł na przyszłość — symulacja trajektorii 3D (odłożone)

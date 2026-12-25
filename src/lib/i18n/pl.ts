@@ -97,7 +97,7 @@ export const pl = {
   'ballistic.salvoHistory': 'Historia salw',
   'ballistic.emptyHistory': 'Brak zapisanych salw.',
   'ballistic.uplinkLabel': 'Wysyłka',
-  'ballistic.uplinkMock': 'GET /salva-hit (dziennik wysyłek)',
+  'ballistic.uplinkMock': 'POST /salva-hit (dziennik wysyłek)',
   'ballistic.hitCounterLabel': 'Trafienia potwierdzone',
   'ballistic.hitCounterValue': '{confirmed} / {sent}',
   'ballistic.hitAcksLabel': 'Potwierdzenia odbioru',
@@ -198,8 +198,8 @@ export const pl = {
   'draw.kind.other': 'Obiekt',
 
   'uplink.description':
-    'Wysyłka punktu trafienia po zakończeniu animacji pocisku: GET <endpoint>?opID=<operacja>&id=<id>&lat=<lat>&lon=<lon>&hit_radius=<m>&time=<epoch> do serwera Salva Hit Relay. Odbiornik musi być połączony przez WebSocket i zarejestrowany na ten sam opID.',
-  'uplink.endpoint': 'Adres endpointu (GET /salva-hit)',
+    'Wysyłka punktu trafienia po zakończeniu animacji pocisku: POST <endpoint> z JSON-em { opID, id, lat, lon, hit_radius, time } do serwera Salva Hit Relay. Odbiornik musi być połączony przez WebSocket i zarejestrowany na ten sam opID.',
+  'uplink.endpoint': 'Adres endpointu (POST /salva-hit)',
   'uplink.endpointPlaceholder': 'https://salvahit.bieda.it/salva-hit',
   'uplink.opID': 'Operation ID (opID)',
   'uplink.opIDPlaceholder': 'salva-demo',

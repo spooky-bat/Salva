@@ -9,12 +9,12 @@ Krótki opis „kto, co, gdzie wysyła i co dostaje z powrotem”. Szczegóły t
 ```text
    Salva (telefon/komputer strzelającego)          Odbiornik (telefon/tablet odbierający alarm)
                   │                                                  │
-                  │ 1. GET /salva-hit (po uderzeniu pocisku)        │ 3. WebSocket: register + heartbeat
+                  │ 1. POST /salva-hit (po uderzeniu pocisku)       │ 3. WebSocket: register + heartbeat
                   ▼                                                  ▼
                          ┌──────────────────────────────────────┐
                          │        Salva Hit Relay (serwer)       │
                          │  https://salvahit.bieda.it            │
-                         │  - odbiera trafienie przez HTTP GET   │
+                         │  - odbiera trafienie przez HTTP POST  │
                          │  - sprawdza, kto czeka na opID        │
                          │  - wysyła hit (z hitId) przez WS      │
                          │  - przyjmuje ack i pozycje odbiornika │
@@ -35,16 +35,20 @@ Krótki opis „kto, co, gdzie wysyła i co dostaje z powrotem”. Szczegóły t
 
 ## 1. Co wysyła Salva (i gdzie)
 
-Po **uderzeniu pocisku** (koniec animacji lotu albo od razu, gdy animacja jest wyłączona) Salva wysyła zwykłe zapytanie HTTP GET na swój endpoint:
+Po **uderzeniu pocisku** (koniec animacji lotu albo od razu, gdy animacja jest wyłączona) Salva wysyła żądanie HTTP POST z JSON-em na swój endpoint:
 
-```text
-GET https://salvahit.bieda.it/salva-hit
-      ?opID=salva-demo
-      &id=salva-trafienie
-      &lat=52.234930
-      &lon=21.012851
-      &hit_radius=21.0
-      &time=1766102620
+```http
+POST https://salvahit.bieda.it/salva-hit
+Content-Type: application/json
+
+{
+  "opID": "salva-demo",
+  "id": "salva-trafienie",
+  "lat": 52.234930,
+  "lon": 21.012851,
+  "hit_radius": 21.0,
+  "time": 1766102620
+}
 ```
 
 | Co wysyłamy | Znaczenie |
@@ -67,7 +71,7 @@ Co Salva dostaje z powrotem (i pokazuje w dzienniku wysyłek):
 
 ## 2. Co robi serwer
 
-1. Odbiera GET z Salvy i sprawdza dane (`opID`, `id`, `lat`, `lon`, `hit_radius`, `time`).
+1. Odbiera POST z JSON-em z Salvy i sprawdza dane (`opID`, `id`, `lat`, `lon`, `hit_radius`, `time`).
 2. Sprawdza, czy istnieje **aktywna operacja** o tym `opID` — czyli czy odbiornik połączył się przez WebSocket i zarejestrował ten `opID` (i nie wygasł mu czas).
 3. Jeśli tak: nadaje trafieniu unikalny `hitId`, zapisuje je w operacji (ostatnie 200) i wysyła komunikat `hit` do **wszystkich odbiorników zarejestrowanych na ten `opID`**; odpowiada Salva `{status:"ok", delivered:N, hitId}`.
 4. Jeśli nie: odpowiada Salva `{status:"ignored"}` i nic nie wysyła (trafienie nie jest zapisywane na później).
@@ -236,7 +240,9 @@ Serwer nie oznacza trafień jako „w zasięgu” — robi to aplikacja odbiorni
 ## 6. Szybki test bez Salvy
 
 ```bash
-curl "https://salvahit.bieda.it/salva-hit?opID=salva-demo&id=salva-trafienie&lat=52.2297&lon=21.0122&hit_radius=120&time=$(date +%s)"
+curl -X POST "https://salvahit.bieda.it/salva-hit" \
+  -H "Content-Type: application/json" \
+  -d "{\"opID\":\"salva-demo\",\"id\":\"salva-trafienie\",\"lat\":52.2297,\"lon\":21.0122,\"hit_radius\":120,\"time\":$(date +%s)}"
 # brak odbiornika: {"status":"ignored","reason":"brak aktywnej operacji dla tego opID"}
 # z odbiornikiem:  {"status":"ok","delivered":1,"hitId":"hit-..."}
 ```
@@ -252,7 +258,7 @@ Odbiornik można sprawdzić w `test-client/index.html`: wpisz `wss://salvahit.bi
 „Pokój” to po prostu wpis operacji `opID` w rejestrze serwera (w RAM).
 
 - **Pokój otwiera odbiornik (Salva RX)** — pierwszym `register` z `opID` po WebSocket.
-- **Salva (nadajnik) NIE otwiera pokoju.** Jej `GET /salva-hit` tylko dorzuca trafienie do istniejącej operacji. Jeśli nikt nie jest zarejestrowany na `opID`, serwer zwraca `{"status":"ignored"}` i trafienie przepada (brak kolejki).
+- **Salva (nadajnik) NIE otwiera pokoju.** Jej `POST /salva-hit` tylko dorzuca trafienie do istniejącej operacji. Jeśli nikt nie jest zarejestrowany na `opID`, serwer zwraca `{"status":"ignored"}` i trafienie przepada (brak kolejki).
 - **Salva nie musi „zakładać pokoju” od nowa.** TTL 120 s nie znaczy, że operacja żyje tylko 2 minuty: odbiornik wysyła `heartbeat` co 25 s i wtedy operacja żyje bezterminowo. Wygasa dopiero 120 s po ostatnim zdarzeniu (`register` / `heartbeat` / trafienie / `ack`) — np. gdy RX się rozłączy lub przestanie odzywać. Wtedy RX dostaje `operation_expired` i ponownie wysyła `register`.
 - Po udanym trafieniu Salva otwiera WS jako `observer` (okno 150 s) — tylko do istniejącej operacji, żeby słuchać `hit_ack`. Obserwator nie tworzy pokoju, nie jest liczony w `delivered` i nie podtrzymuje TTL.
 
@@ -271,7 +277,7 @@ Krótko: **RX jest gospodarzem pokoju (rejestruje `opID` + `heartbeat`), Salva t
 
 - Przy 1 odbiorniku na pokój domyślny sufit to ~**500 aktywnych pokoi** (bo tyle jest gniazd WS) i zapas w `MAX_OPERATIONS=1000` na wygasłe/nieaktywne operacje.
 - Limity można podnieść zmiennymi środowiskowymi (`MAX_SOCKETS`, `MAX_OPERATIONS` — zakres do 100000). Na VPS z kontenerem `mem_limit: 256m` (Mikrus) kilka tysięcy bezczynnych gniazd WS to kilka–kilkanaście MB pamięci; obciążenie CPU głównie I/O (heartbeaty 25 s, ping/pong 30 s) — **kilkaset–kilka tysięcy równoczesnych odbiorników** jest realne na jednym procesie.
-- **Ruch**: odbiornik to ~60 B co 25 s heartbeatu + ping/pong; trafienie to jeden mały GET i mały JSON do odbiorników pokoju. Setki bezczynnych telefonów to kilobity/s; szczyty (salwy) są trywialne dla Node.
+- **Ruch**: odbiornik to ~60 B co 25 s heartbeatu + ping/pong; trafienie to jeden mały POST (JSON) i mały JSON do odbiorników pokoju. Setki bezczynnych telefonów to kilobity/s; szczyty (salwy) są trywialne dla Node.
 - **Skalowanie poziome**: stan jest w RAM jednego procesu — kilka replik za load balancerem wymagałoby sticky sessions dla WS lub wspólnego store (np. Redis). Dla demo wystarcza jeden proces; restart = puste pokoje (RX rejestruje się ponownie).
 
 ### Publiczny serwer demo
@@ -315,4 +321,4 @@ Osobny formularz obok „Dołącz do operacji” (`opID`):
 ### Docelowo (poza minimalnym wariantem — do rozważenia później)
 
 - `create` w relayu (`{"type":"create","name":"Misja Alfa"}` lub `POST /salva-hit/rooms`) → serwer generuje unikalny `opID` + sprawdza kolizję + zapisuje nazwę/twórcę/czas (+ opcjonalnie token hosta), limit tworzenia na IP, dłuższy TTL dla misji, backendowe karty QR (`PLAN_PODGLADU.md`).
-- WebRTC jako transport: ocenione jako **niepotrzebne** dla obecnego modelu (małe komunikaty tekstowe, jedna strona bezstanowa) — relay WS + GET wystarcza; WebRTC wymagałby sygnalizacji i zwykle TURN, nie działa niezawodnie w tle na mobile.
+- WebRTC jako transport: ocenione jako **niepotrzebne** dla obecnego modelu (małe komunikaty tekstowe, jedna strona bezstanowa) — relay WS + POST wystarcza; WebRTC wymagałby sygnalizacji i zwykle TURN, nie działa niezawodnie w tle na mobile.

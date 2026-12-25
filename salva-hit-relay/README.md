@@ -1,6 +1,6 @@
 # Salva Hit Relay
 
-Mały serwer (Node.js + `ws`), który przyjmuje **zgłoszenia trafienia** z Salva zapytaniem HTTP GET i przekazuje je odbiornikom (aplikacji mobilnej / stronie testowej) przez WebSocket — **tylko odbiornikom zasubskrybowanym na dany `opID` (Operation ID)**.
+Mały serwer (Node.js + `ws`), który przyjmuje **zgłoszenia trafienia** z Salva żądaniem HTTP `POST` z JSON-em i przekazuje je odbiornikom (aplikacji mobilnej / stronie testowej) przez WebSocket — **tylko odbiornikom zasubskrybowanym na dany `opID` (Operation ID)**.
 
 Wzorowany na `Node_GPS_Relay`, ale to **nowy, osobny protokół** (bez OsmAnd, bez parametrów `alt`/`speed`/`bearing`/`batt`). HTTP i WebSocket dzielą jeden port.
 
@@ -10,10 +10,20 @@ Wzorowany na `Node_GPS_Relay`, ale to **nowy, osobny protokół** (bez OsmAnd, b
 ## Protokół — HTTP (Salva → serwer)
 
 ```http
-GET /salva-hit?opID=<operacja>&id=<salva-trafienie>&lat=<lat>&lon=<lon>&hit_radius=<metry>&time=<epoch>
+POST /salva-hit
+Content-Type: application/json
+
+{
+  "opID": "salva-demo",
+  "id": "salva-trafienie",
+  "lat": 52.235007,
+  "lon": 21.012883,
+  "hit_radius": 122.5,
+  "time": 1766102620
+}
 ```
 
-| Parametr | Wymagany | Opis |
+| Pole | Wymagane | Opis |
 |---|---|---|
 | `opID` | tak | Operation ID — 1–64 znaki `[A-Za-z0-9._:-]`, zaczyna się literą/cyfrą (wielkość liter ma znaczenie) |
 | `id` | tak | identyfikator zgłaszającego/trackera, lowercase `[a-z0-9._:-]`, 1–64 znaki (np. `salva-trafienie`) |
@@ -23,8 +33,8 @@ GET /salva-hit?opID=<operacja>&id=<salva-trafienie>&lat=<lat>&lon=<lon>&hit_radi
 | `time` lub `timestamp` | tak | epoch w sekundach lub milisekundach; nie starszy niż `MAX_HIT_AGE_MS` (24 h) i nie dalej niż `MAX_FUTURE_SKEW_MS` (5 min) w przyszłość |
 
 - `lat=0&lon=0` jest odrzucane (typowy brak pozycji).
-- Powtórzone parametry: wygrywa ostatnia wartość. Nieznane parametry są ignorowane.
-- Tylko `GET` (inne metody → 405); `OPTIONS` → 204 (CORS). Ścieżka inna niż `/salva-hit` → 404.
+- Wymagany nagłówek `Content-Type: application/json`; treść musi być obiektem JSON (nie tablica). Nieznane pola są ignorowane.
+- Tylko `POST` (inne metody → 405); `OPTIONS` → 204 (CORS). Ścieżka inna niż `/salva-hit` → 404. Treść większa niż `MAX_BODY_BYTES` (domyślnie 16 KiB) → 413.
 
 ### Odpowiedzi
 
@@ -32,11 +42,13 @@ GET /salva-hit?opID=<operacja>&id=<salva-trafienie>&lat=<lat>&lon=<lon>&hit_radi
 |---|---|---|
 | Przekazano do odbiorników | 200 | `{"status":"ok","delivered":<liczba gniazd>,"hitId":"hit-..."}` |
 | Brak aktywnej operacji `opID` (nikt nie zarejestrowany na WS) | 200 | `{"status":"ignored","reason":"brak aktywnej operacji dla tego opID"}` — **brak kolejki**, zgłoszenie przepada |
-| Błędne parametry | 400 | `{"status":"error","reason":"..."}` |
+| Błędne pola / JSON / brak treści | 400 | `{"status":"error","reason":"..."}` |
+| Zły `Content-Type` | 415 | `{"status":"error","reason":"wymagany nagłówek Content-Type: application/json"}` |
 | Limit zgłoszeń (`RATE_LIMIT_MAX` / okno) | 429 | `{"status":"error","reason":"zbyt wiele zgłoszeń"}` + `Retry-After` (sekundy) |
-| Zła metoda / zbyt długi URL / zła ścieżka | 405 / 414 / 404 | `{"status":"error","reason":"..."}` |
+| Zbyt duża treść | 413 | `{"status":"error","reason":"treść żądania przekracza ... B"}` |
+| Zła metoda / zła ścieżka | 405 / 404 | `{"status":"error","reason":"..."}` |
 
-Wszystkie odpowiedzi mają nagłówki CORS (`Access-Control-Allow-Origin: *`), więc Salva może wysyłać żądanie zwykłym `fetch` i czytać status (nie musi używać `no-cors`).
+Wszystkie odpowiedzi mają nagłówki CORS (`Access-Control-Allow-Origin: *`, `Access-Control-Allow-Methods: POST, OPTIONS`, `Access-Control-Allow-Headers: content-type`), więc Salva może wysłać żądanie zwykłym `fetch` i odczytać status oraz `hitId`.
 
 ## Protokół — WebSocket (serwer ↔ odbiornik)
 
@@ -99,7 +111,9 @@ npm test                  # testy integracyjne (node --test)
 Test ręczny:
 
 ```bash
-curl "http://127.0.0.1:3000/salva-hit?opID=salva-demo&id=salva-trafienie&lat=52.2297&lon=21.0122&hit_radius=120&time=$(date +%s)"
+curl -X POST "http://127.0.0.1:3000/salva-hit" \
+  -H "Content-Type: application/json" \
+  -d "{\"opID\":\"salva-demo\",\"id\":\"salva-trafienie\",\"lat\":52.2297,\"lon\":21.0122,\"hit_radius\":120,\"time\":$(date +%s)}"
 # brak odbiornika → {"status":"ignored","reason":"brak aktywnej operacji dla tego opID"}
 ```
 
@@ -113,6 +127,7 @@ Wszystkie zmienne są w `.env.example`; puste = domyślne z `src/config.js`. Naj
 |---|---|---|
 | `HOST` / `PORT` | `127.0.0.1` / `3000` | nasłuch (w Dockerze `0.0.0.0`) |
 | `HIT_PATH` | `/salva-hit` | ścieżka HTTP |
+| `MAX_BODY_BYTES` | `16384` | maksymalny rozmiar treści żądania POST (bajty) |
 | `MAX_HIT_RADIUS_M` | `10000` | maksymalny promień trafienia (m) |
 | `MAX_HIT_AGE_MS` / `MAX_FUTURE_SKEW_MS` | 24 h / 5 min | walidacja `time` |
 | `OPERATION_TTL_MS` | `120000` | TTL operacji `opID` |
@@ -134,10 +149,10 @@ docker compose up -d --build
 ```
 
 - `hit-relay` słucha na porcie 3000 tylko w sieci Dockera; `caddy` wystawia HTTPS/WSS dla `HIT_DOMAIN`.
-- Endpoint: `https://<HIT_DOMAIN>/salva-hit?...`, WebSocket: `wss://<HIT_DOMAIN>`.
+- Endpoint: `https://<HIT_DOMAIN>/salva-hit`, WebSocket: `wss://<HIT_DOMAIN>`.
 - W Portainerze: **Stacks → Add stack → Repository**, Compose path `salva-hit-relay/docker-compose.yml`, zmienna `HIT_DOMAIN` (albo `.env` w katalogu).
 
-**Uwaga:** jeśli na VPS działa już inny stack z Caddy (np. `Node_GPS_Relay`) i zajmuje 80/443, ten compose nie wstanie na tych portach. Wtedy:
+**Uwaga:** jeżeli na VPS działa już inny stack z Caddy (np. `Node_GPS_Relay`) i zajmuje 80/443, ten compose nie wstanie na tych portach. Wtedy:
 - użyj wariantu mikrusowego (niżej) z osobnym portem i subdomeną, albo
 - dodaj usługę `hit-relay` do istniejącego stacka i w jego Caddy dodaj osobną subdomenę kierującą na `hit-relay:3000`.
 
@@ -152,16 +167,18 @@ docker compose -f docker-compose.mikrus.yml up -d --build
 - Portainer: Compose path `salva-hit-relay/docker-compose.mikrus.yml`, zmienna `PORT` (domyślnie **40258** — wybierz wolny port na VPS, `ss -ltnp | grep :40258`).
 - Kontener: `network_mode: host`, `HOST=::` (IPv6), `PORT` z env.
 - W panelu Mikrusa dodaj subdomenę (np. `salvahit.bieda.it`) → port `40258`, checkbox „Port źródłowy podaje dane szyfrowane w HTTPS” **odznaczony**.
-- Endpoint: `https://<subdomena>/salva-hit?...`, WebSocket: `wss://<subdomena>`.
+- Endpoint: `https://<subdomena>/salva-hit`, WebSocket: `wss://<subdomena>`.
 
 Po wdrożeniu sprawdź:
 
 ```bash
-curl "https://<twoja-domena>/salva-hit?opID=salva-demo&id=salva-trafienie&lat=52.2297&lon=21.0122&hit_radius=120&time=$(date +%s)"
+curl -X POST "https://<twoja-domena>/salva-hit" \
+  -H "Content-Type: application/json" \
+  -d "{\"opID\":\"salva-demo\",\"id\":\"salva-trafienie\",\"lat\":52.2297,\"lon\":21.0122,\"hit_radius\":120,\"time\":$(date +%s)}"
 # {"status":"ignored","reason":"brak aktywnej operacji dla tego opID"} = serwer żyje
 ```
 
-## Integracja z Salva (wdrożone w 0.31.0)
+## Integracja z Salva
 
 W Salva → Ustawienia → Wysyłka ustaw:
 
@@ -169,4 +186,4 @@ W Salva → Ustawienia → Wysyłka ustaw:
 - `opID`: ten sam, na który zarejestrował się odbiornik (np. `salva-demo`),
 - `id`: np. `salva-trafienie`.
 
-Salva wysyła po uderzeniu pocisku `GET <endpoint>?opID=..&id=..&lat=..&lon=..&hit_radius=..&time=..` (`hit_radius` = promień obszaru uderzenia/rozrzutu w metrach), czyta odpowiedź (CORS) i pokazuje w dzienniku `Wysłano (delivered: N)`, `Zignorowano` lub błąd.
+Salva wysyła po uderzeniu pocisku `POST <endpoint>` z JSON-em `{ opID, id, lat, lon, hit_radius, time }` (`hit_radius` = promień obszaru uderzenia/rozrzutu w metrach), czyta odpowiedź (CORS) i pokazuje w dzienniku `Wysłano (delivered: N)`, `Zignorowano` lub błąd. Po przyjętym trafieniu (`hitId`) Salva otwiera okno obserwatora WS (150 s) i odbiera `hit_ack`.

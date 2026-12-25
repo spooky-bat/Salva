@@ -1,148 +1,109 @@
-# Salva — wysyłka punktu trafienia do GPS Relay (`Node_GPS_Relay`)
+# Salva — wysyłka punktu trafienia (Salva Hit Relay)
 
-Dokument roboczy: co już działa, co wysyłamy, czego brakuje i co trzeba ustalić przed rozwojem integracji. Stan kodu: **Salva 0.29.0** (commit `4d86cca`).
+Dokument opisuje aktualny protokół wysyłania trafienia z Salvy do serwera **Salva Hit Relay** (`salva-hit-relay/`): `POST` z JSON-em, odpowiedź serwera i potwierdzenia `hit_ack`.
 
-> **Aktualizacja (0.32.0):** po przyjętym trafieniu (`ok` + `hitId`) Salva otwiera na **150 s** połączenie WebSocket do tego samego serwera jako **obserwator** (`{"type":"register","opID":...,"role":"observer"}`) i nasłuchuje `hit_ack` — pokazuje `hitId`, potwierdzenia w dzienniku wysyłek oraz liczniki w panelu Ostrzał: „Trafienia potwierdzone: X / Y” i „Potwierdzenia odbioru: N”. Relay musi mieć rolę `observer` (redeploy). Salva nadal nie wysyła trafień przez WSS — tylko GET.
->
-> **Aktualizacja (0.31.0):** Salva wysyła już nowy protokół **Salva Hit Relay** (`salva-hit-relay/`): `GET /salva-hit?opID=<opID>&id=<trackerId>&lat=<lat>&lon=<lon>&hit_radius=<m>&time=<epoch s>`, czyta odpowiedź (`ok`/`ignored`/błąd) i pokazuje `delivered` w dzienniku. `hit_radius` = promień obszaru uderzenia/rozrzutu (`SalvoResult.radiusM`, metry). Konfiguracja: Ustawienia → Wysyłka (endpoint, `opID`, `id`). Szczegóły serwera: `salva-hit-relay/README.md`. Poniższe sekcje opisują wcześniejszy prototyp `/osmand` (historycznie).
+## Przepływ
 
-## Gdzie w Salvie widać potwierdzenia (0.32.0)
-
-Potwierdzenie (`hit_ack` od odbiornika) **nie jest popupem** — pojawia się na żywo (gdy Salva ma otwarte okno nasłuchu) w dwóch miejscach:
-
-1. **Panel „Ostrzał” → karta „Ostatni ostrzał”** (sekcja wyników ostatniej salwy, pod wierszem „Wysyłka”):
-   - **„Trafienia potwierdzone”** — `X / Y` (potwierdzone / wysłane przyjęte przez serwer; zielone, gdy `X > 0`),
-   - **„Potwierdzenia odbioru”** — `N` (łączna liczba potwierdzeń, unikalnych odbiorników; zielone, gdy `N > 0`).
-   Wiersze są widoczne, gdy istnieje ostatni ostrzał (po strzale).
-2. **Moduł „Rejestr trafień” (osobna szuflada na lewym pasku od 0.36.0; wcześniej karta w panelu Ostrzał)** — tabela przyjętych przez serwer trafień: **Czas**, **Punkt (lat, lon)**, **Promień (m)**, **Delivered**, **hitId**, **Potwierdzenia** (`receiverId (label): status` lub `—`). Aktualizuje się na żywo po `hit_ack`; obejmuje do 100 ostatnich wpisów dziennika; w tytule karty licznik `Rejestr trafień (N)`.
-3. **Ustawienia → Wysyłka → „Dziennik wysyłek”** — każdy wpis pokazuje:
-   - status (`Wysłano` / `Zignorowano (brak odbiornika)` / `Błąd wysyłki`),
-   - `hitId: hit-...` (gdy serwer przyjął trafienie),
-   - `Potwierdzenia: receiver-1 (Tablet testowy): acknowledged` albo `Potwierdzenia: brak potwierdzeń`.
-
-Zasady:
-- Nasłuch trwa **150 s od ostatniego przyjętego trafienia** (TTL operacji na serwerze 120 s + zapas); kolejne trafienie w oknie przedłuża okno. Po 150 s bez trafień Salva zamyka połączenie WS i późniejsze `ack` nie jest już odbierany.
-- Salva łączy się jako `observer` (`{"type":"register","opID":"...","role":"observer"}`) — nie jest liczona w `delivered`, nie tworzy operacji i nie podtrzymuje TTL.
-- Potwierdzenia i `hitId` są zapisywane w `salva.uplink.log.v1` (ostatnie 100 wpisów dziennika od 0.33.0); rejestr trafień i liczniki w panelu Ostrzał są liczone z tego dziennika (filtrują wpisy ze statusem `Wysłano` i `hitId`).
-- Odbiornik musi wysłać `ack` w tym oknie; jeśli serwer nie ma aktywnej operacji (wygasła / restart), `hit_ack` nie dotrze.
-
-## 1. Cel
-
-Po zakończeniu animacji pocisku (wizualne uderzenie w wylosowany punkt) Salva ma wysłać do serwera relay zapytanie HTTP, a serwer ma przekazać informację do aplikacji mobilnej. Dziś przesyłany jest tylko **punkt trafienia**; docelowo chcemy też przekazywać **promień uderzenia / rażenia**, żeby aplikacja mobilna mogła zaznaczyć obszar bez przeliczania typu amunicji po swojej stronie.
-
-## 2. Co już działa (wdrożone w 0.29.0)
-
-### Przepływ
-
-```
+```text
 Salva (PWA)
   └─ completeFlight() / natychmiast przy animacji OFF
-       └─ useUplinkStore.submitSalvo({ lat, lon, mgrs, wgs84, at })
+       └─ useUplinkStore.submitSalvo({ lat, lon, mgrs, wgs84, at, hitRadiusM })
             └─ platform.uplink.send(payload, config)  [src/lib/platform/web.ts]
-                 └─ fetch(GET <endpoint>?id=<trackerId>&lat=..&lon=..&time=..,
-                          { mode: 'no-cors', cache: 'no-store', credentials: 'omit' })
-                      └─ Node_GPS_Relay  GET /osmand
-                           └─ WebSocket { type: "position", tracker, lat, lon, timestamp, source: "osmand" }
-                                └─ aplikacja mobilna (zarejestrowana operacja + tracker)
+                 └─ fetch POST <endpoint>
+                      Content-Type: application/json
+                      { opID, id, lat, lon, hit_radius, time }
+                      └─ Salva Hit Relay  POST /salva-hit
+                           ├─ odpowiedź JSON: { status: "ok", delivered, hitId }
+                           │    (albo "ignored" / błąd)
+                           └─ WebSocket: { type: "hit", hitId, ... } → odbiorniki RX na opID
+                                └─ RX wysyła { type: "ack", opID, hitId, ... }
+                                     └─ serwer rozsyła { type: "hit_ack", ... }
+                                          ├─ odbiorniki RX
+                                          └─ Salva (obserwator WS, okno 150 s)
 ```
 
 - Wysyłka następuje **dokładnie w chwili uderzenia**: `ballistic/store.ts` woła `submitSalvo` w `completeFlight()` (koniec animacji) oraz od razu w `fire()`, gdy animacja jest wyłączona. Wyjście z trybu Ostrzał w trakcie lotu anuluje strzał — nic nie jest wysyłane.
-- Konfiguracja: **Ustawienia → Wysyłka** — endpoint GET (np. `https://horizongps.bieda.it/osmand`) i kod trackera `id` (np. `salva-trafienie`), zapis w `salva.uplink.config.v1`. Dziennik wysyłek w `salva.uplink.log.v1`.
+- `hit_radius` = `SalvoResult.radiusM` — promień obszaru uderzenia/rozrzutu w metrach.
 
-### Obecne zapytanie GET
+## Żądanie POST
 
+```http
+POST <endpoint>
+Content-Type: application/json
+
+{
+  "opID": "salva-demo",
+  "id": "salva-trafienie",
+  "lat": 52.235007,
+  "lon": 21.012883,
+  "hit_radius": 122.5,
+  "time": 1766102620
+}
 ```
-GET <endpoint>?id=<trackerId>&lat=<lat>&lon=<lon>&time=<epoch s>
+
+| Pole | Źródło w Salvie | Format |
+|---|---|---|
+| `opID` | `config.opID` | 1–64 znaki `[A-Za-z0-9._:-]`, zaczyna się literą/cyfrą |
+| `id` | `config.trackerId` | lowercase `[a-z0-9._:-]`, 1–64 znaki (np. `salva-trafienie`) |
+| `lat` | `payload.lat` (punkt trafienia) | stopnie dziesiętne, zaokrąglone do 6 miejsc |
+| `lon` | `payload.lon` (punkt trafienia) | stopnie dziesiętne, zaokrąglone do 6 miejsc |
+| `hit_radius` | `payload.hitRadiusM` | metry, zaokrąglone do 1 miejsca |
+| `time` | `payload.at` | epoch w sekundach (`Math.floor(at / 1000)`) |
+
+Ciało buduje `buildUplinkBody()` w `src/lib/platform/web.ts`. Endpoint musi być pełnym adresem HTTP(S), np. `https://salvahit.bieda.it/salva-hit` albo `http://127.0.0.1:3000/salva-hit`.
+
+## Odpowiedź serwera
+
+| Sytuacja | HTTP | Body |
+|---|---|---|
+| Przekazano do odbiorników | 200 | `{"status":"ok","delivered":<liczba gniazd>,"hitId":"hit-..."}` |
+| Brak aktywnej operacji `opID` (nikt nie zarejestrowany na WS) | 200 | `{"status":"ignored","reason":"brak aktywnej operacji dla tego opID"}` — **brak kolejki**, zgłoszenie przepada |
+| Błędne dane / JSON / brak treści | 400 | `{"status":"error","reason":"..."}` |
+| Zły `Content-Type` | 415 | `{"status":"error","reason":"wymagany nagłówek Content-Type: application/json"}` |
+| Limit zgłoszeń (`RATE_LIMIT_MAX` / okno) | 429 | `{"status":"error","reason":"zbyt wiele zgłoszeń"}` + `Retry-After` (sekundy) |
+| Zbyt duża treść (`MAX_BODY_BYTES`) | 413 | `{"status":"error","reason":"treść żądania przekracza ... B"}` |
+| Zła metoda / zła ścieżka | 405 / 404 | `{"status":"error","reason":"..."}` |
+
+Serwer wysyła nagłówki CORS (`Access-Control-Allow-Origin: *`, `Access-Control-Allow-Methods: POST, OPTIONS`, `Access-Control-Allow-Headers: content-type`), więc przeglądarka wykonuje preflight `OPTIONS` i czyta odpowiedź. W dzienniku Salvy widać `Wysłano (delivered: N)` ze `hitId`, `Zignorowano` albo błąd.
+
+## Potwierdzenia `hit_ack` po stronie Salvy
+
+Po przyjętym trafieniu (`status: "ok"` + `hitId`) Salva otwiera **na 150 s** połączenie WebSocket do tego samego serwera jako **obserwator**:
+
+```json
+{ "type": "register", "opID": "salva-demo", "role": "observer" }
 ```
 
-| Parametr | Źródło w Salva | Format |
-|---|---|---|
-| `id` | `config.trackerId` | lowercase, `^[a-z0-9][a-z0-9._:-]*$`, max 64 znaki |
-| `lat` | `payload.lat` (punkt trafienia) | stopnie dziesiętne, 6 miejsc po kropce |
-| `lon` | `payload.lon` (punkt trafienia) | stopnie dziesiętne, 6 miejsc po kropce |
-| `time` | `payload.at` (chwila uderzenia) | epoch w sekundach (`Math.floor(at / 1000)`) |
+- Obserwator otrzymuje wyłącznie `hit_ack` (oraz `operation_expired`), **nie** jest liczony w `delivered`, nie tworzy operacji i nie podtrzymuje TTL.
+- Kolejne trafienie w oknie 150 s podtrzymuje to samo połączenie (reset timera); zmiana konfiguracji / sesji zamyka połączenie.
+- `hit_ack` jest dopasowywany po `hitId` i dopisywany do wpisu dziennika (`applyAck`). Po zamknięciu okna późniejsze `ack` nie jest już odbierane.
 
-- **Nie wysyłamy** `alt`, `speed`, `bearing`, `batt` ani żadnych nagłówków (serwer ich nie wymaga; własne nagłówki wywołałyby preflight `OPTIONS`, na który serwer zwraca 405).
-- `mode: 'no-cors'` jest konieczny, bo `Node_GPS_Relay` nie wysyła nagłówków CORS. Żądanie dochodzi do serwera, ale odpowiedź jest nieprzejrzysta — dlatego dziennik pokazuje „Wysłano GET /osmand (bez odczytu odpowiedzi — CORS)”, a nie kod HTTP.
+Gdzie w Salvie widać potwierdzenia:
 
-### Co robi serwer (`Node_GPS_Relay`)
+1. **Panel Ostrzał → „Ostatni ostrzał”**: „Trafienia potwierdzone: X / Y” i „Potwierdzenia odbioru: N”.
+2. **Moduł „Rejestr trafień”**: tabela przyjętych trafień (czas, punkt, promień, delivered, hitId, potwierdzenia) — do 100 ostatnich wpisów dziennika.
+3. **Ustawienia → Wysyłka → „Dziennik wysyłek”**: status, `hitId`, lista potwierdzeń (`receiverId (label): status`).
 
-- Jeden endpoint `GET /osmand` (ścieżka sztywna, konfig `osmandPath`). Wymagane: `id`, `lat`, `lon`, `time`/`timestamp`; waliduje zakresy i odrzuca `lat=0&lon=0`, czasy starsze niż 24 h i > 5 min w przyszłość.
-- `id` musi należeć do aktywnej operacji zarejestrowanej przez WebSocket przez aplikację mobilną (`register` z `trackers: [{ code, label }]`). Bez tego serwer odpowiada `200 {"status":"ignored"}` i punkt **przepada** (brak kolejki!).
-- Po sukcesie serwer rozsyła po WS do gniazd operacji:
-  `{ "type":"position", "operation", "group", "user", "tracker", "label", "lat", "lon", "alt", "speed", "bearing", "battery", "timestamp", "receivedAt", "source":"osmand" }`.
-- **Nieznane parametry zapytania są po cichu ignorowane** — dziś serwer nie przyjmuje i nie przekazuje żadnego promienia ani typu wsparcia.
-- Ograniczenia: rate limit 60 żądań/min na `id`; TTL operacji 120 s (odświeżany heartbeat'em aplikacji mobilnej lub każdym poprawnym pakietem); stan rejestru tylko w RAM.
+## Konfiguracja i dziennik
 
-### Zweryfikowane end-to-end
+- Konfiguracja jest **per sesja strzelania**: `salva.session.<id>.uplink.config.v1` (endpoint, `opID`, `id`).
+- Dziennik i potwierdzenia są **per sesja**: `salva.session.<id>.uplink.log.v1` (do 100 wpisów).
+- UI: **Ustawienia → Wysyłka** (endpoint, `opID`, `id`, dziennik, licznik trafień/potwierdzeń).
 
-Lokalny `Node_GPS_Relay` (`node src/server.js`, port 3000) + klient WS zarejestrowany na `salva-trafienie`; strzał moździerzem 600 m (animacja 3,3 s):
-
-- w trakcie lotu: brak żądania,
-- po uderzeniu: `{"tracker":"salva-trafienie","lat":52.235007,"lon":21.012883,"source":"osmand"}` oraz wpis w dzienniku Salva ze statusem `sent`.
-
-## 3. Czego brakuje — co chcemy wysyłać
-
-Dziś punkt trafienia jest „gołym” punktem. Aplikacja mobilna nie wie, **jak duży obszar** wokół niego zaznaczyć ani **jakiego rodzaju** był ostrzał. Zamiast mnożyć typy amunicji/środków ogniowych po stronie serwera i telefonu, chcemy wysyłać **promień uderzenia** (metry) — to on ma nieść informację o zasięgu/rodzaju efektu.
-
-### Propozycja parametrów (do ustalenia)
-
-| Parametr | Znaczenie | Format / uwagi |
-|---|---|---|
-| `radius` (roboczo; alternatywy: `impactRadius`, `radiusM`) | promień obszaru wokół punktu trafienia (m) | liczba, np. `122.5` lub zaokrąglona do 1 m; jednostka metry |
-| `type` / `ammo` (opcjonalnie) | typ wsparcia (`mortar` / `artillery` / `rocket`) | tylko jeśli potrzebny do etykiety/ikony; jeśli wystarczy promień — pomijamy |
-
-- **Nazwa i znaczenie promienia wymagają decyzji** (patrz sekcja 5):
-  - czy to **promień obszaru rozrzutu** (obecne `SalvoResult.radiusM` = odległość × współczynnik środka ogniowego, np. moździerz 3,5%, artyleria 2,5%, rakiety 2,0%),
-  - czy **stały promień rażenia amunicji** zależny tylko od typu środka (nowa mapa w `fireSupport.ts`),
-  - czy wysyłać oba (np. `radius` = rażenie, `dispersion` = rozrzut).
-- Punkt trafienia w Salva jest już wylosowany w obszarze rozrzutu; `SalvoResult` ma `radiusM` oraz `fireSupport`. Nic nie stoi na przeszkodzie, by wysłać je razem z `lat`/`lon`/`time`.
-
-### Co trzeba zmienić, żeby promień dotarł do aplikacji mobilnej
-
-1. **`Node_GPS_Relay`** — dodać odczyt i walidację nowego parametru (np. `radius`) w `src/core/normalizer.js` oraz przekazywanie go w komunikacie WS `position` w `src/http/osmand.js` / `src/websocket/hub.js` (np. pole `radius` lub `impactRadius`; obecnie WS ma tylko `lat`, `lon`, `alt`, `speed`, `bearing`, `battery`). Bez zmiany serwera parametr `radius=` zostanie zignorowany i nie dotrze do telefonu.
-2. **Aplikacja mobilna** — odczytać nowe pole z komunikatu WS i narysować okrąg/obszar wokół `lat/lon` (zgodnie z ustaloną nazwą pola i jednostką).
-3. **Salva** — po ustaleniu nazwy i znaczenia: dodać pole do `UplinkRequest` (`src/lib/platform/ports.ts`), `buildUplinkUrl` / `web.ts`, wywołanie w `ballistic/store.ts` (`completeFlight` i `fire` przy animacji OFF) oraz — jeśli promień ma być widoczny w konfiguracji — ewentualnie pole w Ustawieniach → Wysyłka.
-
-## 4. Otwarte pytania / decyzje
-
-1. **Czym jest „promień uderzenia”**: obszar rozrzutu (`salvo.radiusM`, zależy od odległości i środka), promień rażenia amunicji (stały per środek), czy maksimum/zestaw obu?
-2. **Jednostka i precyzja**: metry całkowite czy z jednym miejscem po kropce? Zakres walidacji na serwerze (np. 0–5000 m)?
-3. **Nazwa parametru i pola WS**: `radius`, `radiusM`, `impactRadius`? Spójnie w GET i w komunikacie `position`.
-4. **Czy wysyłać też typ wsparcia** (`fireSupport`: `mortar`/`artillery`/`rocket`) jako opcjonalny parametr/etykietę, czy wystarczy sam promień?
-5. **Rozróżnienie trafienia od zwykłej telemetrii**: dziś wszystko idzie jako `type: "position"` z `source: "osmand"`; czy trafienia mają mieć osobny `id`/`label` (np. `salva-trafienie`), osobny typ komunikatu czy pole `kind`?
-6. **Kolejkowanie / niezawodność**: relay nie kolejkuje — czy w prototypie akceptujemy „ignored”, gdy telefon nie jest podłączony, czy dodajemy retry/kolejkę po stronie serwera? (Uwaga na rate limit 60/min i `id` liczone globalnie.)
-7. **CORS / HTTPS**: czy serwer ma dostać CORS i obsługę `OPTIONS`, żeby Salva mogła czytać odpowiedź (status `ok`/`ignored`/błąd) i pokazywać w dzienniku faktyczny wynik? Dziś `no-cors` wysyła „w ciemno”.
-8. **Bezpieczeństwo**: brak auth na `/osmand`; czy dodajemy token/klucz (np. nagłówek lub parametr), jeśli serwer ma być publiczny?
-9. **Rate limit / TTL**: czy promień i trafienia mają osobny limit; czy TTL 120 s wystarcza przy rzadkich strzałach (heartbeat telefonu utrzymuje operację)?
-
-## 5. Obecny stan w kodzie Salva (mapa zmian)
-
-| Plik | Rola |
-|---|---|
-| `src/lib/platform/ports.ts` | `UplinkRequest` (`lat`, `lon`, `mgrs`, `wgs84`, `at` — tu dojdzie promień), `UplinkEndpointConfig` (`endpoint`, `trackerId`), `UplinkPort` |
-| `src/lib/platform/web.ts` | `buildUplinkUrl()` + `webUplink.send()` — faktyczny `fetch` GET (`no-cors`) |
-| `src/lib/contracts/uplink.ts` | store konfiguracji i dziennika (`salva.uplink.config.v1`, `salva.uplink.log.v1`) |
-| `src/modules/ballistic/store.ts` | wywołanie `submitSalvo` w `completeFlight()` i w `fire()` (animacja OFF); źródło `radiusM` i `fireSupport` w `SalvoResult` |
-| `src/modules/settings/UplinkSettingsCategory.tsx` | UI: endpoint + kod trackera + dziennik |
-
-## 6. Szybki test lokalny (bez zmian w serwerze)
+## Szybki test lokalny
 
 ```bash
-# 1. Serwer relay
-cd O:\OPENCODE-CODEBASE\Node_GPS_Relay
+# 1. Relay
+cd Salva/salva-hit-relay
 npm start                      # http://127.0.0.1:3000
 
-# 2. Klient WS (test-client/index.html lub własny): połącz z ws://127.0.0.1:3000,
-#    zarejestruj operację z trackerem { code: "salva-trafienie", label: "Trafienie Salva" }
+# 2. Smoke test POST (brak odbiornika → ignored)
+curl -X POST "http://127.0.0.1:3000/salva-hit" \
+  -H "Content-Type: application/json" \
+  -d "{\"opID\":\"salva-demo\",\"id\":\"salva-trafienie\",\"lat\":52.23,\"lon\":21.01,\"hit_radius\":120,\"time\":$(date +%s)}"
 
-# 3. Salva → Ustawienia → Wysyłka:
-#    endpoint: http://127.0.0.1:3000/osmand
-#    kod trackera: salva-trafienie
-#    zapisz, wykonaj strzał (animacja dojdzie do końca)
-
-# 4. Smoke test samego GET (bez rejestracji → ignored):
-curl "http://127.0.0.1:3000/osmand?id=salva-trafienie&lat=52.23&lon=21.01&time=$(date +%s)"
+# 3. Odbiornik: otwórz salva-hit-relay/test-client/index.html, połącz WS,
+#    zarejestruj opID salva-demo, potem wyślij trafienie (POST) i potwierdź ack.
 ```
 
-Dla urządzenia w LAN ustaw serwerowi `HOST=0.0.0.0`; produkcyjnie używaj HTTPS (Caddy przed relayem) i endpointu `https://<domena>/osmand`.
+W Salvie: **Ustawienia → Wysyłka** ustaw endpoint `http://127.0.0.1:3000/salva-hit` (lub `https://salvahit.bieda.it/salva-hit`), `opID` i `id`; zapisz i wykonaj strzał. Szczegóły serwera: `salva-hit-relay/README.md` i `salva-hit-relay/JAK_TO_DZIALA.md`.

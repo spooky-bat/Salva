@@ -87,21 +87,29 @@ const webHttp: HttpPort = {
 };
 
 /**
- * Buduje URL zapytania GET Salva Hit Relay:
- * `<endpoint>?opID=<opID>&id=<trackerId>&lat=<lat>&lon=<lon>&hit_radius=<m>&time=<epoch s>`
+ * Buduje ciało żądania POST Salva Hit Relay (JSON):
+ * `{ opID, id, lat, lon, hit_radius, time }`
+ * gdzie `time` = epoch w sekundach.
  */
-export function buildUplinkUrl(
+export function buildUplinkBody(
   payload: { lat: number; lon: number; at: number; hitRadiusM: number },
-  config: { endpoint: string; opID: string; trackerId: string }
-): string {
-  const url = new URL(config.endpoint);
-  url.searchParams.set('opID', config.opID);
-  url.searchParams.set('id', config.trackerId);
-  url.searchParams.set('lat', payload.lat.toFixed(6));
-  url.searchParams.set('lon', payload.lon.toFixed(6));
-  url.searchParams.set('hit_radius', payload.hitRadiusM.toFixed(1));
-  url.searchParams.set('time', String(Math.floor(payload.at / 1000)));
-  return url.toString();
+  config: { opID: string; trackerId: string }
+): {
+  opID: string;
+  id: string;
+  lat: number;
+  lon: number;
+  hit_radius: number;
+  time: number;
+} {
+  return {
+    opID: config.opID,
+    id: config.trackerId,
+    lat: Number(payload.lat.toFixed(6)),
+    lon: Number(payload.lon.toFixed(6)),
+    hit_radius: Number(payload.hitRadiusM.toFixed(1)),
+    time: Math.floor(payload.at / 1000),
+  };
 }
 
 const webUplink: UplinkPort = {
@@ -118,16 +126,19 @@ const webUplink: UplinkPort = {
     if (!trackerId) {
       return { status: 'error', detail: 'Brak identyfikatora zgłoszenia (id)' };
     }
-    let requestUrl: string;
     try {
-      requestUrl = buildUplinkUrl(payload, { endpoint, opID, trackerId });
+      new URL(endpoint);
     } catch {
       return { status: 'error', detail: 'Nieprawidłowy adres endpointu' };
     }
     try {
       // Salva Hit Relay wysyła nagłówki CORS — czytamy odpowiedź i status.
-      const response = await fetch(requestUrl, {
-        method: 'GET',
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(
+          buildUplinkBody(payload, { opID, trackerId })
+        ),
         cache: 'no-store',
         credentials: 'omit',
       });
@@ -165,7 +176,7 @@ const webUplink: UplinkPort = {
         detail:
           error instanceof Error && error.message
             ? error.message
-            : 'Nie udało się wysłać zapytania GET',
+            : 'Nie udało się wysłać zapytania POST',
       };
     }
   },

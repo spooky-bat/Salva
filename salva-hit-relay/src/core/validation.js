@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Walidacja i normalizacja zgłoszenia trafienia (GET /salva-hit).
+ * Walidacja i normalizacja zgłoszenia trafienia (POST /salva-hit, JSON).
  * Czyste funkcje — bez HTTP i bez zegara systemowego (czas podawany jawnie).
  *
  * Model trafienia:
@@ -72,7 +72,7 @@ function parseTimestamp(value, now, limits) {
 }
 
 /**
- * Normalizuje parametry zapytania GET na model trafienia.
+ * Normalizuje obiekt JSON z żądania POST na model trafienia.
  * Wymagane: opID, id, lat, lon, hit_radius, time (lub timestamp).
  */
 function normalizeHit(rawParams, options = {}) {

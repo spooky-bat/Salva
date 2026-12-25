@@ -65,23 +65,27 @@ function connectWs(url) {
   });
 }
 
-function hitUrl(base, params = {}) {
-  const url = new URL(`${base}/salva-hit`);
-  const defaults = {
+function hitPayload(overrides = {}) {
+  return {
     opID: 'salva-demo',
     id: 'salva-trafienie',
-    lat: '52.235007',
-    lon: '21.012883',
-    hit_radius: '122.5',
-    time: String(Math.floor(Date.now() / 1000)),
+    lat: 52.235007,
+    lon: 21.012883,
+    hit_radius: 122.5,
+    time: Math.floor(Date.now() / 1000),
+    ...overrides,
   };
-  for (const [key, value] of Object.entries({ ...defaults, ...params })) {
-    if (value !== null && value !== undefined) url.searchParams.set(key, value);
-  }
-  return url.toString();
 }
 
-test('GET /salva-hit przekazuje trafienie odbiornikowi zarejestrowanemu na opID', async () => {
+function postHit(base, overrides = {}) {
+  return fetch(`${base}/salva-hit`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(hitPayload(overrides)),
+  });
+}
+
+test('POST /salva-hit przekazuje trafienie odbiornikowi zarejestrowanemu na opID', async () => {
   const { relay, base, wsBase } = await startRelay();
   const client = await connectWs(wsBase);
   try {
@@ -89,7 +93,7 @@ test('GET /salva-hit przekazuje trafienie odbiornikowi zarejestrowanemu na opID'
     const registered = await client.next((m) => m.type === 'registered');
     assert.equal(registered.opID, 'salva-demo');
 
-    const response = await fetch(hitUrl(base));
+    const response = await postHit(base);
     assert.equal(response.status, 200);
     const body = await response.json();
     assert.equal(body.status, 'ok');
@@ -121,7 +125,7 @@ test('opID izoluje odbiorniki — trafienie trafia tylko do właściwej operacji
     await clientA.next((m) => m.type === 'registered' && m.opID === 'operacja-a');
     await clientB.next((m) => m.type === 'registered' && m.opID === 'operacja-b');
 
-    const response = await fetch(hitUrl(base, { opID: 'operacja-a' }));
+    const response = await postHit(base, { opID: 'operacja-a' });
     const body = await response.json();
     assert.equal(body.status, 'ok');
     assert.equal(body.delivered, 1);
@@ -139,7 +143,7 @@ test('opID izoluje odbiorniki — trafienie trafia tylko do właściwej operacji
 test('brak aktywnej operacji → 200 ignored (bez kolejkowania)', async () => {
   const { relay, base } = await startRelay();
   try {
-    const response = await fetch(hitUrl(base, { opID: 'nieznana-operacja' }));
+    const response = await postHit(base, { opID: 'nieznana-operacja' });
     assert.equal(response.status, 200);
     const body = await response.json();
     assert.equal(body.status, 'ignored');
@@ -167,7 +171,7 @@ test('walidacja parametrów zwraca 400', async () => {
       { time: String(Math.floor(Date.now() / 1000) - 90000) },
     ];
     for (const params of cases) {
-      const response = await fetch(hitUrl(base, params));
+      const response = await postHit(base, params);
       assert.equal(response.status, 400, `oczekiwano 400 dla ${JSON.stringify(params)}`);
       const body = await response.json();
       assert.equal(body.status, 'error');
@@ -178,20 +182,56 @@ test('walidacja parametrów zwraca 400', async () => {
   }
 });
 
-test('CORS, OPTIONS, zła ścieżka i zła metoda', async () => {
+test('CORS, OPTIONS, zła ścieżka, zła metoda i błędne body', async () => {
   const { relay, base } = await startRelay();
   try {
     const options = await fetch(`${base}/salva-hit`, { method: 'OPTIONS' });
     assert.equal(options.status, 204);
     assert.equal(options.headers.get('access-control-allow-origin'), '*');
+    assert.match(
+      options.headers.get('access-control-allow-methods') || '',
+      /POST/
+    );
 
-    const wrongPath = await fetch(`${base}/osmand?id=x`);
+    const wrongPath = await fetch(`${base}/osmand`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(hitPayload()),
+    });
     assert.equal(wrongPath.status, 404);
 
-    const post = await fetch(`${base}/salva-hit`, { method: 'POST' });
-    assert.equal(post.status, 405);
+    const get = await fetch(`${base}/salva-hit`);
+    assert.equal(get.status, 405);
 
-    const ok = await fetch(hitUrl(base));
+    const wrongType = await fetch(`${base}/salva-hit`, {
+      method: 'POST',
+      headers: { 'content-type': 'text/plain' },
+      body: JSON.stringify(hitPayload()),
+    });
+    assert.equal(wrongType.status, 415);
+
+    const malformed = await fetch(`${base}/salva-hit`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: '{"opID":',
+    });
+    assert.equal(malformed.status, 400);
+
+    const arrayBody = await fetch(`${base}/salva-hit`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: '[]',
+    });
+    assert.equal(arrayBody.status, 400);
+
+    const tooLarge = await fetch(`${base}/salva-hit`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ ...hitPayload(), padding: 'x'.repeat(20000) }),
+    });
+    assert.equal(tooLarge.status, 413);
+
+    const ok = await postHit(base);
     assert.equal(ok.headers.get('access-control-allow-origin'), '*');
   } finally {
     await relay.stop();
@@ -212,7 +252,7 @@ test('receiverId/label w register oraz potwierdzenie alarmu (ack → ack_ok + hi
     watcher.send({ type: 'register', opID: 'salva-demo', id: 'receiver-2', label: 'Telefon' });
     await watcher.next((m) => m.type === 'registered');
 
-    const body = await (await fetch(hitUrl(base))).json();
+    const body = await (await postHit(base)).json();
     const hit = await client.next((m) => m.type === 'hit');
     assert.equal(hit.hitId, body.hitId);
 
@@ -310,7 +350,7 @@ test('observer (Salva) dostaje hit_ack, ale nie jest liczony w delivered i nie t
     const registered = await observer.next((m) => m.type === 'registered');
     assert.equal(registered.role, 'observer');
 
-    const body = await (await fetch(hitUrl(base))).json();
+    const body = await (await postHit(base)).json();
     assert.equal(body.status, 'ok');
     assert.equal(body.delivered, 1, 'obserwator nie jest liczony w delivered');
 

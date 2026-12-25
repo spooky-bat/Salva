@@ -72,7 +72,7 @@ Do ustalenia przy projektowaniu backendu misji: dokładny wzór karty QR (sam JS
 
 ## Czego ten plan NIE zmienia
 
-- Protokół Salvy (`GET /salva-hit`, parametry) — bez zmian.
+- Protokół Salvy (`POST /salva-hit`, JSON) — bez zmian.
 - Protokół odbiornika (`register`, `heartbeat`, `hit`, `ack`, `receiver_location` → `ack_ok`, `hit_ack`, `hit`) — bez zmian.
 - Zasada: trafienie bez aktywnej operacji nadal jest `ignored` (brak kolejki).
 - Brak autoryzacji zapisu (prototyp) — poza zakresem fazy 1.

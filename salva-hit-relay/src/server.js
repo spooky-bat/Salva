@@ -55,7 +55,7 @@ function createHitRelay(options = {}) {
   });
 
   httpServer.on('request', (request, response) => {
-    handleHit(request, response);
+    void handleHit(request, response);
   });
 
   registry.start();

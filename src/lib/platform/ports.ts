@@ -45,7 +45,7 @@ export interface UplinkRequest {
 }
 
 export interface UplinkEndpointConfig {
-  /** Pełny adres endpointu GET, np. https://host/salva-hit. */
+  /** Pełny adres endpointu POST, np. https://host/salva-hit. */
   endpoint: string;
   /** Operation ID (parametr `opID`) — wspólny dla Salva i odbiornika. */
   opID: string;
@@ -99,7 +99,7 @@ export interface UplinkAckPort {
 /**
  * Port wysyłki punktu trafienia po zakończeniu animacji pocisku.
  * Protokół Salva Hit Relay:
- * GET `<endpoint>?opID=<opID>&id=<trackerId>&lat=<lat>&lon=<lon>&hit_radius=<m>&time=<epoch s>`
+ * POST `<endpoint>` z JSON `{ opID, id, lat, lon, hit_radius, time }` (time = epoch s)
  */
 export interface UplinkPort {
   send(
